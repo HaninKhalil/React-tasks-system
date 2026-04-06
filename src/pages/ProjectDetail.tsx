@@ -38,24 +38,33 @@ const STATUS_CFG: Record<TaskStatus, { label: string; color: string; bg: string;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-function groupByMonth(tasks: TaskCard[]): { label: string; tasks: TaskCard[] }[] {
+function groupByWeek(tasks: TaskCard[]): { label: string; tasks: TaskCard[] }[] {
   const withDate = tasks.filter(t => t.due_date);
   const noDate = tasks.filter(t => !t.due_date);
   const map = new Map<string, TaskCard[]>();
 
   withDate.forEach(t => {
     const d = new Date(t.due_date!);
-    const key = `${d.getFullYear()}-${String(d.getMonth()).padStart(2, '0')}`;
+    const day = d.getDay();
+    const monday = new Date(d);
+    monday.setDate(d.getDate() - (day === 0 ? 6 : day - 1));
+    const sunday = new Date(monday);
+    sunday.setDate(monday.getDate() + 6);
+
+    const fmt = (d: Date) => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+    const key = `${monday.getFullYear()}-${String(monday.getMonth()).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
+    const label = `${fmt(monday)} – ${fmt(sunday)}`;
+
     if (!map.has(key)) map.set(key, []);
-    map.get(key)!.push(t);
+    map.get(key)!.push({ ...t, _weekLabel: label } as any);
   });
 
   const sorted = [...map.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([key, tasks]) => {
-      const [year, month] = key.split('-');
-      return { label: `${MONTHS[parseInt(month)]} ${year}`, tasks };
-    });
+    .map(([, tasks]) => ({
+      label: (tasks[0] as any)._weekLabel,
+      tasks,
+    }));
 
   if (noDate.length > 0) sorted.push({ label: 'No due date', tasks: noDate });
   return sorted;
@@ -182,7 +191,7 @@ export default function ProjectDetail() {
     return tasks.filter(t => t.assignee_id === selectedMemberId);
   }, [tasks, selectedMemberId]);
 
-  const grouped = useMemo(() => groupByMonth(filteredTasks), [filteredTasks]);
+  const grouped = useMemo(() => groupByWeek(filteredTasks), [filteredTasks]);
 
   const done = tasks.filter(t => t.status === 'done').length;
   const total = tasks.length;
@@ -347,31 +356,27 @@ export default function ProjectDetail() {
                       </div>
 
                       <Link to={`/tasks/${task.id}`} className={`${styles.taskCard} ${overdue ? styles.taskCardOverdue : ''}`}>
-                        <div className={styles.taskCardLeft}>
+                        <div className={styles.taskCardTop}>
                           <div className={styles.taskTitle}>{task.title}</div>
-                          <div className={styles.taskMeta}>
-                            <span className={styles.taskAssignee}>{task.assigneeName}</span>
-                            {task.due_date && (
-                              <>
-                                <span className={styles.taskMetaDot}>·</span>
-                                <span
-                                  className={styles.taskDue}
-                                  style={{ color: overdue ? '#C53030' : 'var(--color-text-secondary)' }}
-                                >
-                                  {overdue && <AlertCircle size={11} />}
-                                  {new Date(task.due_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                                </span>
-                              </>
-                            )}
-                          </div>
+                          {task.due_date && (
+                            <span className={styles.taskDueInline} style={{ color: overdue ? '#C53030' : 'var(--color-text-secondary)' }}>
+                              {new Date(task.due_date).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) === 'Invalid Date'
+                                ? new Date(task.due_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                                : new Date(task.due_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                              }
+                            </span>
+                          )}
                         </div>
-                        <span
-                          className={styles.taskBadge}
-                          style={{ background: cfg.bg, color: cfg.color, borderColor: cfg.border }}
-                        >
-                          {cfg.icon}
-                          {cfg.label}
-                        </span>
+                        <div className={styles.taskMeta}>
+                          <span className={styles.taskAssignee}>{task.assigneeName}</span>
+                          <span
+                            className={styles.taskBadge}
+                            style={{ background: cfg.bg, color: cfg.color, borderColor: cfg.border }}
+                          >
+                            {cfg.icon}
+                            {cfg.label}
+                          </span>
+                        </div>
                       </Link>
                     </div>
                   );
