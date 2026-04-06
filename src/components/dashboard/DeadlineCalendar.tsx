@@ -52,8 +52,6 @@ export default function DeadlineCalendar({ tasks }: Props) {
         ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
     ];
 
-    const tooltipTasks = tooltip ? (tasksByDay[tooltip.day] ?? []) : [];
-
     return (
         <div className={styles.wrap}>
 
