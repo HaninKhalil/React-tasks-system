@@ -49,7 +49,7 @@ export default function InstructorDashboard({ user }: Props) {
             data: {
                 datasets: [{
                     data: [doneTasks || 1, inProgTasks, todoTasks],
-                    backgroundColor: ['#9B6DE3', '#F59E0B', '#D8CDFF'],
+                    backgroundColor: ['#4F6AF5', '#F59E0B', '#B8C5FD'],
                     borderWidth: 0,
                     hoverOffset: 4,
                 }],
@@ -216,7 +216,7 @@ export default function InstructorDashboard({ user }: Props) {
                             <div className={styles.chartLegend}>
                                 <div className={styles.legendRow}>
                                     <div className={styles.legendLeft}>
-                                        <span className={styles.legendDot} style={{ background: '#9B6DE3' }} />
+                                        <span className={styles.legendDot} style={{ background: '#4F6AF5' }} />
                                         <span>Done</span>
                                     </div>
                                     <span className={styles.legendVal}>{doneTasks} tasks</span>
@@ -230,7 +230,7 @@ export default function InstructorDashboard({ user }: Props) {
                                 </div>
                                 <div className={styles.legendRow}>
                                     <div className={styles.legendLeft}>
-                                        <span className={styles.legendDot} style={{ background: '#D8CDFF' }} />
+                                        <span className={styles.legendDot} style={{ background: '#B8C5FD' }} />
                                         <span>Todo</span>
                                     </div>
                                     <span className={styles.legendVal}>{todoTasks} tasks</span>

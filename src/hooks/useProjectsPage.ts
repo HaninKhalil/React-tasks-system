@@ -36,11 +36,11 @@ export function getTaskTag(task: MyTask): TaskTag {
 }
 
 export const PROJECT_COLORS = [
-    'linear-gradient(135deg, #354F52, #52796F)',
-    'linear-gradient(135deg, #004059, #16697A)',
-    'linear-gradient(135deg, #2D6A4F, #52B788)',
-    'linear-gradient(135deg, #1B4332, #40916C)',
-    'linear-gradient(135deg, #0D3B66, #1B7A8C)',
+    'linear-gradient(135deg, #6C54E8, #4F6AF5)',
+    'linear-gradient(135deg, #3ECFAB, #1B9E82)',
+    'linear-gradient(135deg, #F97316, #EA580C)',
+    'linear-gradient(135deg, #E84F6C, #C2185B)',
+    'linear-gradient(135deg, #4F6AF5, #2D4BE0)',
 ];
 
 export const TAG_CONFIG: Record<TaskTag, { bg: string; color: string; label: string; border: string }> = {

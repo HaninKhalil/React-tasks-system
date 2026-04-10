@@ -30,7 +30,7 @@
     background: rgba(255, 255, 255, 0.07);
 }
 
-.purple {
+/* .purple {
     background: linear-gradient(135deg, #7C3AED, #6C3EB6);
 }
 
@@ -44,6 +44,22 @@
 
 .green {
     background: linear-gradient(135deg, #10B981, #3ED598);
+} */
+
+.purple {
+    background: linear-gradient(135deg, #6C54E8, #4F6AF5);
+}
+
+.blue {
+    background: linear-gradient(135deg, #3ECFAB, #1B9E82);
+}
+
+.coral {
+    background: linear-gradient(135deg, #F97316, #EA580C);
+}
+
+.green {
+    background: linear-gradient(135deg, #4F6AF5, #2D4BE0);
 }
 
 .iconWrap {

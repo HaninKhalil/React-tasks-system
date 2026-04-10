@@ -31,7 +31,7 @@ type TeamMemberCard = {
 };
 
 const STATUS_CFG: Record<TaskStatus, { label: string; color: string; bg: string; border: string; icon: React.ReactNode }> = {
-  todo: { label: 'Todo', color: '#6C3EB6', bg: 'rgba(108,62,182,.08)', border: 'rgba(108,62,182,.2)', icon: <Circle size={13} /> },
+  todo: { label: 'Todo', color: '#4F6AF5', bg: 'rgba(79,106,245,.08)', border: 'rgba(79,106,245,.2)', icon: <Circle size={13} /> },
   in_progress: { label: 'In progress', color: '#92400E', bg: 'rgba(245,158,11,.1)', border: 'rgba(245,158,11,.3)', icon: <Clock size={13} /> },
   done: { label: 'Done', color: '#1a7a52', bg: 'rgba(62,213,152,.1)', border: 'rgba(62,213,152,.3)', icon: <CheckCircle size={13} /> },
 };
@@ -248,7 +248,7 @@ export default function ProjectDetail() {
             </div>
             <div className={styles.heroStatDivider} />
             <div className={styles.heroStat}>
-              <span className={styles.heroStatVal} style={{ color: '#6C3EB6' }}>{pct}%</span>
+              <span className={styles.heroStatVal} style={{ color: 'var(--color-primary)' }}>{pct}%</span>
               <span className={styles.heroStatLabel}>Complete</span>
             </div>
           </div>
@@ -257,7 +257,7 @@ export default function ProjectDetail() {
         <div className={styles.heroRight}>
           <div className={styles.progressRing}>
             <svg width="80" height="80" viewBox="0 0 80 80">
-              <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(108,62,182,.1)" strokeWidth="8" />
+              <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(79,106,245,.1)" strokeWidth="8" />
               <circle
                 cx="40" cy="40" r="34"
                 fill="none"
@@ -271,8 +271,8 @@ export default function ProjectDetail() {
               />
               <defs>
                 <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#E56ACF" />
-                  <stop offset="100%" stopColor="#6C3EB6" />
+                  <stop offset="0%" stopColor="#6C54E8" />
+                  <stop offset="100%" stopColor="#4F6AF5" />
                 </linearGradient>
               </defs>
             </svg>
