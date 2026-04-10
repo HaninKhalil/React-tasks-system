@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     Bell, ClipboardList, CheckCircle, Clock, Users,
-    Plus, FolderOpen, LayoutGrid, ArrowRight,
+    Plus, FolderOpen, LayoutGrid, ArrowRight, UserCircle
 } from 'lucide-react';
 import type { AppUser } from '../../types/auth';
 import { useLeaderDashboard } from '../../hooks/useLeaderDashboard';
@@ -21,10 +21,11 @@ interface Props { user: AppUser; }
 export default function LeaderDashboard({ user }: Props) {
     const navigate = useNavigate();
     const {
-        projects, teams, memberActivity, recentActivity,
+        projects, allProjectsCount, teams, memberActivity, recentActivity,
         calendarTasks, notifications, unreadCount,
         totalTasks, completedCount, inProgressCount,
-        overdueTasks, loading, error,
+        overdueTasks, overdueCount,
+        loading, error,
         readNotification, readAll,
     } = useLeaderDashboard(user.id);
 
@@ -77,13 +78,13 @@ export default function LeaderDashboard({ user }: Props) {
 
             <GreetingBanner
                 name={user.full_name}
-                statValue={overdueTasks.length}
+                statValue={overdueCount}
                 statLabel="Overdue tasks"
                 subMessage={
                     <>
                         Managing <strong>{projects.length} project{projects.length !== 1 ? 's' : ''}</strong> across <strong>{teams.length} team{teams.length !== 1 ? 's' : ''}</strong>.
-                        {overdueTasks.length > 0
-                            ? <> You have <strong>{overdueTasks.length} overdue task{overdueTasks.length !== 1 ? 's' : ''}</strong> that need attention.</>
+                        {overdueCount > 0
+                            ? <> You have <strong>{overdueCount} overdue task{overdueCount !== 1 ? 's' : ''}</strong> that need attention.</>
                             : ' Everything is on track.'}
                     </>
                 }
@@ -124,6 +125,15 @@ export default function LeaderDashboard({ user }: Props) {
                         <span className={styles.qaSub}>View all tasks</span>
                     </div>
                 </button>
+                <button className={styles.qaBtn} onClick={() => navigate('/profile')}>
+                    <div className={styles.qaIcon} style={{ background: 'rgba(108,62,182,0.08)', color: 'var(--color-primary)' }}>
+                        <UserCircle size={16} />
+                    </div>
+                    <div className={styles.qaText}>
+                        <span className={styles.qaLabel}>Edit profile</span>
+                        <span className={styles.qaSub}>Update your info</span>
+                    </div>
+                </button>
             </div>
 
             {overdueTasks.length > 0 && (
@@ -134,7 +144,7 @@ export default function LeaderDashboard({ user }: Props) {
                             View all <ArrowRight size={12} />
                         </button>
                     </div>
-                    {overdueTasks.slice(0, 3).map(task => {
+                    {overdueTasks.map(task => {
                         const daysOverdue = Math.floor(
                             (Date.now() - new Date(task.due_date!).getTime()) / 86400000
                         );

@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
-    fetchLeaderProjects,
-    fetchLeaderTeams,
-    fetchTeamMembersWithTasks,
-    fetchRecentActivity,
+    fetchLeaderProjects, fetchLeaderTeams,
+    fetchTeamMembersWithTasks, fetchRecentActivity,
     fetchAllLeaderTasksEnriched,
 } from '../services/leaderDashboardService';
 import { fetchUserNotifications, markNotificationRead, markAllNotificationsRead } from '../services/dashboardService';
@@ -55,7 +53,7 @@ export function useLeaderDashboard(userId: string) {
         const fetchedTeams = teamsRes.data ?? [];
         setTeams(fetchedTeams);
         setNotifications(notifsRes.data ?? []);
-        setRecentActivity(activityRes.data ?? []);
+        setRecentActivity((activityRes.data ?? []).slice(0, 4));
         setCalendarTasks(calendarRes.data ?? []);
 
         const projectsRes = await fetchLeaderProjects(userId);
@@ -83,16 +81,22 @@ export function useLeaderDashboard(userId: string) {
     const totalTasks = allTasks.length;
     const completedCount = allTasks.filter(t => t.status === 'done').length;
     const inProgressCount = allTasks.filter(t => t.status === 'in_progress').length;
-    const overdueTasks = allTasks.filter(t =>
+    const allOverdue = allTasks.filter(t =>
         t.due_date && new Date(t.due_date) < new Date() && t.status !== 'done'
     );
-    const unreadCount = notifications.filter(n => !n.is_read).length;
+    const overdueTasks = allOverdue.slice(0, 3);
+    const overdueCount = allOverdue.length;
+    const unreadCount = notifications.length;
+    const previewProjects = projects.slice(0, 3);
 
     return {
-        projects, teams, memberActivity, recentActivity,
+        projects: previewProjects,
+        allProjectsCount: projects.length,
+        teams, memberActivity, recentActivity,
         calendarTasks, notifications, unreadCount,
         totalTasks, completedCount, inProgressCount,
-        overdueTasks, loading, error,
+        overdueTasks, overdueCount,
+        loading, error,
         readNotification, readAll, reload: loadAll,
     };
 }

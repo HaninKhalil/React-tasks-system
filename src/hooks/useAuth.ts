@@ -1,7 +1,6 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { fetchUserProfile } from '../services/userService';
-import { getSession, onAuthStateChange } from '../services/authService';
 import type { AppUser, TeamMembership } from '../types/auth';
 
 interface AuthState {
@@ -16,33 +15,50 @@ export function useAuth(): AuthState {
   const [user, setUser] = useState<AppUser | null>(null);
   const [memberships, setMemberships] = useState<TeamMembership[]>([]);
   const [loading, setLoading] = useState(true);
-  const isLoadingRef = useRef(false);
 
   useEffect(() => {
     let mounted = true;
 
-    async function init() {
-      const { data: { session } } = await getSession();
+    async function loadProfile(userId: string) {
+      const [profileRes, membershipsRes] = await Promise.all([
+        fetchUserProfile(userId),
+        supabase
+          .from('team_members')
+          .select('team_id, team_role')
+          .eq('user_id', userId),
+      ]);
+
       if (!mounted) return;
 
-      if (session?.user) {
-        await loadProfile(session.user.id, mounted);
-      } else {
-        setLoading(false);
-      }
-    }
-
-    init();
-
-    const { data: listener } = onAuthStateChange(async (_event, session) => {
-      if (!mounted) return;
-
-      if (session?.user) {
-        await loadProfile(session.user.id, mounted);
+      if (profileRes.data) {
+        setUser(profileRes.data);
+        setMemberships((membershipsRes.data as TeamMembership[]) ?? []);
       } else {
         setUser(null);
         setMemberships([]);
-        setLoading(false);
+      }
+      setLoading(false);
+    }
+
+    function clearUser() {
+      if (!mounted) return;
+      setUser(null);
+      setMemberships([]);
+      setLoading(false);
+    }
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!mounted) return;
+      if (session?.user) loadProfile(session.user.id);
+      else clearUser();
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!mounted) return;
+      if (event === 'SIGNED_IN' && session?.user) {
+        loadProfile(session.user.id);
+      } else if (event === 'SIGNED_OUT') {
+        clearUser();
       }
     });
 
@@ -51,35 +67,6 @@ export function useAuth(): AuthState {
       listener.subscription.unsubscribe();
     };
   }, []);
-
-  async function loadProfile(userId: string, mounted: boolean) {
-    if (isLoadingRef.current) return;
-    isLoadingRef.current = true;
-
-    const [profileRes, membershipsRes] = await Promise.all([
-      fetchUserProfile(userId),
-      supabase
-        .from('team_members')
-        .select('team_id, team_role')
-        .eq('user_id', userId),
-    ]);
-
-    if (!mounted) {
-      isLoadingRef.current = false;
-      return;
-    }
-
-    if (profileRes.error || !profileRes.data) {
-      setUser(null);
-      setMemberships([]);
-    } else {
-      setUser(profileRes.data);
-      setMemberships((membershipsRes.data as TeamMembership[]) ?? []);
-    }
-
-    setLoading(false);
-    isLoadingRef.current = false;
-  }
 
   const isLeaderOfAny = memberships.some(m => m.team_role === 'leader');
   const isLeaderOf = (teamId: string) =>

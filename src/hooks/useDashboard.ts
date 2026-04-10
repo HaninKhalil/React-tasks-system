@@ -14,7 +14,7 @@ interface ProjectWithProgress {
 }
 
 export function useStudentDashboard(userId: string) {
-    const [tasks, setTasks] = useState<Task[]>([]);
+    const [allTasks, setAllTasks] = useState<Task[]>([]);
     const [projects, setProjects] = useState<ProjectWithProgress[]>([]);
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [loading, setLoading] = useState(true);
@@ -38,7 +38,7 @@ export function useStudentDashboard(userId: string) {
         if (tasksRes.error) setError('Failed to load tasks.');
         if (projectsRes.error) setError('Failed to load projects.');
 
-        setTasks(tasksRes.data ?? []);
+        setAllTasks(tasksRes.data ?? []);
         setProjects((projectsRes.data as ProjectWithProgress[]) ?? []);
         setNotifications(notifsRes.data ?? []);
         setLoading(false);
@@ -54,10 +54,20 @@ export function useStudentDashboard(userId: string) {
         setNotifications([]);
     }
 
-    const unreadCount = notifications.filter(n => !n.is_read).length;
+    const pendingTasks = allTasks.filter(t => t.status !== 'done');
+    const recentTasks = [...pendingTasks]
+        .sort((a, b) => (a.due_date ?? '9999') > (b.due_date ?? '9999') ? 1 : -1)
+        .slice(0, 5);
+    const previewProjects = projects.slice(0, 3);
+    const unreadCount = notifications.length;
 
     return {
-        tasks, projects, notifications, unreadCount,
+        tasks: recentTasks,
+        allTasks,
+        projects: previewProjects,
+        allProjectsCount: projects.length,
+        notifications,
+        unreadCount,
         loading, error,
         readNotification, readAll, reload: loadAll,
     };
