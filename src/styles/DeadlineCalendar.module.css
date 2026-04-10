@@ -7,7 +7,7 @@
 .sidebar {
     width: 110px;
     flex-shrink: 0;
-    background: linear-gradient(160deg, #6C3EB6, #9B6DE3);
+    background: linear-gradient(160deg, #354F52, #52796F);
     border-radius: 12px 0 0 12px;
     padding: 16px 10px;
     display: flex;
@@ -153,7 +153,7 @@
 }
 
 .cell:hover {
-    background: rgba(108, 62, 182, 0.06);
+    background: rgba(82, 121, 111, 0.07);
 }
 
 .clickable {
@@ -171,11 +171,11 @@
     justify-content: center;
     border-radius: 50%;
     line-height: 1;
-    background: rgba(108, 62, 182, 0.06);
+    background: rgba(82, 121, 111, 0.07);
 }
 
 .todayNum {
-    background: linear-gradient(135deg, #E56ACF, #6C3EB6);
+    background: var(--gradient-brand);
     color: #fff;
     font-weight: 700;
 }
@@ -205,11 +205,11 @@
     bottom: calc(100% + 6px);
     left: 50%;
     transform: translateX(-50%);
-    background: linear-gradient(160deg, #6c3eb690, #9a6de37c);
-    border: 1px solid rgba(108, 62, 182, 0.12);
+    background: var(--color-white);
+    border: 1px solid rgba(82, 121, 111, 0.15);
     border-radius: 10px;
     padding: 10px 12px;
-    box-shadow: 0 4px 20px rgba(108, 62, 182, 0.12);
+    box-shadow: var(--shadow-md);
     z-index: 100;
     min-width: 180px;
     max-width: 240px;
@@ -256,7 +256,7 @@
     gap: 16px;
     margin-top: 10px;
     padding-top: 10px;
-    border-top: 1px solid rgba(108, 62, 182, 0.06);
+    border-top: 1px solid rgba(82, 121, 111, 0.08);
 }
 
 .legendItem {

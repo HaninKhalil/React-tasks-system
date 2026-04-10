@@ -109,18 +109,18 @@
 }
 
 .sortBtnActive {
-    background: linear-gradient(135deg, #E56ACF, #6C3EB6);
+    background: var(--gradient-brand);
     color: #fff;
-    box-shadow: 0 2px 8px rgba(108, 62, 182, .2);
+    box-shadow: 0 2px 8px rgba(53, 79, 82, .25);
 }
 
 .sortBtnInactive {
-    background: rgba(108, 62, 182, .07);
+    background: rgba(82, 121, 111, .08);
     color: var(--color-primary);
 }
 
 .sortBtnInactive:hover {
-    background: rgba(108, 62, 182, .12);
+    background: rgba(82, 121, 111, .14);
 }
 
 .viewGroup {
@@ -129,7 +129,7 @@
     background: rgba(255, 255, 255, .6);
     border-radius: 8px;
     padding: 3px;
-    border: 1px solid rgba(108, 62, 182, .08);
+    border: 1px solid rgba(82, 121, 111, .1);
 }
 
 .viewBtn {
@@ -146,7 +146,7 @@
 
 .viewBtnActive {
     background: #fff;
-    box-shadow: 0 1px 3px rgba(108, 62, 182, .1);
+    box-shadow: 0 1px 3px rgba(53, 79, 82, .12);
 }
 
 .projGrid {
@@ -175,7 +175,7 @@
 
 .pc:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 28px rgba(108, 62, 182, .14);
+    box-shadow: 0 8px 28px rgba(53, 79, 82, .16);
 }
 
 .pcBanner {
@@ -234,7 +234,7 @@
 
 .pcBar {
     height: 4px;
-    background: rgba(108, 62, 182, .1);
+    background: rgba(82, 121, 111, .1);
     border-radius: 99px;
     overflow: hidden;
     margin: 10px 0 8px;
@@ -338,10 +338,10 @@
 }
 
 .pcStatBox {
-    background: rgba(108, 62, 182, .04);
+    background: rgba(82, 121, 111, .05);
     border-radius: 10px;
     padding: 10px 12px;
-    border: 1px solid rgba(108, 62, 182, .06);
+    border: 1px solid rgba(82, 121, 111, .08);
 }
 
 .pcStatLabel {
@@ -366,7 +366,7 @@
 
 .pcAdd {
     background: rgba(255, 255, 255, .5);
-    border: 2px dashed rgba(108, 62, 182, .2);
+    border: 2px dashed rgba(82, 121, 111, .2);
     border-radius: 20px;
     display: flex;
     flex-direction: column;
@@ -380,15 +380,15 @@
 }
 
 .pcAdd:hover {
-    background: rgba(108, 62, 182, .04);
-    border-color: rgba(108, 62, 182, .35);
+    background: rgba(82, 121, 111, .05);
+    border-color: rgba(82, 121, 111, .35);
 }
 
 .pcAddIcon {
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: rgba(108, 62, 182, .1);
+    background: rgba(82, 121, 111, .1);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -398,6 +398,11 @@
     font-size: 12px;
     font-weight: 600;
     color: var(--color-primary);
+}
+
+.pcSelected {
+    border: 2px solid rgba(82, 121, 111, .5);
+    box-shadow: 0 6px 24px rgba(53, 79, 82, .2);
 }
 
 .emptyState {
@@ -436,7 +441,7 @@
 
 .tpTop {
     padding: 18px 20px 14px;
-    border-bottom: 1px solid rgba(108, 62, 182, .07);
+    border-bottom: 1px solid rgba(82, 121, 111, .08);
 }
 
 .tpTitle {
@@ -454,18 +459,18 @@
     font-size: 13px;
     font-weight: 500;
     cursor: pointer;
-    border: 1px solid rgba(108, 62, 182, .1);
+    border: 1px solid rgba(82, 121, 111, .12);
     background: #fff;
     color: var(--color-text-primary);
     font-family: var(--font-body);
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%236C3EB6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%2352796F' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 12px center;
 }
 
 .filterDropdown:hover {
-    border-color: rgba(108, 62, 182, .2);
+    border-color: rgba(82, 121, 111, .22);
 }
 
 .tl {
@@ -482,12 +487,12 @@
 }
 
 .tl::-webkit-scrollbar-track {
-    background: rgba(108, 62, 182, .04);
+    background: rgba(82, 121, 111, .04);
     border-radius: 10px;
 }
 
 .tl::-webkit-scrollbar-thumb {
-    background: rgba(108, 62, 182, .2);
+    background: rgba(82, 121, 111, .2);
     border-radius: 10px;
 }
 
@@ -520,7 +525,7 @@
 }
 
 .taskCard:hover {
-    box-shadow: 0 4px 12px rgba(108, 62, 182, .12);
+    box-shadow: 0 4px 12px rgba(53, 79, 82, .12);
     transform: translateX(2px);
 }
 
@@ -564,16 +569,7 @@
     margin-top: 2px;
 }
 
-@media (max-width: 1200px) {
-    .layout {
-        grid-template-columns: 1fr;
-    }
-
-    .rightPanel {
-        display: none;
-    }
-}
-
+/* ── Spotlight panel ── */
 .spotlightEmpty {
     background: var(--card-glass);
     backdrop-filter: var(--blur);
@@ -669,12 +665,12 @@
 }
 
 .spotlightBody::-webkit-scrollbar-track {
-    background: rgba(108, 62, 182, .04);
+    background: rgba(82, 121, 111, .04);
     border-radius: 10px;
 }
 
 .spotlightBody::-webkit-scrollbar-thumb {
-    background: rgba(108, 62, 182, .2);
+    background: rgba(82, 121, 111, .2);
     border-radius: 10px;
 }
 
@@ -698,7 +694,7 @@
 
 .spotlightBar {
     height: 5px;
-    background: rgba(108, 62, 182, .08);
+    background: rgba(82, 121, 111, .1);
     border-radius: 99px;
     overflow: hidden;
 }
@@ -776,7 +772,7 @@
 
 .memberRowBar {
     height: 3px;
-    background: rgba(108, 62, 182, .08);
+    background: rgba(82, 121, 111, .1);
     border-radius: 99px;
     overflow: hidden;
 }
@@ -797,8 +793,8 @@
     font-weight: 700;
     padding: 2px 6px;
     border-radius: 99px;
-    background: rgba(62, 213, 152, .12);
-    color: #1a7a52;
+    background: rgba(53, 79, 82, .1);
+    color: var(--color-primary-deep);
 }
 
 .pillProg {
@@ -806,8 +802,8 @@
     font-weight: 700;
     padding: 2px 6px;
     border-radius: 99px;
-    background: rgba(245, 158, 11, .1);
-    color: #92400E;
+    background: rgba(22, 103, 122, .1);
+    color: #0D4F5E;
 }
 
 .pillTodo {
@@ -815,7 +811,7 @@
     font-weight: 700;
     padding: 2px 6px;
     border-radius: 99px;
-    background: rgba(108, 62, 182, .08);
+    background: rgba(82, 121, 111, .1);
     color: var(--color-primary);
 }
 
@@ -828,12 +824,12 @@
     border-radius: 10px;
     cursor: pointer;
     transition: all .15s;
-    border: 1px solid rgba(108, 62, 182, .05);
+    border: 1px solid rgba(82, 121, 111, .07);
 }
 
 .deadlineRow:hover {
     background: rgba(255, 255, 255, .95);
-    border-color: rgba(108, 62, 182, .12);
+    border-color: rgba(82, 121, 111, .15);
     transform: translateX(2px);
 }
 
@@ -874,7 +870,7 @@
     gap: 6px;
     width: 100%;
     padding: 11px;
-    background: rgba(108, 62, 182, .07);
+    background: rgba(82, 121, 111, .08);
     border: none;
     border-radius: 12px;
     font-size: 13px;
@@ -887,7 +883,7 @@
 }
 
 .spotlightViewBtn:hover {
-    background: rgba(108, 62, 182, .12);
+    background: rgba(82, 121, 111, .14);
 }
 
 @media (max-width: 1200px) {
@@ -898,9 +894,4 @@
     .rightPanel {
         display: none;
     }
-}
-
-.pcSelected {
-    border: 2px solid rgba(108, 62, 182, .4);
-    box-shadow: 0 6px 24px rgba(108, 62, 182, .2);
 }

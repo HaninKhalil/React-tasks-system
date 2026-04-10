@@ -1,7 +1,7 @@
 .sidebar {
     width: 232px;
     flex-shrink: 0;
-    background: rgba(243, 238, 255, 0.85);
+    background: rgba(232, 240, 236, 0.88);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border-right: 1px solid rgba(255, 255, 255, 0.6);
@@ -10,7 +10,6 @@
     height: 100vh;
     position: sticky;
     top: 0;
-    transition: width 0.25s ease;
     overflow: hidden;
     z-index: 50;
     transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1);
@@ -25,7 +24,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border-bottom: 1px solid rgba(108, 62, 182, 0.07);
+    border-bottom: 1px solid rgba(82, 121, 111, 0.1);
     flex-shrink: 0;
     position: relative;
     min-height: 72px;
@@ -42,7 +41,7 @@
     width: 36px;
     height: 36px;
     border-radius: 10px;
-    background: linear-gradient(135deg, #E56ACF, #6C3EB6);
+    background: var(--gradient-brand);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -51,7 +50,7 @@
     font-weight: 700;
     color: #fff;
     flex-shrink: 0;
-    box-shadow: 0 4px 12px rgba(108, 62, 182, 0.3);
+    box-shadow: 0 4px 12px rgba(53, 79, 82, 0.3);
 }
 
 .brandText {
@@ -76,25 +75,6 @@
     white-space: nowrap;
 }
 
-.collapseBtn {
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
-    background: rgba(108, 62, 182, 0.08);
-    border: none;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--color-primary);
-    flex-shrink: 0;
-    transition: background var(--transition);
-}
-
-.collapseBtn:hover {
-    background: rgba(108, 62, 182, 0.16);
-}
-
 .nav {
     flex: 1;
     overflow-y: auto;
@@ -107,24 +87,21 @@
     display: none;
 }
 
-.section {
-    padding: 8px 10px 4px;
-}
-
 .sectionLabel {
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-gray-soft);
-    padding: 0 8px;
+    padding: 0 18px;
     display: block;
     margin-bottom: 4px;
+    margin-top: 8px;
 }
 
 .divider {
     height: 1px;
-    background: rgba(108, 62, 182, 0.07);
+    background: rgba(82, 121, 111, 0.1);
     margin: 4px 10px;
 }
 
@@ -147,12 +124,12 @@
 }
 
 .navItem:not(.navActive):hover .navIcon {
-    background: rgba(108, 62, 182, 0.08);
+    background: rgba(82, 121, 111, 0.1);
     color: var(--color-primary);
 }
 
 .navActive {
-    background: linear-gradient(145deg, #dcceff 0%, #fbd0f3 40%, #d6ccfa 100%);
+    background: linear-gradient(145deg, #d4e8e0 0%, #cde0d8 40%, #c8dcd6 100%);
     color: var(--color-primary);
     border-radius: 12px 0 0 12px;
     margin-left: 0;
@@ -166,20 +143,20 @@
     right: -1px;
     width: 16px;
     height: 16px;
-    background: linear-gradient(145deg, #f3eeff 0%, #fce8f8 40%, #ede8ff 100%);
+    background: var(--gradient-page);
     pointer-events: none;
 }
 
 .curveTop {
     top: -16px;
     border-bottom-right-radius: 12px;
-    box-shadow: 4px 4px 0 4px rgba(243, 238, 255, 0.85);
+    box-shadow: 4px 4px 0 4px rgba(232, 240, 236, 0.88);
 }
 
 .curveBottom {
     bottom: -16px;
     border-top-right-radius: 12px;
-    box-shadow: 4px -4px 0 4px rgba(243, 238, 255, 0.85);
+    box-shadow: 4px -4px 0 4px rgba(232, 240, 236, 0.88);
 }
 
 .navIcon {
@@ -195,9 +172,9 @@
 }
 
 .navIconActive {
-    background: linear-gradient(135deg, #E56ACF, #6C3EB6);
+    background: var(--gradient-brand);
     color: #fff !important;
-    box-shadow: 0 3px 10px rgba(108, 62, 182, 0.3);
+    box-shadow: 0 3px 10px rgba(53, 79, 82, 0.3);
 }
 
 .navLabel {
@@ -212,20 +189,9 @@
     color: var(--color-primary-deep);
 }
 
-.badge {
-    font-size: 10px;
-    font-weight: 700;
-    background: var(--color-accent-pink);
-    color: #fff;
-    padding: 2px 7px;
-    border-radius: 99px;
-    min-width: 18px;
-    text-align: center;
-}
-
 .bottom {
     padding: 12px 10px 16px;
-    border-top: 1px solid rgba(108, 62, 182, 0.07);
+    border-top: 1px solid rgba(82, 121, 111, 0.1);
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
@@ -238,22 +204,22 @@
     gap: 10px;
     padding: 9px 10px;
     border-radius: 12px;
-    background: rgba(108, 62, 182, 0.05);
-    border: 1px solid rgba(108, 62, 182, 0.08);
+    background: rgba(82, 121, 111, 0.07);
+    border: 1px solid rgba(82, 121, 111, 0.1);
     cursor: pointer;
     transition: background var(--transition);
     overflow: hidden;
 }
 
 .userCard:hover {
-    background: rgba(108, 62, 182, 0.1);
+    background: rgba(82, 121, 111, 0.12);
 }
 
 .userAvatar {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #E56ACF, #6C3EB6);
+    background: var(--gradient-brand);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -262,7 +228,7 @@
     color: #fff;
     flex-shrink: 0;
     overflow: hidden;
-    box-shadow: 0 2px 8px rgba(108, 62, 182, 0.25);
+    box-shadow: 0 2px 8px rgba(53, 79, 82, 0.25);
 }
 
 .avatarImg {
@@ -309,7 +275,7 @@
 }
 
 .signOutBtn:hover {
-    background: rgba(229, 62, 62, 0.07);
+    background: rgba(198, 40, 40, 0.07);
 }
 
 .signOutIcon {
@@ -319,36 +285,15 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(229, 62, 62, 0.09);
-    color: #E53E3E;
+    background: rgba(198, 40, 40, 0.09);
+    color: #C62828;
     flex-shrink: 0;
 }
 
 .signOutText {
     font-size: 13px;
     font-weight: 500;
-    color: #E53E3E;
-}
-
-.collapsed .top {
-    justify-content: center;
-    padding: 20px 0 16px;
-}
-
-.collapseBtnCentered {
-    position: static;
-    margin: 0 auto;
-}
-
-.collapsed .brand {
-    justify-content: center;
-    width: 100%;
-}
-
-.collapsed .top {
-    flex-direction: column;
-    gap: 10px;
-    padding: 16px 0;
+    color: #C62828;
 }
 
 .chevron {
@@ -367,7 +312,7 @@
     gap: 2px;
     margin: 2px 0 4px 0;
     padding-left: 20px;
-    border-left: 2px solid rgba(108, 62, 182, 0.1);
+    border-left: 2px solid rgba(82, 121, 111, 0.12);
     margin-left: 28px;
 }
 
@@ -388,14 +333,14 @@
 }
 
 .subItem:hover {
-    background: rgba(108, 62, 182, 0.06);
+    background: rgba(82, 121, 111, 0.08);
     color: var(--color-primary);
 }
 
 .subItemActive {
     color: var(--color-primary);
     font-weight: 600;
-    background: rgba(108, 62, 182, 0.06);
+    background: rgba(82, 121, 111, 0.08);
 }
 
 .subDot {
@@ -409,16 +354,4 @@
 .subName {
     overflow: hidden;
     text-overflow: ellipsis;
-}
-
-.sectionLabel {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-gray-soft);
-    padding: 0 18px;
-    display: block;
-    margin-bottom: 4px;
-    margin-top: 8px;
 }

@@ -10,7 +10,9 @@
 }
 
 @media (min-width: 900px) {
-  .panel { display: flex; }
+  .panel {
+    display: flex;
+  }
 }
 
 .panel::before {
