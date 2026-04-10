@@ -11,7 +11,9 @@ export async function uploadAvatar(userId: string, file: File) {
         .from('avatars')
         .getPublicUrl(userId);
 
-    return { url: data.publicUrl, error: null };
+    const url = `${data.publicUrl}?t=${Date.now()}`;
+
+    return { url, error: null };
 }
 
 export async function updateAvatarUrl(userId: string, url: string) {

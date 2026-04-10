@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
 import { useAuthContext } from '../context/AuthContext';
-import { ArrowLeft, Plus, CheckCircle, Clock, Circle, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Plus, CheckCircle, Clock, Circle } from 'lucide-react';
 import styles from '../styles/ProjectDetail.module.css';
 
 type TaskStatus = 'todo' | 'in_progress' | 'done';
