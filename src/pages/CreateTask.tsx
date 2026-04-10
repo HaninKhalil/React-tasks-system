@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
 import { useAuthContext } from '../context/AuthContext';
 import { ClipboardList } from 'lucide-react';
+import { notifyTaskAssigned, notifyTeamNewTask } from '../services/notificationService';
 
 interface Project {
     id: string;
@@ -122,9 +123,30 @@ export default function CreateTask() {
                 link: `/tasks/${data.id}`,
                 is_read: false,
             });
-        }
 
-        navigate(form.project_id ? `/projects/${form.project_id}` : '/projects');
+            const project = projects.find(p => p.id === form.project_id);
+
+            if (form.assigned_to) {
+                await notifyTaskAssigned(
+                    form.assigned_to,
+                    form.title.trim(),
+                    data.id,
+                    form.project_id
+                );
+            }
+
+            if (project) {
+                await notifyTeamNewTask(
+                    project.team_id,
+                    form.title.trim(),
+                    data.id,
+                    form.project_id,
+                    user.id
+                );
+            }
+
+            navigate(form.project_id ? `/projects/${form.project_id}` : '/projects');
+        }
     }
 
     if (isLoading) {

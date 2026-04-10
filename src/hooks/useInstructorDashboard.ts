@@ -60,12 +60,12 @@ export function useInstructorDashboard(userId: string) {
 
     async function readNotification(id: string) {
         await markNotificationRead(id);
-        setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n));
+        setNotifications(prev => prev.filter(n => n.id !== id));
     }
 
     async function readAll() {
         await markAllNotificationsRead(userId);
-        setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
+        setNotifications([]);
     }
 
     function removeRequest(id: string) {

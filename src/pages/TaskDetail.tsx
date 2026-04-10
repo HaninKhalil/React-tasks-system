@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabaseClient';
 import { useAuthContext } from '../context/AuthContext';
 import { CheckCircle, Clock, Circle, ArrowLeft, Pencil, Trash2, Send } from 'lucide-react';
 import styles from '../styles/TaskDetail.module.css';
+import { notifyStatusChanged } from '../services/notificationService';
 
 type TaskStatus = 'todo' | 'in_progress' | 'done';
 
@@ -148,10 +149,23 @@ export default function TaskDetail() {
       setErrorMsg('Failed to update status.');
       return;
     }
+    if (!error) {
+      const teamId = task.projects?.team_id ?? null;
+      if (teamId && user) {
+        await notifyStatusChanged(
+          teamId,
+          user.full_name ?? user.email,
+          task.title,
+          task.id,
+          newStatus,
+          user.id
+        );
+      }
+      const toastId = Date.now().toString();
+      setToast({ id: toastId, message: `Marked as ${newStatus.replace('_', ' ')}`, previousStatus });
+      setTimeout(() => setToast(prev => prev?.id === toastId ? null : prev), 4000);
+    }
 
-    const toastId = Date.now().toString();
-    setToast({ id: toastId, message: `Marked as ${newStatus.replace('_', ' ')}`, previousStatus });
-    setTimeout(() => setToast(prev => prev?.id === toastId ? null : prev), 4000);
   }
 
   async function handleUndo() {

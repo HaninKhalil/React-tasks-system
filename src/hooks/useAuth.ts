@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { fetchUserProfile } from '../services/userService';
 import { getSession, onAuthStateChange } from '../services/authService';
@@ -16,26 +16,46 @@ export function useAuth(): AuthState {
   const [user, setUser] = useState<AppUser | null>(null);
   const [memberships, setMemberships] = useState<TeamMembership[]>([]);
   const [loading, setLoading] = useState(true);
+  const isLoadingRef = useRef(false);
 
   useEffect(() => {
-    getSession().then(({ data: { session } }) => {
-      if (session?.user) loadProfile(session.user.id);
-      else setLoading(false);
-    });
+    let mounted = true;
 
-    const { data: listener } = onAuthStateChange((_event, session) => {
-      if (session?.user) loadProfile(session.user.id);
-      else {
+    async function init() {
+      const { data: { session } } = await getSession();
+      if (!mounted) return;
+
+      if (session?.user) {
+        await loadProfile(session.user.id, mounted);
+      } else {
+        setLoading(false);
+      }
+    }
+
+    init();
+
+    const { data: listener } = onAuthStateChange(async (_event, session) => {
+      if (!mounted) return;
+
+      if (session?.user) {
+        await loadProfile(session.user.id, mounted);
+      } else {
         setUser(null);
         setMemberships([]);
         setLoading(false);
       }
     });
 
-    return () => listener.subscription.unsubscribe();
+    return () => {
+      mounted = false;
+      listener.subscription.unsubscribe();
+    };
   }, []);
 
-  async function loadProfile(userId: string) {
+  async function loadProfile(userId: string, mounted: boolean) {
+    if (isLoadingRef.current) return;
+    isLoadingRef.current = true;
+
     const [profileRes, membershipsRes] = await Promise.all([
       fetchUserProfile(userId),
       supabase
@@ -43,6 +63,11 @@ export function useAuth(): AuthState {
         .select('team_id, team_role')
         .eq('user_id', userId),
     ]);
+
+    if (!mounted) {
+      isLoadingRef.current = false;
+      return;
+    }
 
     if (profileRes.error || !profileRes.data) {
       setUser(null);
@@ -53,6 +78,7 @@ export function useAuth(): AuthState {
     }
 
     setLoading(false);
+    isLoadingRef.current = false;
   }
 
   const isLeaderOfAny = memberships.some(m => m.team_role === 'leader');

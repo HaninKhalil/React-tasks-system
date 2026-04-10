@@ -44,18 +44,15 @@ export async function fetchUserNotifications(userId: string) {
 export async function markNotificationRead(id: string) {
     const { error } = await supabase
         .from('notifications')
-        .update({ is_read: true })
+        .delete()
         .eq('id', id);
-
     return { error };
 }
 
 export async function markAllNotificationsRead(userId: string) {
     const { error } = await supabase
         .from('notifications')
-        .update({ is_read: true })
-        .eq('user_id', userId)
-        .eq('is_read', false);
-
+        .delete()
+        .eq('user_id', userId);
     return { error };
 }
