@@ -1,25 +1,9 @@
-import { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../lib/supabaseClient';
-import { useAuthContext } from '../context/AuthContext';
 import { FolderOpen, User, Clock, AlertCircle } from 'lucide-react';
 import type { TaskStatus } from '../types/task';
 import styles from '../styles/Board.module.css';
-
-interface TaskWithDetails {
-    id: string;
-    title: string;
-    description: string | null;
-    status: TaskStatus;
-    project_id: string;
-    project_name: string;
-    assigned_to: string | null;
-    assignee_name: string | null;
-    due_date: string | null;
-    created_at: string;
-}
-
-type FilterKey = 'all' | 'assigned_to_me' | 'assigned_to_others';
+import { useBoardData } from '../hooks/useBoardData';
+import type { FilterKey } from '../hooks/useBoardData';
 
 const STATUS_CONFIG: Record<TaskStatus, { bg: string; border: string; dot: string; label: string; hoverBorder: string }> = {
     todo: {
@@ -36,13 +20,7 @@ const STATUS_CONFIG: Record<TaskStatus, { bg: string; border: string; dot: strin
         hoverBorder: '#D97706',
         label: 'In Progress',
     },
-    review: {
-        bg: '#EFF6FF',
-        border: '#3B82F6',
-        dot: '#2563EB',
-        hoverBorder: '#2563EB',
-        label: 'Review',
-    },
+
     done: {
         bg: '#F0FDF9',
         border: '#3ED598',
@@ -54,152 +32,18 @@ const STATUS_CONFIG: Record<TaskStatus, { bg: string; border: string; dot: strin
 
 export default function Board() {
     const navigate = useNavigate();
-    const { user } = useAuthContext();
-
-    const [tasks, setTasks] = useState<TaskWithDetails[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    const [filterType, setFilterType] = useState<FilterKey>('all');
-    const [selectedProject, setSelectedProject] = useState<string>('all');
-    const [selectedStatus, setSelectedStatus] = useState<string>('all');
-
-    useEffect(() => {
-        async function loadTasks() {
-            if (!user) return;
-
-            setIsLoading(true);
-            setError(null);
-
-            try {
-                let projectIds: string[] = [];
-                let projectMap = new Map<string, string>();
-
-                if (user.role === 'instructor') {
-                    const { data: projectsData, error: projectsError } = await supabase
-                        .from('projects')
-                        .select('id, name');
-
-                    if (projectsError || !projectsData?.length) {
-                        setTasks([]);
-                        setIsLoading(false);
-                        return;
-                    }
-
-                    projectIds = projectsData.map((p: any) => p.id);
-                    projectMap = new Map(projectsData.map((p: any) => [p.id, p.name]));
-                } else {
-                    const { data: memberRows, error: memberError } = await supabase
-                        .from('team_members')
-                        .select('team_id')
-                        .eq('user_id', user.id);
-
-                    if (memberError || !memberRows?.length) {
-                        setTasks([]);
-                        setIsLoading(false);
-                        return;
-                    }
-
-                    const teamIds = memberRows.map(r => r.team_id);
-
-                    const { data: projectsData, error: projectsError } = await supabase
-                        .from('projects')
-                        .select('id, name')
-                        .in('team_id', teamIds);
-
-                    if (projectsError || !projectsData?.length) {
-                        setTasks([]);
-                        setIsLoading(false);
-                        return;
-                    }
-
-                    projectIds = projectsData.map((p: any) => p.id);
-                    projectMap = new Map(projectsData.map((p: any) => [p.id, p.name]));
-                }
-
-                const { data: tasksData, error: tasksError } = await supabase
-                    .from('tasks')
-                    .select('id, title, description, status, project_id, assigned_to, due_date, created_at')
-                    .in('project_id', projectIds);
-
-                if (tasksError) {
-                    setError('Unable to load tasks.');
-                    setIsLoading(false);
-                    return;
-                }
-
-                const assigneeIds = [
-                    ...new Set((tasksData as any[]).map(t => t.assigned_to).filter(Boolean)),
-                ];
-
-                let usersMap = new Map<string, string>();
-                if (assigneeIds.length > 0) {
-                    const { data: usersData } = await supabase
-                        .from('users')
-                        .select('id, full_name')
-                        .in('id', assigneeIds);
-                    if (usersData) {
-                        usersMap = new Map(usersData.map((u: any) => [u.id, u.full_name || u.id]));
-                    }
-                }
-
-                const enrichedTasks: TaskWithDetails[] = (tasksData as any[]).map(task => ({
-                    ...task,
-                    project_name: projectMap.get(task.project_id) || 'Unknown Project',
-                    assignee_name: task.assigned_to ? usersMap.get(task.assigned_to) : null,
-                }));
-
-                setTasks(enrichedTasks);
-            } catch {
-                setError('Unexpected error loading tasks.');
-            } finally {
-                setIsLoading(false);
-            }
-        }
-
-        loadTasks();
-    }, [user]);
-
-    const filteredTasks = useMemo(() => {
-        let result = tasks;
-
-        if (filterType === 'assigned_to_me') result = result.filter(t => t.assigned_to === user?.id);
-        if (filterType === 'assigned_to_others') result = result.filter(t => t.assigned_to && t.assigned_to !== user?.id);
-        
-        if (selectedProject !== 'all') {
-            result = result.filter(t => t.project_id === selectedProject);
-        }
-
-        if (selectedStatus !== 'all') {
-            result = result.filter(t => t.status === selectedStatus);
-        }
-
-        return result;
-    }, [tasks, filterType, selectedProject, selectedStatus, user?.id]);
-
-    const tasksByStatus = useMemo(() => {
-        const grouped: Record<TaskStatus, TaskWithDetails[]> = { todo: [], in_progress: [], review: [], done: [] };
-        filteredTasks.forEach(task => { grouped[task.status]?.push(task); });
-        return grouped;
-    }, [filteredTasks]);
-
-    const progressStats = useMemo(() => {
-        const total = filteredTasks.length;
-        const completed = filteredTasks.filter(t => t.status === 'done').length;
-        const inProgress = filteredTasks.filter(t => t.status === 'in_progress').length;
-        const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
-        return { total, completed, inProgress, percentage };
-    }, [filteredTasks]);
+    
+    const { 
+        tasks, tasksByStatus, progressStats, 
+        projectOptions, filterType, setFilterType, 
+        selectedProject, setSelectedProject, selectedStatus, 
+        setSelectedStatus, isLoading, error, user
+    } = useBoardData();
 
     const isOverdue = (dueDate: string | null) => {
         if (!dueDate) return false;
         return new Date(dueDate) < new Date();
     };
-
-    const projectOptions = useMemo(() => {
-        const map = new Map<string, string>();
-        tasks.forEach(t => map.set(t.project_id, t.project_name));
-        return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
-    }, [tasks]);
 
     if (isLoading) {
         return (
@@ -233,6 +77,7 @@ export default function Board() {
                     <div className={styles.statLabel}>In progress</div>
                     <div className={`${styles.statValue} ${styles.statValueAmber}`}>{progressStats.inProgress}</div>
                 </div>
+
                 <div className={styles.statCard}>
                     <div className={styles.statLabel}>Completed</div>
                     <div className={`${styles.statValue} ${styles.statValueGreen}`}>{progressStats.completed}</div>
@@ -280,13 +125,13 @@ export default function Board() {
                     <option value="all">All Statuses</option>
                     <option value="todo">To Do</option>
                     <option value="in_progress">In Progress</option>
-                    <option value="review">Review</option>
+
                     <option value="done">Done</option>
                 </select>
             </div>
 
             <div className={styles.kanbanGrid}>
-                {(['todo', 'in_progress', 'review', 'done'] as TaskStatus[]).map(status => {
+                {((selectedStatus === 'all' ? ['todo', 'in_progress', 'done'] : [selectedStatus]) as TaskStatus[]).map(status => {
                     const statusTasks = tasksByStatus[status];
                     const cfg = STATUS_CONFIG[status];
 

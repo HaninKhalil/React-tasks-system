@@ -1,57 +1,76 @@
 import { supabase } from '../lib/supabaseClient';
-import type { Project } from '../types/project';
+import { logActivity } from './activityLogService';
 
-export interface CreateProjectInput {
-  name: string;
-  description?: string;
-  teamId: string;
-  createdBy: string;
+export async function getAllProjects() {
+    const { data, error } = await supabase
+        .from('projects')
+        .select('id, name, description, team_id, created_at');
+    if (error) throw error;
+    return data ?? [];
 }
 
-export async function createProject(input: CreateProjectInput) {
-  const { name, description, teamId, createdBy } = input;
-  const { data, error } = await supabase
-    .from('projects')
-    .insert({
-      name,
-      description: description || null,
-      team_id: teamId,
-      created_by: createdBy,
-    })
-    .select()
-    .single();
-  return { data: data as Project | null, error };
+export async function getProjectsByTeamIds(teamIds: string[]) {
+    if (!teamIds || teamIds.length === 0) return [];
+    
+    const { data, error } = await supabase
+        .from('projects')
+        .select('id, name, description, team_id, created_at')
+        .in('team_id', teamIds);
+        
+    if (error) throw error;
+    return data ?? [];
 }
 
-export async function fetchProjectsByTeamId(teamId: string) {
-  const { data, error } = await supabase
-    .from('projects')
-    .select('*')
-    .eq('team_id', teamId);
-  return { data: data as Project[] | null, error };
+export async function getProjectById(projectId: string) {
+    const { data, error } = await supabase
+        .from('projects')
+        .select('id, name, description, team_id, created_at')
+        .eq('id', projectId)
+        .single();
+        
+    if (error) throw error;
+    return data;
 }
 
-export async function fetchAllProjects() {
-  const { data, error } = await supabase
-    .from('projects')
-    .select('*');
-  return { data: data as Project[] | null, error };
-}
+export async function createProject(projectData: { name: string, description?: string, team_id: string }) {
+    const { data, error } = await supabase
+        .from('projects')
+        .insert(projectData)
+        .select()
+        .single();
+        
+    if (error) throw error;
 
-export async function updateProject(projectId: string, updates: Partial<CreateProjectInput>) {
-  const { data, error } = await supabase
-    .from('projects')
-    .update(updates)
-    .eq('id', projectId)
-    .select()
-    .single();
-  return { data: data as Project | null, error };
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+        await logActivity({
+            user_id: user.id,
+            action_type: 'PROJECT_CREATED',
+            entity_type: 'project',
+            entity_id: data.id,
+            new_value: data.name
+        });
+    }
+
+    return data;
 }
 
 export async function deleteProject(projectId: string) {
-  const { error } = await supabase
-    .from('projects')
-    .delete()
-    .eq('id', projectId);
-  return { error };
+    const { data: { user } } = await supabase.auth.getUser();
+
+    const { error } = await supabase
+        .from('projects')
+        .delete()
+        .eq('id', projectId);
+        
+    if (error) throw error;
+
+    if (user) {
+        await logActivity({
+            user_id: user.id,
+            action_type: 'PROJECT_DELETED',
+            entity_type: 'project',
+            entity_id: projectId
+        });
+    }
 }

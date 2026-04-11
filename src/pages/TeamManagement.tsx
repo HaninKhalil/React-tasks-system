@@ -1,260 +1,32 @@
-import { useEffect, useState } from 'react';
-import { supabase } from '../lib/supabaseClient';
-import { useAuthContext } from '../context/AuthContext';
 import { Users, ChevronDown, X, AlertCircle, Plus, Trash2 } from 'lucide-react';
-import type { AppUser } from '../types/auth';
 import styles from '../styles/TeamManagement.module.css';
-
-interface TeamMember extends Pick<AppUser, 'id' | 'full_name' | 'email'> {
-    team_role: string;
-}
-
-interface TeamWithMembers {
-    id: string;
-    name: string;
-    teamMembers: TeamMember[];
-    isExpanded: boolean;
-}
-
-interface AllUsers {
-    id: string;
-    full_name: string | null;
-    email: string;
-}
+import { useTeamManagementData } from '../hooks/useTeamManagementData';
 
 export default function TeamManagement() {
-    const { user, isLeaderOfAny } = useAuthContext();
-
-    const [teams, setTeams] = useState<TeamWithMembers[]>([]);
-    const [allUsers, setAllUsers] = useState<AllUsers[]>([]);
-    const [selectedUsersForTeam, setSelectedUsersForTeam] = useState<Record<string, string[]>>({});
-    const [searchQueries, setSearchQueries] = useState<Record<string, string>>({});
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-
-    const [newTeamName, setNewTeamName] = useState('');
-    const [isCreatingTeam, setIsCreatingTeam] = useState(false);
-
-    async function loadData() {
-        if (!user) return;
-        setIsLoading(true);
-        setError(null);
-
-        try {
-            let teamsList: any[] = [];
-            const isInstructor = user.role === 'instructor';
-
-            if (isInstructor) {
-                const { data, error: teamError } = await supabase
-                    .from('teams')
-                    .select('id, name');
-                if (teamError) throw teamError;
-                teamsList = data ?? [];
-            } else if (isLeaderOfAny) {
-                const { data: memberRows } = await supabase
-                    .from('team_members')
-                    .select('team_id')
-                    .eq('user_id', user.id)
-                    .eq('team_role', 'leader');
-
-                const teamIds = (memberRows ?? []).map((m: any) => m.team_id);
-
-                if (teamIds.length > 0) {
-                    const { data, error: teamError } = await supabase
-                        .from('teams')
-                        .select('id, name')
-                        .in('id', teamIds);
-                    if (teamError) throw teamError;
-                    teamsList = data ?? [];
-                }
-            } else {
-                setError('You do not have permission to access this page.');
-                setIsLoading(false);
-                return;
-            }
-
-            const teamsWithMembers: TeamWithMembers[] = [];
-
-            for (const team of teamsList) {
-                const { data: teamMemberRows } = await supabase
-                    .from('team_members')
-                    .select('user_id, team_role')
-                    .eq('team_id', team.id);
-
-                const memberIds = (teamMemberRows ?? []).map((m: any) => m.user_id);
-                const roleMap = new Map((teamMemberRows ?? []).map((m: any) => [m.user_id, m.team_role]));
-
-                const { data: userData } = memberIds.length > 0
-                    ? await supabase.from('users').select('id, full_name, email').in('id', memberIds)
-                    : { data: [] };
-
-                teamsWithMembers.push({
-                    id: team.id,
-                    name: team.name,
-                    teamMembers: ((userData ?? []) as any[]).map(u => ({
-                        ...u,
-                        team_role: roleMap.get(u.id) ?? 'member',
-                    })),
-                    isExpanded: false,
-                });
-            }
-
-            const { data: users } = await supabase
-                .from('users')
-                .select('id, full_name, email')
-                .eq('role', 'student');
-
-            setTeams(teamsWithMembers);
-            setAllUsers((users as AllUsers[]) ?? []);
-        } catch {
-            setError('Unexpected error loading data.');
-        } finally {
-            setIsLoading(false);
-        }
-    }
-
-    useEffect(() => {
-        loadData();
-    }, [user, isLeaderOfAny]);
-
-    function toggleExpandTeam(teamId: string) {
-        setTeams(prev =>
-            prev.map(t => t.id === teamId ? { ...t, isExpanded: !t.isExpanded } : t)
-        );
-    }
-
-    async function handleCreateTeam(e: React.FormEvent) {
-        e.preventDefault();
-        if (!newTeamName.trim() || user?.role !== 'instructor') return;
-
-        setIsCreatingTeam(true);
-        setError(null);
-
-        const { data, error: insertError } = await supabase
-            .from('teams')
-            .insert({ name: newTeamName.trim() })
-            .select()
-            .single();
-
-        setIsCreatingTeam(false);
-
-        if (insertError) {
-            setError(`Failed to create team: ${insertError.message}`);
-            return;
-        }
-
-        setNewTeamName('');
-        if (data) {
-            setTeams(prev => [
-                ...prev,
-                { id: data.id, name: data.name, teamMembers: [], isExpanded: true }
-            ]);
-        }
-    }
-
-    async function handleDeleteTeam(teamId: string) {
-        if (user?.role !== 'instructor') return;
-        const confirmDelete = window.confirm("Are you sure you want to delete this team?");
-        if (!confirmDelete) return;
-
-        const { error: deleteError } = await supabase
-            .from('teams')
-            .delete()
-            .eq('id', teamId);
-
-        if (deleteError) {
-            setError(`Failed to delete team: ${deleteError.message}`);
-            return;
-        }
-
-        setTeams(prev => prev.filter(t => t.id !== teamId));
-    }
-
-    async function addMembersToTeam(teamId: string) {
-        const userIds = selectedUsersForTeam[teamId] ?? [];
-        if (!userIds.length) return;
-
-        const team = teams.find(t => t.id === teamId);
-        if (!team) return;
-
-        setError(null);
-
-        for (const userId of userIds) {
-            const already = team.teamMembers.some(m => m.id === userId);
-            if (already) continue;
-
-            const { error: addError } = await supabase
-                .from('team_members')
-                .insert({ team_id: team.id, user_id: userId, team_role: 'member' });
-
-            if (addError) {
-                setError(`Failed to add member: ${addError.message}`);
-                return;
-            }
-
-            const selectedUser = allUsers.find(u => u.id === userId);
-            if (selectedUser) {
-                setTeams(prev =>
-                    prev.map(t =>
-                        t.id === teamId
-                            ? { ...t, teamMembers: [...t.teamMembers, { ...selectedUser, team_role: 'member' }] }
-                            : t
-                    )
-                );
-            }
-        }
-
-        setSelectedUsersForTeam(prev => ({ ...prev, [teamId]: [] }));
-        setSearchQueries(prev => ({ ...prev, [teamId]: '' }));
-    }
-
-    async function setLeader(teamId: string, userId: string) {
-        await supabase
-            .from('team_members')
-            .update({ team_role: 'member' })
-            .eq('team_id', teamId);
-
-        await supabase
-            .from('team_members')
-            .update({ team_role: 'leader' })
-            .eq('team_id', teamId)
-            .eq('user_id', userId);
-
-        setTeams(prev =>
-            prev.map(t =>
-                t.id === teamId
-                    ? {
-                        ...t,
-                        teamMembers: t.teamMembers.map(m => ({
-                            ...m,
-                            team_role: m.id === userId ? 'leader' : 'member',
-                        })),
-                    }
-                    : t
-            )
-        );
-    }
-
-    async function removeMember(teamId: string, userId: string) {
-        const confirmRemove = window.confirm("Are you sure you want to remove this member from the team?");
-        if (!confirmRemove) return;
-
-        const { error: removeError } = await supabase
-            .from('team_members')
-            .delete()
-            .eq('team_id', teamId)
-            .eq('user_id', userId);
-
-        if (removeError) { setError(`Failed to remove member: ${removeError.message}`); return; }
-
-        setTeams(prev =>
-            prev.map(t =>
-                t.id === teamId
-                    ? { ...t, teamMembers: t.teamMembers.filter(m => m.id !== userId) }
-                    : t
-            )
-        );
-    }
+    const {
+        teams,
+        filteredTeams,
+        allUsers,
+        selectedUsersForTeam,
+        setSelectedUsersForTeam,
+        searchQueries,
+        setSearchQueries,
+        teamSearchQuery,
+        setTeamSearchQuery,
+        isLoading,
+        error,
+        newTeamName,
+        setNewTeamName,
+        isCreatingTeam,
+        user,
+        isLeaderOfAny,
+        toggleExpandTeam,
+        handleCreateTeam,
+        handleDeleteTeam,
+        handleAddMembersToTeam,
+        handleSetLeader,
+        handleRemoveMember
+    } = useTeamManagementData();
 
     if (isLoading) {
         return (
@@ -319,6 +91,18 @@ export default function TeamManagement() {
                 </form>
             )}
 
+            {teams.length > 0 && (
+                <div style={{ marginBottom: 24 }}>
+                    <input 
+                        type="text" 
+                        value={teamSearchQuery} 
+                        onChange={(e) => setTeamSearchQuery(e.target.value)} 
+                        placeholder="Search teams by name..." 
+                        className="form-input" 
+                    />
+                </div>
+            )}
+
             {teams.length === 0 ? (
                 <div className={styles.emptyState}>
                     <Users size={32} color="var(--color-gray-soft)" />
@@ -327,9 +111,17 @@ export default function TeamManagement() {
                         Teams need to be created by an instructor first.
                     </p>
                 </div>
+            ) : filteredTeams.length === 0 ? (
+                <div className={styles.emptyState}>
+                    <Users size={32} color="var(--color-gray-soft)" />
+                    <p className={styles.emptyTitle}>No matching teams</p>
+                    <p className={styles.emptySubtitle}>
+                        Clear your search or try a different term.
+                    </p>
+                </div>
             ) : (
                 <div className={styles.projectList}>
-                    {teams.map(team => (
+                    {filteredTeams.map(team => (
                         <div key={team.id} className={styles.projectCard}>
                             <div className={styles.projectHeaderBtn} style={{ cursor: 'default' }}>
                                 <div className={styles.projectHeaderLeft} style={{ cursor: 'pointer' }} onClick={() => toggleExpandTeam(team.id)}>
@@ -374,14 +166,14 @@ export default function TeamManagement() {
                                         <div className={styles.noMembers}>No members yet</div>
                                     ) : (
                                         <div className={styles.membersGrid}>
-                                            {team.teamMembers.sort((a, b) => a.team_role === 'leader' ? -1 : 1).map(member => {
+                                            {team.teamMembers.sort((a, _b) => a.team_role === 'leader' ? -1 : 1).map(member => {
                                                 const name = member.full_name ?? member.email;
                                                 const initials = name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
                                                 return (
                                                     <div key={member.id} className={styles.memberCard}>
                                                         <div className={styles.memberInfo}>
                                                             <div className={styles.memberAvatar}>{initials}</div>
-                                                            <div>
+                                                            <div style={{ minWidth: 0, flex: 1 }}>
                                                                 <div className={styles.memberName}>{name}</div>
                                                                 <div className={styles.memberEmail}>
                                                                     {member.team_role === 'leader'
@@ -394,7 +186,7 @@ export default function TeamManagement() {
                                                         <div style={{ display: 'flex', gap: 6 }}>
                                                             {member.team_role !== 'leader' && (user?.role === 'instructor' || isLeaderOfAny) && (
                                                                 <button
-                                                                    onClick={() => setLeader(team.id, member.id)}
+                                                                    onClick={() => handleSetLeader(team.id, member.id)}
                                                                     className="btn btn-sm"
                                                                     style={{ fontSize: 11, padding: '4px 10px', color: 'var(--color-primary)' }}
                                                                 >
@@ -402,7 +194,7 @@ export default function TeamManagement() {
                                                                 </button>
                                                             )}
                                                             <button
-                                                                onClick={() => removeMember(team.id, member.id)}
+                                                                onClick={() => handleRemoveMember(team.id, member.id)}
                                                                 className={`btn btn-sm ${styles.removeBtn}`}
                                                             >
                                                                 <X size={13} />
@@ -477,7 +269,7 @@ export default function TeamManagement() {
                                             })()}
                                         </div>
                                         <button
-                                            onClick={() => addMembersToTeam(team.id)}
+                                            onClick={() => handleAddMembersToTeam(team.id)}
                                             disabled={!(selectedUsersForTeam[team.id]?.length > 0)}
                                             className="btn btn-primary btn-full"
                                             style={{ marginTop: 10 }}

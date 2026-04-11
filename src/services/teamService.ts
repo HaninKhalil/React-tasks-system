@@ -1,0 +1,105 @@
+import { supabase } from '../lib/supabaseClient';
+
+export async function getAllTeams() {
+    const { data, error } = await supabase.from('teams').select('*');
+    if (error) throw error;
+    return data ?? [];
+}
+
+export async function getTeamsByLeader(userId: string) {
+    const { data: memberRows, error: memberError } = await supabase
+        .from('team_members')
+        .select('team_id')
+        .eq('user_id', userId)
+        .eq('team_role', 'leader');
+
+    if (memberError) throw memberError;
+    const teamIds = (memberRows ?? []).map((m: any) => m.team_id);
+
+    if (teamIds.length === 0) return [];
+
+    const { data, error } = await supabase
+        .from('teams')
+        .select('*')
+        .in('id', teamIds);
+
+    if (error) throw error;
+    return data ?? [];
+}
+
+export async function getUserTeamMemberships(userId: string) {
+    const { data, error } = await supabase
+        .from('team_members')
+        .select('team_id, team_role')
+        .eq('user_id', userId);
+
+    if (error) throw error;
+    return data ?? [];
+}
+
+export async function getTeamMembers(teamId: string) {
+    const { data, error } = await supabase
+        .from('team_members')
+        .select('user_id, team_role, users(id, full_name, email)')
+        .eq('team_id', teamId);
+
+    if (error) throw error;
+    return data ?? [];
+}
+
+export async function createTeam(name: string) {
+    const { data, error } = await supabase
+        .from('teams')
+        .insert({ name })
+        .select()
+        .single();
+
+    if (error) throw error;
+    return data;
+}
+
+export async function deleteTeam(teamId: string) {
+    const { error } = await supabase
+        .from('teams')
+        .delete()
+        .eq('id', teamId);
+
+    if (error) throw error;
+}
+
+export async function addTeamMember(teamId: string, userId: string, role: string = 'member') {
+    const { error } = await supabase
+        .from('team_members')
+        .insert({ team_id: teamId, user_id: userId, team_role: role });
+
+    if (error) throw error;
+}
+
+export async function removeTeamMember(teamId: string, userId: string) {
+    const { error } = await supabase
+        .from('team_members')
+        .delete()
+        .eq('team_id', teamId)
+        .eq('user_id', userId);
+
+    if (error) throw error;
+}
+
+export async function setTeamLeader(teamId: string, userId: string) {
+    // Demote current leader to member
+    const { error: demoteError } = await supabase
+        .from('team_members')
+        .update({ team_role: 'member' })
+        .eq('team_id', teamId);
+    
+    if (demoteError) throw demoteError;
+
+    // Promote new user to leader
+    const { error: promoteError } = await supabase
+        .from('team_members')
+        .update({ team_role: 'leader' })
+        .eq('team_id', teamId)
+        .eq('user_id', userId);
+
+    if (promoteError) throw promoteError;
+}

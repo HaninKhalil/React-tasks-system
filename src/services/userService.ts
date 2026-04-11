@@ -34,10 +34,33 @@ export async function fetchAllStudents() {
     return { data, error };
 }
 
-export async function fetchAllUsers() {
+export async function getStudents() {
     const { data, error } = await supabase
         .from('users')
-        .select('id, full_name, email, role');
+        .select('id, full_name, email')
+        .eq('role', 'student');
 
-    return { data, error };
+    if (error) throw error;
+    return data ?? [];
+}
+
+export async function getUsersByIds(userIds: string[]) {
+    if (!userIds || userIds.length === 0) return [];
+    
+    const { data, error } = await supabase
+        .from('users')
+        .select('id, full_name, email, role')
+        .in('id', userIds);
+
+    if (error) throw error;
+    return data ?? [];
+}
+
+export async function getAllUsers() {
+    const { data, error } = await supabase
+        .from('users')
+        .select('id, full_name, email, role, created_at, status');
+
+    if (error) throw error;
+    return data ?? [];
 }

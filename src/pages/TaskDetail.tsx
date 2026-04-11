@@ -1,45 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
-import type { FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { supabase } from '../lib/supabaseClient';
-import { useAuthContext } from '../context/AuthContext';
+import { Link, useParams } from 'react-router-dom';
 import { CheckCircle, Clock, Circle, ArrowLeft, Pencil, Trash2, Send } from 'lucide-react';
 import styles from '../styles/TaskDetail.module.css';
-import { notifyStatusChanged } from '../services/notificationService';
-
-type TaskStatus = 'todo' | 'in_progress' | 'done';
-
-type TaskDetailRow = {
-  id: string;
-  title: string;
-  description: string | null;
-  status: TaskStatus;
-  project_id: string;
-  assigned_to: string | null;
-  projects: { id: string; name: string; team_id: string } | null;
-};
-
-type CommentRow = {
-  id: string;
-  task_id: string;
-  user_id: string;
-  content: string;
-  created_at: string;
-};
-
-type CommentView = {
-  id: string;
-  user_id: string;
-  content: string;
-  created_at: string;
-  authorName: string;
-};
-
-interface Toast {
-  id: string;
-  message: string;
-  previousStatus: TaskStatus;
-}
+import { useTaskDetailData } from '../hooks/useTaskDetailData';
+import { useActivityLog } from '../hooks/useActivityLog';
+import type { TaskStatus } from '../types/task';
 
 const STATUS_OPTIONS: {
   value: TaskStatus;
@@ -56,175 +20,16 @@ const STATUS_OPTIONS: {
 
 export default function TaskDetail() {
   const { id } = useParams();
-  const navigate = useNavigate();
-  const { user, isLeaderOf, loading: authLoading } = useAuthContext();
+  const {
+    loading, errorMsg, task, assigneeName, comments, commentInput, setCommentInput,
+    commentError, commentSubmitting, toast, setToast, canManage, canUpdateStatus,
+    handleStatusChange, handleUndo, handleAddComment, handleDeleteTask, user
+  } = useTaskDetailData(id);
 
-  const [loading, setLoading] = useState(true);
-  const [errorMsg, setErrorMsg] = useState('');
-  const [task, setTask] = useState<TaskDetailRow | null>(null);
-  const [assigneeName, setAssigneeName] = useState('Unassigned');
-  const [comments, setComments] = useState<CommentView[]>([]);
-  const [commentInput, setCommentInput] = useState('');
-  const [commentError, setCommentError] = useState('');
-  const [commentSubmitting, setCommentSubmitting] = useState(false);
-  const [toast, setToast] = useState<Toast | null>(null);
-
-  useEffect(() => {
-    if (authLoading) return;
-    if (!user) { navigate('/login', { replace: true }); return; }
-
-    let cancelled = false;
-
-    async function loadTaskPage() {
-      setLoading(true);
-      setErrorMsg('');
-
-      const { data: taskData, error: taskError } = await supabase
-        .from('tasks')
-        .select('id, title, description, status, project_id, assigned_to, projects(id, name, team_id)')
-        .eq('id', id)
-        .single();
-
-      if (taskError || !taskData) {
-        if (!cancelled) { setErrorMsg('Task not found.'); setLoading(false); }
-        return;
-      }
-
-      const typedTask = taskData as unknown as TaskDetailRow;
-
-      let assignee = 'Unassigned';
-      if (typedTask.assigned_to) {
-        const { data: assigneeData } = await supabase
-          .from('users').select('id, full_name, email')
-          .eq('id', typedTask.assigned_to).maybeSingle();
-        if (assigneeData) assignee = (assigneeData as any).full_name ?? (assigneeData as any).email;
-      }
-
-      const { data: commentRows } = await supabase
-        .from('comments').select('id, task_id, user_id, content, created_at')
-        .eq('task_id', typedTask.id).order('created_at', { ascending: true });
-
-      const rawComments = (commentRows ?? []) as CommentRow[];
-      const authorIds = [...new Set(rawComments.map(c => c.user_id))];
-      const authorMap = new Map<string, string>();
-
-      if (authorIds.length > 0) {
-        const { data: usersData } = await supabase
-          .from('users').select('id, full_name, email').in('id', authorIds);
-        (usersData ?? []).forEach((u: any) => authorMap.set(u.id, u.full_name ?? u.email));
-      }
-
-      if (!cancelled) {
-        setTask(typedTask);
-        setAssigneeName(assignee);
-        setComments(rawComments.map(c => ({
-          id: c.id, user_id: c.user_id, content: c.content, created_at: c.created_at,
-          authorName: authorMap.get(c.user_id) ?? 'Unknown',
-        })));
-        setLoading(false);
-      }
-    }
-
-    void loadTaskPage();
-    return () => { cancelled = true; };
-  }, [id, authLoading, user, navigate]);
-
-  const teamId = task?.projects?.team_id ?? null;
-  const isLeader = teamId ? isLeaderOf(teamId) : false;
-  const canManage = isLeader;
-  const canUpdateStatus = useMemo(() => {
-    if (!user || !task) return false;
-    if (user.role === 'instructor') return false;
-    return isLeader || task.assigned_to === user.id;
-  }, [user, task, isLeader]);
-
-  async function handleStatusChange(newStatus: TaskStatus) {
-    if (!task || !canUpdateStatus || newStatus === task.status) return;
-    const previousStatus = task.status;
-    setTask(prev => prev ? { ...prev, status: newStatus } : prev);
-
-    const { error } = await supabase.from('tasks').update({ status: newStatus }).eq('id', task.id);
-    if (error) {
-      setTask(prev => prev ? { ...prev, status: previousStatus } : prev);
-      setErrorMsg('Failed to update status.');
-      return;
-    }
-    if (!error) {
-      const teamId = task.projects?.team_id ?? null;
-      if (teamId && user) {
-        await notifyStatusChanged(
-          teamId,
-          user.full_name ?? user.email,
-          task.title,
-          task.id,
-          newStatus,
-          user.id
-        );
-      }
-      const toastId = Date.now().toString();
-      setToast({ id: toastId, message: `Marked as ${newStatus.replace('_', ' ')}`, previousStatus });
-      setTimeout(() => setToast(prev => prev?.id === toastId ? null : prev), 4000);
-    }
-
-  }
-
-  async function handleUndo() {
-    if (!toast || !task) return;
-    const prev = toast.previousStatus;
-    setToast(null);
-    setTask(t => t ? { ...t, status: prev } : t);
-    await supabase.from('tasks').update({ status: prev }).eq('id', task.id);
-  }
-
-  async function reloadComments(taskId: string) {
-    const { data: commentRows } = await supabase
-      .from('comments').select('id, task_id, user_id, content, created_at')
-      .eq('task_id', taskId).order('created_at', { ascending: true });
-
-    const rawComments = (commentRows ?? []) as CommentRow[];
-    const authorIds = [...new Set(rawComments.map(c => c.user_id))];
-    const authorMap = new Map<string, string>();
-
-    if (authorIds.length > 0) {
-      const { data: usersData } = await supabase
-        .from('users').select('id, full_name, email').in('id', authorIds);
-      (usersData ?? []).forEach((u: any) => authorMap.set(u.id, u.full_name ?? u.email));
-    }
-
-    setComments(rawComments.map(c => ({
-      id: c.id, user_id: c.user_id, content: c.content, created_at: c.created_at,
-      authorName: authorMap.get(c.user_id) ?? 'Unknown',
-    })));
-  }
-
-  async function handleAddComment(e: FormEvent) {
-    e.preventDefault();
-    if (!task || !user) return;
-    const trimmed = commentInput.trim();
-    if (!trimmed) { setCommentError('Comment cannot be empty.'); return; }
-
-    setCommentError('');
-    setCommentSubmitting(true);
-
-    const { error } = await supabase.from('comments').insert({
-      task_id: task.id, user_id: user.id, content: trimmed,
-    });
-
-    if (!error) { await reloadComments(task.id); setCommentInput(''); }
-    else setErrorMsg('Failed to add comment.');
-    setCommentSubmitting(false);
-  }
-
-  async function handleDeleteTask() {
-    if (!task || !canManage) return;
-    if (!window.confirm('Delete this task? This cannot be undone.')) return;
-    const { error } = await supabase.from('tasks').delete().eq('id', task.id);
-    if (error) { setErrorMsg('Failed to delete task.'); return; }
-    navigate(`/projects/${task.project_id}`, { replace: true });
-  }
+  const { logs, loading: logsLoading } = useActivityLog('task', id);
 
   if (!id) return <div className={styles.page}><p className="form-error">Task id missing.</p></div>;
-  if (loading || authLoading) return <div className={styles.loading}><div className={styles.spinner} /></div>;
+  if (loading) return <div className={styles.loading}><div className={styles.spinner} /></div>;
   if (errorMsg && !task) return <div className={styles.page}><p className="form-error">{errorMsg}</p><Link to="/dashboard" className="link">Go back</Link></div>;
   if (!task) return null;
 
@@ -387,6 +192,34 @@ export default function TaskDetail() {
               </button>
             </div>
           </form>
+        </div>
+
+        <div className={styles.divider} />
+
+        <div className={styles.commentsSection}>
+          <h2 className={styles.sectionTitle}>Activity History</h2>
+          {logsLoading ? (
+            <p style={{ fontSize: 14, color: '#6E6E73' }}>Loading activity...</p>
+          ) : logs.length === 0 ? (
+            <p className={styles.emptyComments}>No recent activity.</p>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {logs.map(log => (
+                <div key={log.id} style={{ fontSize: 13, color: '#1C1C1E', padding: '10px', background: '#F5F5F7', borderRadius: 8 }}>
+                  <strong style={{ color: '#6C3EB6' }}>{log.users?.full_name || 'System'}</strong> 
+                  {' '}
+                  {log.action_type === 'STATUS_CHANGED' && <span>changed status from <b>{log.old_value}</b> to <b>{log.new_value}</b></span>}
+                  {log.action_type === 'ASSIGNMENT_CHANGED' && <span>reassigned task</span>}
+                  {log.action_type === 'TASK_CREATED' && <span>created the task</span>}
+                  {log.action_type === 'PROJECT_CREATED' && <span>created project</span>}
+                  {' - '}
+                  <span style={{ color: '#86868B', fontSize: 12 }}>
+                    {new Date(log.created_at).toLocaleDateString() + ' ' + new Date(log.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
       </div>
