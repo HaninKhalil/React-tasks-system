@@ -1,4 +1,4 @@
-export type UserRole = 'student' | 'instructor';
+export type UserRole = 'admin' | 'instructor' | 'student';
 export type TeamRole = 'leader' | 'member';
 
 export interface AppUser {
