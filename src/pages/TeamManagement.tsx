@@ -1,6 +1,7 @@
-import { Users, ChevronDown, X, AlertCircle, Plus, Trash2 } from 'lucide-react';
+import { Users, AlertCircle, Plus } from 'lucide-react';
 import styles from '../styles/TeamManagement.module.css';
 import { useTeamManagementData } from '../hooks/useTeamManagementData';
+import TeamCard from '../components/team/TeamCard';
 
 export default function TeamManagement() {
     const {
@@ -122,164 +123,22 @@ export default function TeamManagement() {
             ) : (
                 <div className={styles.projectList}>
                     {filteredTeams.map(team => (
-                        <div key={team.id} className={styles.projectCard}>
-                            <div className={styles.projectHeaderBtn} style={{ cursor: 'default' }}>
-                                <div className={styles.projectHeaderLeft} style={{ cursor: 'pointer' }} onClick={() => toggleExpandTeam(team.id)}>
-                                    <div className={styles.projectHeaderIcon}>
-                                        <Users size={16} color="var(--color-primary)" />
-                                    </div>
-                                    <div>
-                                        <div className={styles.projectName}>{team.name}</div>
-                                        <div className={styles.projectMeta}>
-                                            {team.teamMembers.length} member{team.teamMembers.length !== 1 ? 's' : ''}
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    {user?.role === 'instructor' && (
-                                        <button 
-                                            onClick={() => handleDeleteTeam(team.id)} 
-                                            className={`btn btn-sm ${styles.removeBtn}`}
-                                            title="Delete Team"
-                                            style={{ zIndex: 10, position: 'relative' }}
-                                        >
-                                            <Trash2 size={16} />
-                                        </button>
-                                    )}
-                                    <button onClick={() => toggleExpandTeam(team.id)} style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}>
-                                        <ChevronDown
-                                            size={16}
-                                            className={`${styles.projectChevron} ${team.isExpanded ? styles.projectChevronExpanded : ''}`}
-                                        />
-                                    </button>
-                                </div>
-                            </div>
-
-                            {team.isExpanded && (
-                                <div className={styles.projectBody}>
-                                    <div className={styles.sectionLabel}>
-                                        Team members ({team.teamMembers.length})
-                                    </div>
-
-                                    {team.teamMembers.length === 0 ? (
-                                        <div className={styles.noMembers}>No members yet</div>
-                                    ) : (
-                                        <div className={styles.membersGrid}>
-                                            {team.teamMembers.sort((a, _b) => a.team_role === 'leader' ? -1 : 1).map(member => {
-                                                const name = member.full_name ?? member.email;
-                                                const initials = name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
-                                                return (
-                                                    <div key={member.id} className={styles.memberCard}>
-                                                        <div className={styles.memberInfo}>
-                                                            <div className={styles.memberAvatar}>{initials}</div>
-                                                            <div style={{ minWidth: 0, flex: 1 }}>
-                                                                <div className={styles.memberName}>{name}</div>
-                                                                <div className={styles.memberEmail}>
-                                                                    {member.team_role === 'leader'
-                                                                        ? <span style={{ color: 'var(--color-primary)', fontWeight: 700 }}>Leader</span>
-                                                                        : 'Member'
-                                                                    }
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div style={{ display: 'flex', gap: 6 }}>
-                                                            {member.team_role !== 'leader' && (user?.role === 'instructor' || isLeaderOfAny) && (
-                                                                <button
-                                                                    onClick={() => handleSetLeader(team.id, member.id)}
-                                                                    className="btn btn-sm"
-                                                                    style={{ fontSize: 11, padding: '4px 10px', color: 'var(--color-primary)' }}
-                                                                >
-                                                                    Set leader
-                                                                </button>
-                                                            )}
-                                                            <button
-                                                                onClick={() => handleRemoveMember(team.id, member.id)}
-                                                                className={`btn btn-sm ${styles.removeBtn}`}
-                                                            >
-                                                                <X size={13} />
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    )}
-
-                                    <div className={styles.addMemberSection}>
-                                        <div className={styles.sectionLabel}>
-                                            Add members ({(selectedUsersForTeam[team.id] ?? []).length} selected)
-                                        </div>
-                                        <input
-                                            type="text"
-                                            value={searchQueries[team.id] ?? ''}
-                                            onChange={e => setSearchQueries(prev => ({ ...prev, [team.id]: e.target.value }))}
-                                            placeholder="Search by name or email"
-                                            className="form-input"
-                                            style={{ marginBottom: 8 }}
-                                        />
-                                        <div className={styles.studentList}>
-                                            {(() => {
-                                                const search = (searchQueries[team.id] ?? '').trim().toLowerCase();
-                                                const filtered = allUsers
-                                                    .filter(u => !team.teamMembers.some(m => m.id === u.id))
-                                                    .filter(u => {
-                                                        if (!search) return true;
-                                                        return (
-                                                            u.full_name?.toLowerCase().includes(search) ||
-                                                            u.email.toLowerCase().includes(search)
-                                                        );
-                                                    });
-
-                                                if (filtered.length === 0) {
-                                                    return <div className={styles.noMembers}>No matching students found.</div>;
-                                                }
-
-                                                return filtered.map(student => {
-                                                    const isSelected = (selectedUsersForTeam[team.id] ?? []).includes(student.id);
-                                                    return (
-                                                        <div
-                                                            key={student.id}
-                                                            className={`${styles.studentItem} ${isSelected ? styles.studentItemSelected : ''}`}
-                                                            onClick={() => {
-                                                                setSelectedUsersForTeam(prev => {
-                                                                    const selected = prev[team.id] ?? [];
-                                                                    return {
-                                                                        ...prev,
-                                                                        [team.id]: isSelected
-                                                                            ? selected.filter(id => id !== student.id)
-                                                                            : [...selected, student.id],
-                                                                    };
-                                                                });
-                                                            }}
-                                                        >
-                                                            <input
-                                                                type="checkbox"
-                                                                checked={isSelected}
-                                                                onChange={() => { }}
-                                                                style={{ marginRight: 8, cursor: 'pointer' }}
-                                                            />
-                                                            <div>
-                                                                <div className={styles.memberName}>{student.full_name ?? 'Unknown'}</div>
-                                                                <div className={styles.memberEmail}>{student.email}</div>
-                                                            </div>
-                                                        </div>
-                                                    );
-                                                });
-                                            })()}
-                                        </div>
-                                        <button
-                                            onClick={() => handleAddMembersToTeam(team.id)}
-                                            disabled={!(selectedUsersForTeam[team.id]?.length > 0)}
-                                            className="btn btn-primary btn-full"
-                                            style={{ marginTop: 10 }}
-                                        >
-                                            Add {(selectedUsersForTeam[team.id] ?? []).length || ''} member{(selectedUsersForTeam[team.id]?.length ?? 0) !== 1 ? 's' : ''}
-                                        </button>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
+                        <TeamCard 
+                            key={team.id}
+                            team={team}
+                            user={user}
+                            isLeaderOfAny={isLeaderOfAny}
+                            searchQuery={searchQueries[team.id] ?? ''}
+                            setSearchQuery={query => setSearchQueries(prev => ({ ...prev, [team.id]: query }))}
+                            allUsers={allUsers}
+                            selectedUsers={selectedUsersForTeam[team.id] ?? []}
+                            setSelectedUsers={setSelectedUsersForTeam}
+                            toggleExpandTeam={toggleExpandTeam}
+                            handleDeleteTeam={handleDeleteTeam}
+                            handleAddMembersToTeam={handleAddMembersToTeam}
+                            handleSetLeader={handleSetLeader}
+                            handleRemoveMember={handleRemoveMember}
+                        />
                     ))}
                 </div>
             )}

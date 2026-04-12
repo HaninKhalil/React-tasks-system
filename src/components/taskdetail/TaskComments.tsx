@@ -1,0 +1,82 @@
+import { Send } from 'lucide-react';
+import styles from '../../styles/TaskDetail.module.css';
+import type { AppUser } from '../../types/auth';
+import type { CommentView } from '../../hooks/useTaskDetailData';
+
+interface Props {
+    comments: CommentView[];
+    user: AppUser | null;
+    commentInput: string;
+    setCommentInput: (val: string) => void;
+    commentError: string | null;
+    commentSubmitting: boolean;
+    handleAddComment: (e: React.FormEvent) => void;
+}
+
+export default function TaskComments({
+    comments, user, commentInput, setCommentInput, commentError, commentSubmitting, handleAddComment
+}: Props) {
+    return (
+        <div className={styles.commentsSection}>
+            <h2 className={styles.sectionTitle}>Comments</h2>
+
+            <div className={styles.commentsWrap}>
+                {comments.length === 0 && (
+                    <p className={styles.emptyComments}>No comments yet.</p>
+                )}
+                {comments.map(c => {
+                    const isOwn = c.user_id === user?.id;
+                    return (
+                        <div key={c.id} className={`${styles.commentCard} ${isOwn ? styles.commentCardOwn : ''}`}>
+                            <div className={styles.commentHeader}>
+                                <div className={styles.commentAvatar} style={{ background: isOwn ? 'linear-gradient(135deg,#E56ACF,#6C3EB6)' : 'rgba(108,62,182,.12)' }}>
+                                    <span style={{ color: isOwn ? '#fff' : '#6C3EB6' }}>
+                                        {c.authorName.charAt(0).toUpperCase()}
+                                    </span>
+                                </div>
+                                <div className={styles.commentMeta}>
+                                    <span className={styles.commentAuthor}>{c.authorName}</span>
+                                    <span className={styles.commentTime}>
+                                        {new Date(c.created_at).toLocaleDateString('en-US', {
+                                            month: 'short', day: 'numeric',
+                                            hour: '2-digit', minute: '2-digit',
+                                        })}
+                                    </span>
+                                </div>
+                            </div>
+                            <p className={styles.commentText}>{c.content}</p>
+                        </div>
+                    );
+                })}
+            </div>
+
+            <form onSubmit={handleAddComment} className={styles.commentForm}>
+                <textarea
+                    value={commentInput}
+                    onChange={e => setCommentInput(e.target.value)}
+                    rows={3}
+                    className={styles.commentTextarea}
+                    placeholder="Write a comment… (Cmd+Enter to submit)"
+                    onKeyDown={e => {
+                        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                            e.preventDefault();
+                            handleAddComment(e as any);
+                        }
+                    }}
+                />
+                {commentError && <p className="form-error">{commentError}</p>}
+                <div className={styles.commentFormFooter}>
+                    <span className={styles.commentHint}>Ctrl+Enter to submit</span>
+                    <button
+                        type="submit"
+                        disabled={commentSubmitting || !commentInput.trim()}
+                        className={styles.commentSubmitBtn}
+                    >
+                        <Send size={13} />
+                        {commentSubmitting ? 'Sending…' : 'Comment'}
+                    </button>
+                </div>
+            </form>
+        </div>
+    );
+}

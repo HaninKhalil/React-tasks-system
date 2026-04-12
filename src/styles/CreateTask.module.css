@@ -1,0 +1,84 @@
+.container {
+    padding: 32px;
+    max-width: 580px;
+    margin: 0 auto;
+}
+
+.loading {
+    padding: 32px;
+    text-align: center;
+}
+
+.errorContainer {
+    padding: 32px;
+}
+
+.header {
+    margin-bottom: 28px;
+}
+
+.titleRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.iconBox {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--gradient-brand);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.subtitle {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    margin: 0;
+}
+
+.addingTo {
+    font-size: 13px;
+    color: var(--color-primary);
+    font-weight: 600;
+    margin: 4px 0 0;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.optionalLabel {
+    font-weight: 400;
+    color: var(--color-text-secondary);
+}
+
+.textarea {
+    resize: vertical;
+    font-family: var(--font-body);
+}
+
+.buttonRow {
+    display: flex;
+    gap: 10px;
+}
+
+.btnCancel {
+    flex: 1;
+}
+
+.btnSubmit {
+    flex: 2;
+}
