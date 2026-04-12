@@ -49,7 +49,7 @@ export async function getUsersByIds(userIds: string[]) {
     
     const { data, error } = await supabase
         .from('users')
-        .select('id, full_name, email, role')
+        .select('id, full_name, email, role, avatar')
         .in('id', userIds);
 
     if (error) throw error;
@@ -59,7 +59,7 @@ export async function getUsersByIds(userIds: string[]) {
 export async function getAllUsers() {
     const { data, error } = await supabase
         .from('users')
-        .select('id, full_name, email, role, created_at, status');
+        .select('id, full_name, email, role, created_at, status, avatar');
 
     if (error) throw error;
     return data ?? [];

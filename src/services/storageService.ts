@@ -17,10 +17,15 @@ export async function uploadAvatar(userId: string, file: File) {
 }
 
 export async function updateAvatarUrl(userId: string, url: string) {
-    const { error } = await supabase
+    const { data, error } = await supabase
         .from('users')
-        .update({ avatar_url: url })
-        .eq('id', userId);
+        .update({ avatar: url })
+        .eq('id', userId)
+        .select();
+
+    if (!error && (data === null || data.length === 0)) {
+       return { error: { message: "No rows updated. Check RLS policies or user ID." } };
+    }
 
     return { error };
 }

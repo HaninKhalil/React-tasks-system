@@ -17,7 +17,7 @@ export async function fetchAllTeams() {
 export async function fetchAllStudents() {
     const { data, error } = await supabase
         .from('users')
-        .select('id, full_name, email, role, avatar_url')
+        .select('id, full_name, email, role, avatar')
         .eq('role', 'student');
     return { data, error };
 }
@@ -25,7 +25,7 @@ export async function fetchAllStudents() {
 export async function fetchAllMemberActivity() {
     const { data: members, error: membersError } = await supabase
         .from('team_members')
-        .select('user_id, team_id, users(id, full_name, avatar_url), teams(name)');
+        .select('user_id, team_id, users(id, full_name, avatar), teams(name)');
 
     if (membersError || !members) return { data: [], error: membersError };
 
@@ -39,7 +39,7 @@ export async function fetchAllMemberActivity() {
     const result = members.map((m: any) => ({
         id: m.user_id,
         full_name: m.users?.full_name ?? null,
-        avatar_url: m.users?.avatar_url ?? null,
+        avatar: m.users?.avatar ?? null,
         team_name: m.teams?.name ?? null,
         todo: (tasks ?? []).filter((t: any) => t.assigned_to === m.user_id && t.status === 'todo').length,
         in_progress: (tasks ?? []).filter((t: any) => t.assigned_to === m.user_id && t.status === 'in_progress').length,

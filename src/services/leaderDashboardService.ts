@@ -33,7 +33,7 @@ export async function fetchLeaderProjects(userId: string) {
 export async function fetchTeamMembersWithTasks(teamId: string) {
     const { data: members, error } = await supabase
         .from('team_members')
-        .select('user_id, users(id, full_name, avatar_url)')
+        .select('user_id, users(id, full_name, avatar)')
         .eq('team_id', teamId);
 
     if (error || !members) return { data: [], error };
@@ -48,7 +48,7 @@ export async function fetchTeamMembersWithTasks(teamId: string) {
     const result = members.map((m: any) => ({
         id: m.user_id,
         full_name: m.users?.full_name ?? null,
-        avatar_url: m.users?.avatar_url ?? null,
+        avatar: m.users?.avatar ?? null,
         todo: (tasks ?? []).filter((t: any) => t.assigned_to === m.user_id && t.status === 'todo').length,
         in_progress: (tasks ?? []).filter((t: any) => t.assigned_to === m.user_id && t.status === 'in_progress').length,
         done: (tasks ?? []).filter((t: any) => t.assigned_to === m.user_id && t.status === 'done').length,

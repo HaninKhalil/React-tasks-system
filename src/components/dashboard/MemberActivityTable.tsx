@@ -4,7 +4,7 @@ import styles from '../../styles/MemberActivityTable.module.css';
 interface MemberRow {
     id: string;
     full_name: string | null;
-    avatar_url: string | null;
+    avatar: string | null;
     todo: number;
     in_progress: number;
     done: number;
@@ -33,8 +33,8 @@ export default function MemberActivityTable({ members }: Props) {
                         <td>
                             <div className={styles.member}>
                                 <div className={styles.avatar}>
-                                    {m.avatar_url
-                                        ? <img src={m.avatar_url} alt="" />
+                                    {m.avatar
+                                        ? <img src={m.avatar} alt="" />
                                         : getInitials(m.full_name)
                                     }
                                 </div>

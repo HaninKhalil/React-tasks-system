@@ -11,7 +11,7 @@ import type { EnrichedTask } from '../types/task';
 interface MemberActivity {
     id: string;
     full_name: string | null;
-    avatar_url: string | null;
+    avatar: string | null;
     todo: number;
     in_progress: number;
     done: number;

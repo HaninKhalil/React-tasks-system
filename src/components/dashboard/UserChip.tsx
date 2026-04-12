@@ -28,8 +28,8 @@ export default function UserChip({ user, onAvatarUpdate }: Props) {
     return (
         <div className={styles.chip} onClick={() => navigate('/profile')}>
             <div className={styles.avatarWrap} onClick={e => { e.stopPropagation(); inputRef.current?.click(); }}>
-                {user.avatar_url
-                    ? <img src={user.avatar_url} alt={user.full_name ?? ''} className={styles.avatarImg} />
+                {user.avatar
+                    ? <img src={user.avatar} alt={user.full_name ?? ''} className={styles.avatarImg} />
                     : <div className={styles.avatarInitials}>{getInitials(user.full_name)}</div>
                 }
                 <input ref={inputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleFileChange} />

@@ -32,11 +32,11 @@ export default function InstructorDashboard({ user }: Props) {
         readNotification, readAll, removeRequest,
     } = useInstructorDashboard(user.id);
 
-    const [avatarUrl, setAvatarUrl] = useState(user.avatar_url);
+    const [avatarUrl, setAvatarUrl] = useState(user.avatar);
     const [showNotifs, setShowNotifs] = useState(false);
     const [approvingId, setApprovingId] = useState<string | null>(null);
 
-    const updatedUser = { ...user, avatar_url: avatarUrl };
+    const updatedUser = { ...user, avatar: avatarUrl };
 
     useEffect(() => {
         if (loading) return;

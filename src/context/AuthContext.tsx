@@ -9,6 +9,7 @@ interface AuthContextType {
   isLeaderOfAny: boolean;
   isLeaderOf: (teamId: string) => boolean;
   loading: boolean;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -17,6 +18,7 @@ const AuthContext = createContext<AuthContextType>({
   isLeaderOfAny: false,
   isLeaderOf: () => false,
   loading: true,
+  refreshUser: async () => {},
 });
 
 export function AuthProvider({ children }: { children: ReactNode }) {

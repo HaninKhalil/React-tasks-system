@@ -6,7 +6,7 @@ export interface AppUser {
     email: string;
     full_name: string | null;
     role: UserRole;
-    avatar_url: string | null;
+    avatar: string | null;
     created_at: string;
 }
 

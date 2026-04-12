@@ -22,12 +22,12 @@ export default function StudentDashboard({ user }: Props) {
         loading, error, readNotification, readAll,
     } = useStudentDashboard(user.id);
 
-    const [avatarUrl, setAvatarUrl] = useState(user.avatar_url);
+    const [avatarUrl, setAvatarUrl] = useState(user.avatar);
     const [showNotifs, setShowNotifs] = useState(false);
 
     const dueThisWeek = getTasksDueThisWeek(tasks);
     const completedCount = tasks.filter(t => t.status === 'done').length;
-    const updatedUser = { ...user, avatar_url: avatarUrl };
+    const updatedUser = { ...user, avatar: avatarUrl };
 
     if (loading) {
         return (

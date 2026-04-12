@@ -21,7 +21,7 @@ interface Props { user: AppUser; }
 export default function LeaderDashboard({ user }: Props) {
     const navigate = useNavigate();
     const {
-        projects, allProjectsCount, teams, memberActivity, recentActivity,
+        projects, teams, memberActivity, recentActivity,
         calendarTasks, notifications, unreadCount,
         totalTasks, completedCount, inProgressCount,
         overdueTasks, overdueCount,
@@ -29,10 +29,10 @@ export default function LeaderDashboard({ user }: Props) {
         readNotification, readAll,
     } = useLeaderDashboard(user.id);
 
-    const [avatarUrl, setAvatarUrl] = useState(user.avatar_url);
+    const [avatarUrl, setAvatarUrl] = useState(user.avatar);
     const [showNotifs, setShowNotifs] = useState(false);
 
-    const updatedUser = { ...user, avatar_url: avatarUrl };
+    const updatedUser = { ...user, avatar: avatarUrl };
 
     if (loading) {
         return (

@@ -212,8 +212,8 @@ export default function Sidebar() {
             <div className={styles.bottom}>
                 <div className={styles.userCard} onClick={() => navigate('/profile')}>
                     <div className={styles.userAvatar}>
-                        {user.avatar_url
-                            ? <img src={user.avatar_url} alt="" className={styles.avatarImg} />
+                        {user.avatar
+                            ? <img src={user.avatar} alt="" className={styles.avatarImg} />
                             : <span>{initials}</span>
                         }
                     </div>

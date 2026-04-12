@@ -9,6 +9,7 @@ interface AuthState {
   isLeaderOfAny: boolean;
   isLeaderOf: (teamId: string) => boolean;
   loading: boolean;
+  refreshUser: () => Promise<void>;
 }
 
 export function useAuth(): AuthState {
@@ -72,5 +73,14 @@ export function useAuth(): AuthState {
   const isLeaderOf = (teamId: string) =>
     memberships.some(m => m.team_id === teamId && m.team_role === 'leader');
 
-  return { user, memberships, isLeaderOfAny, isLeaderOf, loading };
-}
+  const refreshUser = async () => {
+    if (user) {
+      const profileRes = await fetchUserProfile(user.id);
+      if (profileRes.data) {
+        setUser(profileRes.data);
+      }
+    }
+  };
+
+  return { user, memberships, isLeaderOfAny, isLeaderOf, loading, refreshUser };
+}

@@ -114,7 +114,7 @@ export function useInstructorManagementData() {
           if (userIds.length > 0) {
             const { data: usersData } = await supabase
               .from('users')
-              .select('id, full_name, email, role, avatar_url, created_at')
+              .select('id, full_name, email, role, avatar, created_at')
               .in('id', userIds);
             trimmedUsers = (usersData as AppUser[]) ?? [];
           }
