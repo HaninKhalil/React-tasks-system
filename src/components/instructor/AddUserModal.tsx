@@ -66,6 +66,7 @@ export default function AddUserModal({
               onChange={e => setNewUserForm(p => ({ ...p, role: e.target.value }))}
             >
               <option value="student">Student</option>
+              <option value="instructor">Instructor</option>
             </select>
           </div>
           {createError && <p className="form-error">{createError}</p>}

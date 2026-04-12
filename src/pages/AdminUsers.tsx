@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useAdminUsers } from '../hooks/useAdminUsers';
-import { Shield, Trash2, KeyRound, ChevronDown } from 'lucide-react';
+import { Shield, Trash2, KeyRound, ChevronDown, UserPlus } from 'lucide-react';
 import styles from '../styles/AdminUsers.module.css';
+import AddUserModal from '../components/instructor/AddUserModal';
+import { createUserDirectly } from '../services/accountRequestService';
 
 const ROLES = ['student', 'instructor', 'admin'];
 
@@ -11,7 +13,7 @@ function getInitials(name: string | null) {
 }
 
 export default function AdminUsers() {
-    const { users, loading, error, changeRole, removeUser, resetPassword } = useAdminUsers();
+    const { users, loading, error, changeRole, removeUser, resetPassword, reload } = useAdminUsers();
 
     const [search, setSearch] = useState('');
     const [filterRole, setFilterRole] = useState<string>('all');
@@ -21,6 +23,10 @@ export default function AdminUsers() {
     const [pwSuccess, setPwSuccess] = useState('');
     const [pwLoading, setPwLoading] = useState(false);
     const [toast, setToast] = useState('');
+    const [showAddModal, setShowAddModal] = useState(false);
+    const [newUserForm, setNewUserForm] = useState({ full_name: '', email: '', role: 'student' });
+    const [createLoading, setCreateLoading] = useState(false);
+    const [createError, setCreateError] = useState<string | null>(null);
 
     const filtered = users.filter(u => {
         const matchSearch = !search ||
@@ -33,6 +39,30 @@ export default function AdminUsers() {
     function showToast(msg: string) {
         setToast(msg);
         setTimeout(() => setToast(''), 3000);
+    }
+
+    async function handleCreateUser() {
+        if (!newUserForm.full_name || !newUserForm.email) return;
+        setCreateLoading(true);
+        setCreateError(null);
+
+        const { error } = await createUserDirectly(
+            newUserForm.email,
+            newUserForm.full_name,
+            newUserForm.role
+        );
+
+        if (error) {
+            setCreateError(error.message);
+            setCreateLoading(false);
+            return;
+        }
+
+        setShowAddModal(false);
+        setNewUserForm({ full_name: '', email: '', role: 'student' });
+        setCreateLoading(false);
+        showToast('Account created and invite email sent.');
+        reload();
     }
 
     async function handleRoleChange(userId: string, newRole: string) {
@@ -128,11 +158,19 @@ export default function AdminUsers() {
                 </div>
             )}
 
-            <div className={styles.ph}>
+            <div className={styles.ph} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
                     <h1>User management</h1>
                     <p className={styles.phSub}>{users.length} total users</p>
                 </div>
+                <button
+                    onClick={() => setShowAddModal(true)}
+                    className="btn btn-primary"
+                    style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 12px', background: 'var(--color-primary)', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 600 }}
+                >
+                    <UserPlus size={15} />
+                    Add member
+                </button>
             </div>
 
             <div className={styles.toolbar}>
@@ -250,6 +288,16 @@ export default function AdminUsers() {
                     </tbody>
                 </table>
             </div>
+
+            <AddUserModal 
+                show={showAddModal}
+                onClose={() => { setShowAddModal(false); setCreateError(null); }}
+                newUserForm={newUserForm}
+                setNewUserForm={setNewUserForm}
+                createLoading={createLoading}
+                createError={createError}
+                handleCreateUser={handleCreateUser}
+            />
         </div>
     );
 }

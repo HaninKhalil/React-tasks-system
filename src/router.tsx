@@ -8,7 +8,6 @@ import RequestAccount from './pages/RequestAccount';
 import Dashboard from './pages/Dashboard';
 import Board from './pages/Board';
 import TeamManagement from './pages/TeamManagement';
-import InstructorManagement from './pages/InstructorManagement';
 import Profile from './pages/Profile';
 import ProjectDetail from './pages/ProjectDetail';
 import TaskDetail from './pages/TaskDetail';
@@ -40,7 +39,6 @@ const router = createBrowserRouter([
             { path: '/tasks/:id', element: <TaskDetail /> },
             { path: '/board', element: <Board /> },
             { path: '/teams', element: <TeamManagement /> },
-            { path: '/instructor/manage', element: <InstructorManagement /> },
             { path: '/profile', element: <Profile /> },
             { path: '/admin/users', element: (<ProtectedRoute adminOnly> <AdminUsers /> </ProtectedRoute> ), },
             {path: '/admin/requests',element: (<ProtectedRoute adminOnly><AdminRequests /> </ProtectedRoute>),},

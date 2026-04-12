@@ -187,7 +187,6 @@ export default function Sidebar() {
                                 {isExpanded && <span className={styles.sectionLabel}>Instructor</span>}
 
                                 <NavItem to="/instructor/overview" icon={<GraduationCap size={17} />} label="Overview" />
-                                <NavItem to="/instructor/manage"   icon={<Users size={17} />}          label="Manage" />
                             </>
                         )}
 

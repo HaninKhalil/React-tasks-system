@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-    Bell, FolderOpen, Users, User, TrendingUp,
+    Bell, FolderOpen, Users, User, TrendingUp, Download
 } from 'lucide-react';
+import { downloadProjectsCSV } from '../../services/exportService';
 import type { AppUser } from '../../types/auth';
 import { useInstructorDashboard } from '../../hooks/useInstructorDashboard';
 import { approveAccountRequest, rejectAccountRequest } from '../../services/accountRequestService';
@@ -101,7 +102,32 @@ export default function InstructorDashboard({ user }: Props) {
                         })}
                     </p>
                 </div>
-                <div className={styles.topbarRight}>
+                <div className={styles.topbarRight} style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                    <button
+                        onClick={() => {
+                            const exportData: any = projects.map(p => {
+                                const team = teams.find(t => t.id === p.team_id);
+                                const members = memberActivity.filter((m: any) => m.team_name === team?.name).map((m: any) => ({ full_name: m.full_name }));
+                                const completed = p.tasks.filter(t => t.status === 'done').length;
+                                const inProg = p.tasks.filter(t => t.status === 'in_progress').length;
+                                const todo = p.tasks.filter(t => t.status === 'todo').length;
+                                return {
+                                    name: p.name,
+                                    teamName: team?.name || p.team_id,
+                                    totalTasks: p.tasks.length,
+                                    completedTasks: completed,
+                                    inProgressTasks: inProg,
+                                    todoTasks: todo,
+                                    teamMembers: members,
+                                };
+                            });
+                            downloadProjectsCSV(exportData);
+                        }}
+                        style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 12px', background: '#F5F5F7', color: '#1C1C1E', border: '1px solid #D1D1D6', borderRadius: '8px', cursor: 'pointer', fontSize: '14px', fontWeight: 500 }}
+                    >
+                        <Download size={15} />
+                        Export to CSV
+                    </button>
                     <div className={styles.notifWrap}>
                         <button className={styles.notifBtn} onClick={() => setShowNotifs(v => !v)}>
                             <Bell size={18} />
