@@ -1,6 +1,7 @@
 import { useCreateTaskData } from '../hooks/useCreateTaskData';
 import CreateTaskForm from '../components/task/CreateTaskForm';
-import styles from '../styles/CreateTask.module.css';
+import styles from '../styles/task-form/CreateTask.module.css';
+
 
 export default function CreateTask() {
     const {

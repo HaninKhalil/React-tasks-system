@@ -1,0 +1,58 @@
+/* Task metadata (assignee, status, etc.) */
+.metaRow {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.metaChip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: rgba(108, 62, 182, .04);
+  border: 1px solid rgba(108, 62, 182, .07);
+  border-radius: 12px;
+  padding: 10px 14px;
+  min-width: 120px;
+}
+
+.metaLabel {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--color-text-secondary);
+}
+
+.metaValue {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 99px;
+  border: 1px solid;
+  width: fit-content;
+}
+
+/* Description */
+.descriptionBox {
+  background: rgba(108, 62, 182, .03);
+  border: 1px solid rgba(108, 62, 182, .07);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.descriptionText {
+  font-size: 14px;
+  color: var(--color-text-primary);
+  line-height: 1.65;
+  margin: 0;
+}

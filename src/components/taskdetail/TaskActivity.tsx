@@ -1,4 +1,4 @@
-import styles from '../../styles/TaskDetail.module.css';
+import styles from '../../styles/task-detail/TaskDetail.module.css';
 import type { ActivityLog } from '../../services/activityLogService';
 
 interface Props {

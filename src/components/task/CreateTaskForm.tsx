@@ -1,5 +1,5 @@
 import { ClipboardList } from 'lucide-react';
-import styles from '../../styles/CreateTask.module.css';
+import styles from '../../styles/task-form/CreateTask.module.css';
 import type { Project, Member } from '../../hooks/useCreateTaskData';
 
 interface Props {

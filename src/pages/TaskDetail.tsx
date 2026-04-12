@@ -1,8 +1,13 @@
 import { Link, useParams } from 'react-router-dom';
-import { CheckCircle, ArrowLeft, Pencil, Trash2 } from 'lucide-react';
-import styles from '../styles/TaskDetail.module.css';
+import { ArrowLeft } from 'lucide-react';
+import styles from '../styles/task-detail/TaskDetail.module.css';
 import { useTaskDetailData } from '../hooks/useTaskDetailData';
 import { useActivityLog } from '../hooks/useActivityLog';
+import Toast from '../components/task-detail/Toast';
+import TaskHeader from '../components/task-detail/TaskHeader';
+import TaskMeta from '../components/task-detail/TaskMeta';
+import TaskDescription from '../components/task-detail/TaskDescription';
+import StatusUpdateSection from '../components/task-detail/StatusUpdateSection';
 import TaskComments from '../components/taskdetail/TaskComments';
 import TaskActivity from '../components/taskdetail/TaskActivity';
 import { STATUS_CONFIG } from '../constants/statusConfig';
@@ -33,14 +38,11 @@ export default function TaskDetail() {
     <div className={styles.page}>
 
       {toast && (
-        <div className={styles.toast}>
-          <div className={styles.toastLeft}>
-            <CheckCircle size={14} color="#1a7a52" />
-            <span>{toast.message}</span>
-          </div>
-          <button className={styles.toastUndo} onClick={handleUndo}>Undo</button>
-          <button className={styles.toastClose} onClick={() => setToast(null)}>✕</button>
-        </div>
+        <Toast
+          message={toast.message}
+          onUndo={handleUndo}
+          onClose={() => setToast(null)}
+        />
       )}
 
       <div className={styles.backRow}>
@@ -55,92 +57,49 @@ export default function TaskDetail() {
 
       <div className={styles.card}>
 
-        <div className={styles.cardTop}>
-          <div className={styles.titleArea}>
-            <div className={styles.statusDot} style={{ background: currentCfg.color }} />
-            <h1 className={styles.pageTitle}>{task.title}</h1>
-          </div>
-          {canManage && (
-            <div className={styles.actionBtns}>
-              <Link to={`/tasks/${task.id}/edit`} className={styles.iconBtn}>
-                <Pencil size={14} />
-                Edit
-              </Link>
-              <button
-                type="button"
-                onClick={handleDeleteTask}
-                className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
-              >
-                <Trash2 size={14} />
-                Delete
-              </button>
-            </div>
-          )}
-        </div>
+        <TaskHeader
+          taskId={task.id}
+          taskTitle={task.title}
+          statusColor={currentCfg.color}
+          canManage={canManage}
+          onDelete={handleDeleteTask}
+        />
 
-        <div className={styles.metaRow}>
-          <div className={styles.metaChip}>
-            <span className={styles.metaLabel}>Assignee</span>
-            <span className={styles.metaValue}>{assigneeName}</span>
-          </div>
-          <div className={styles.metaChip}>
-            <span className={styles.metaLabel}>Status</span>
-            <span
-              className={styles.statusPill}
-              style={{ background: currentCfg.bg, color: currentCfg.color, borderColor: currentCfg.border }}
-            >
-              {currentCfg.icon}
-              {currentCfg.label}
-            </span>
-          </div>
-        </div>
+        <TaskMeta
+          assigneeName={assigneeName}
+          statusConfig={currentCfg}
+        />
 
         {task.description && (
-          <div className={styles.descriptionBox}>
-            <p className={styles.descriptionText}>{task.description}</p>
-          </div>
+          <TaskDescription description={task.description} />
         )}
 
         {canUpdateStatus && (
-          <div className={styles.statusSection}>
-            <p className={styles.statusSectionLabel}>Update status</p>
-            <div className={styles.statusToggleGroup}>
-              {STATUS_OPTIONS.map(opt => (
-                <button
-                  key={opt.value}
-                  onClick={() => handleStatusChange(opt.value)}
-                  className={`${styles.statusToggle} ${task.status === opt.value ? styles.statusToggleActive : ''}`}
-                  style={task.status === opt.value ? {
-                    background: opt.bg, color: opt.color, borderColor: opt.border,
-                  } : {}}
-                >
-                  {opt.icon}
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
+          <StatusUpdateSection
+            currentStatus={task.status}
+            onStatusChange={handleStatusChange}
+          />
         )}
 
         {errorMsg && <p className="form-error" style={{ margin: 0 }}>{errorMsg}</p>}
 
         <div className={styles.divider} />
 
-        <TaskComments 
-            comments={comments}
-            user={user}
-            commentInput={commentInput}
-            setCommentInput={setCommentInput}
-            commentError={commentError}
-            commentSubmitting={commentSubmitting}
-            handleAddComment={handleAddComment}
+        <TaskComments
+          comments={comments}
+          user={user}
+          commentInput={commentInput}
+          setCommentInput={setCommentInput}
+          commentError={commentError}
+          commentSubmitting={commentSubmitting}
+          handleAddComment={handleAddComment}
         />
 
         <div className={styles.divider} />
 
-        <TaskActivity 
-            logs={logs}
-            logsLoading={logsLoading}
+        <TaskActivity
+          logs={logs}
+          logsLoading={logsLoading}
         />
 
       </div>

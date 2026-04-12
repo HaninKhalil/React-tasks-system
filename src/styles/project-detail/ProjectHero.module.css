@@ -1,0 +1,151 @@
+/* Hero section with project stats and progress ring */
+.hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  background: rgba(255, 255, 255, .75);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, .8);
+  border-radius: 20px;
+  padding: 28px 32px;
+  box-shadow: 0 2px 12px rgba(79, 106, 245, .08);
+  margin-bottom: 20px;
+}
+
+.heroLeft {
+  flex: 1;
+  min-width: 0;
+}
+
+.pageTitle {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin: 0 0 6px;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  margin: 0 0 20px;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.heroStats {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.heroStat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 20px;
+}
+
+.heroStat:first-child {
+  padding-left: 0;
+}
+
+.heroStatVal {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  line-height: 1;
+}
+
+.heroStatLabel {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.heroStatDivider {
+  width: 1px;
+  height: 36px;
+  background: rgba(79, 106, 245, .1);
+}
+
+.heroRight {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.progressRing {
+  position: relative;
+  width: 80px;
+  height: 80px;
+}
+
+.progressRingLabel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.progressRingPct {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.newTaskBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  background: var(--gradient-brand);
+  color: #fff;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 3px 10px rgba(79, 106, 245, .28);
+  transition: opacity .15s, transform .1s;
+  white-space: nowrap;
+}
+
+.newTaskBtn:hover {
+  opacity: .9;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 680px) {
+  .hero {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .heroRight {
+    flex-direction: row;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .pageTitle {
+    font-size: 22px;
+  }
+
+  .heroStats {
+    gap: 0;
+    flex-wrap: wrap;
+  }
+
+  .heroStat {
+    padding: 8px 14px;
+  }
+}

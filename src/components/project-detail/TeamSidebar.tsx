@@ -1,0 +1,121 @@
+import { Link } from 'react-router-dom';
+import { getInitials } from '../../utils/projectDetailHelpers';
+import styles from '../../styles/project-detail/TeamSidebar.module.css';
+
+interface TeamMember {
+  id: string;
+  full_name: string | null;
+  email: string;
+  team_role: string;
+}
+
+interface Task {
+  id: string;
+  assignee_id: string | null;
+  status: string;
+}
+
+interface TeamSidebarProps {
+  teamMembers: TeamMember[];
+  tasks: Task[];
+  selectedMemberId: string | null;
+  onSelectMember: (memberId: string | null) => void;
+  canManage: boolean;
+  isLeader: boolean;
+  projectId: string;
+  projectName: string;
+  userRole: string | undefined;
+}
+
+export default function TeamSidebar({
+  teamMembers,
+  tasks,
+  selectedMemberId,
+  onSelectMember,
+  canManage,
+  isLeader,
+  projectId,
+  projectName,
+  userRole,
+}: TeamSidebarProps) {
+  return (
+    <aside className={styles.sidebar}>
+      <div className={styles.sideCard}>
+        <h3 className={styles.sideCardTitle}>Team members</h3>
+        <div className={styles.memberList}>
+          {teamMembers.map(member => {
+            const name = member.full_name ?? member.email;
+            const initials = getInitials(name);
+            const memberTasks = tasks.filter(t => t.assignee_id === member.id);
+            const memberDone = memberTasks.filter(t => t.status === 'done').length;
+            const memberTotal = memberTasks.length;
+            const memberPct = memberTotal > 0 ? Math.round((memberDone / memberTotal) * 100) : 0;
+
+            return (
+              <div
+                key={member.id}
+                className={`${styles.memberItem} ${selectedMemberId === member.id ? styles.memberItemActive : ''}`}
+                onClick={() => {
+                  if (userRole === 'instructor' || isLeader) {
+                    onSelectMember(selectedMemberId === member.id ? null : member.id);
+                  }
+                }}
+                style={{ cursor: userRole === 'instructor' || isLeader ? 'pointer' : 'default' }}
+              >
+                <div className={styles.memberAvatar}>{initials}</div>
+                <div className={styles.memberInfo}>
+                  <div className={styles.memberName}>{name}</div>
+                  <div className={styles.memberRole}>
+                    {member.team_role === 'leader'
+                      ? <span className={styles.leaderTag}>Leader</span>
+                      : 'Member'
+                    }
+                  </div>
+                  {memberTotal > 0 && (
+                    <div className={styles.memberProgress}>
+                      <div className={styles.memberProgressBar}>
+                        <div
+                          className={styles.memberProgressFill}
+                          style={{ width: `${memberPct}%` }}
+                        />
+                      </div>
+                      <span className={styles.memberProgressPct}>{memberPct}%</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {canManage && (
+        <div className={styles.sideCard}>
+          <h3 className={styles.sideCardTitle}>Quick actions</h3>
+          <div className={styles.quickActions}>
+            {isLeader && (
+              <Link
+                to={`/tasks/new?project=${projectId}&name=${encodeURIComponent(projectName)}`}
+                className={styles.qaBtn}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                Add task
+              </Link>
+            )}
+            <Link to="/teams" className={styles.qaBtn}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+              Manage team
+            </Link>
+          </div>
+        </div>
+      )}
+    </aside>
+  );
+}

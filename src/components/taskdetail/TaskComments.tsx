@@ -1,5 +1,5 @@
 import { Send } from 'lucide-react';
-import styles from '../../styles/TaskDetail.module.css';
+import styles from '../../styles/task-detail/TaskComments.module.css';
 import type { AppUser } from '../../types/auth';
 import type { CommentView } from '../../hooks/useTaskDetailData';
 
