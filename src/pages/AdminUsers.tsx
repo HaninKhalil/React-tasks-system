@@ -180,8 +180,8 @@ export default function AdminUsers() {
                                                         : 'linear-gradient(135deg,#3ECFAB,#1B9E82)'
                                             }}
                                         >
-                                            {u.avatar_url
-                                                ? <img src={u.avatar_url} alt="" />
+                                            {u.avatar
+                                                ? <img src={u.avatar} alt="" />
                                                 : getInitials(u.full_name)
                                             }
                                         </div>

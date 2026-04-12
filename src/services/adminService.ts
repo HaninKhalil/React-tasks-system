@@ -5,19 +5,18 @@ export interface AdminUser {
     full_name: string | null;
     email: string;
     role: string;
-    avatar_url: string | null;
+    avatar: string | null;
     created_at: string;
 }
 
 export async function fetchAllUsers(): Promise<{ data: AdminUser[]; error: any }> {
     const { data, error } = await supabase
         .from('users')
-        .select('id, full_name, email, role, avatar_url, created_at')
+        .select('id, full_name, email, role, avatar, created_at')
         .order('created_at', { ascending: false });
 
     return { data: (data as AdminUser[]) ?? [], error };
 }
-
 export async function updateUserRole(userId: string, newRole: string) {
     const { error } = await supabase
         .from('users')
