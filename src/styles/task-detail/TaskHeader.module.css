@@ -79,3 +79,8 @@
     font-size: 20px;
   }
 }
+.iconBtnSuccess {
+  color: #1a7a52 !important;
+  background: rgba(62, 213, 152, 0.1) !important;
+  border-color: rgba(62, 213, 152, 0.3) !important;
+}
