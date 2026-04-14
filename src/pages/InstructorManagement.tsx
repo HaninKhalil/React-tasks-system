@@ -1,30 +1,16 @@
-import { UserPlus, Download } from 'lucide-react';
+import { Download } from 'lucide-react';
 import styles from '../styles/InstructorManagement.module.css';
 import { useInstructorManagementData } from '../hooks/useInstructorManagementData';
 import { downloadProjectsCSV } from '../services/exportService';
 import InstructorStats from '../components/instructor/InstructorStats';
-import PendingRequests from '../components/instructor/PendingRequests';
 import ProjectTrackerCard from '../components/instructor/ProjectTrackerCard';
-import AddUserModal from '../components/instructor/AddUserModal';
 
 export default function InstructorManagement() {
   const {
     projects,
     isLoading,
     error,
-    approvalAction,
     totalMembersCount,
-    showAddModal,
-    setShowAddModal,
-    newUserForm,
-    setNewUserForm,
-    createLoading,
-    createError,
-    setCreateError,
-    handleCreateUser,
-    pendingRequests,
-    handleApproveRequest,
-    handleRejectRequest,
     overallStats,
     loading
   } = useInstructorManagementData();
@@ -49,39 +35,24 @@ export default function InstructorManagement() {
     <div className={styles.container}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.headerTitle}>Instructor management</h1>
+          <h1 className={styles.headerTitle}>Instructor Overview</h1>
           <p className={styles.headerSubtitle}>
-            Manage account requests, projects, teams, and task progress.
+            Overview projects, teams, and task progress.
           </p>
         </div>
         <div style={{ display: 'flex', gap: '10px' }}>
           <button
             onClick={() => downloadProjectsCSV(projects)}
-            className="btn"
-            style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#F5F5F7', color: '#1C1C1E', border: '1px solid #D1D1D6' }}
+            className="btn btn-primary"
+            style={{ display: 'flex', alignItems: 'center', gap: 6 }}
           >
             <Download size={15} />
             Export to CSV
           </button>
-          <button
-            onClick={() => setShowAddModal(true)}
-            className="btn btn-primary"
-            style={{ display: 'flex', alignItems: 'center', gap: 6 }}
-          >
-            <UserPlus size={15} />
-            Add member
-          </button>
         </div>
       </div>
 
-      <PendingRequests 
-        requests={pendingRequests}
-        approvalAction={approvalAction}
-        handleApproveRequest={handleApproveRequest}
-        handleRejectRequest={handleRejectRequest}
-      />
-
-      <InstructorStats 
+      <InstructorStats
         stats={overallStats}
         totalMembersCount={totalMembersCount}
       />
@@ -101,16 +72,6 @@ export default function InstructorManagement() {
           </div>
         </div>
       )}
-
-      <AddUserModal 
-        show={showAddModal}
-        onClose={() => { setShowAddModal(false); setCreateError(null); }}
-        newUserForm={newUserForm}
-        setNewUserForm={setNewUserForm}
-        createLoading={createLoading}
-        createError={createError}
-        handleCreateUser={handleCreateUser}
-      />
     </div>
   );
 }

@@ -16,6 +16,7 @@ import CreateProject from './pages/CreateProject';
 import CreateTask from './pages/CreateTask';
 import AdminUsers from './pages/AdminUsers';
 import AdminRequests from './pages/AdminRequests';
+import InstructorManagement from './pages/InstructorManagement';
 
 const router = createBrowserRouter([
     { path: '/', element: <Navigate to="/dashboard" replace /> },
@@ -40,8 +41,9 @@ const router = createBrowserRouter([
             { path: '/board', element: <Board /> },
             { path: '/teams', element: <TeamManagement /> },
             { path: '/profile', element: <Profile /> },
+            { path: '/instructor/overview', element: <InstructorManagement />},
             { path: '/admin/users', element: (<ProtectedRoute adminOnly> <AdminUsers /> </ProtectedRoute> ), },
-            {path: '/admin/requests',element: (<ProtectedRoute adminOnly><AdminRequests /> </ProtectedRoute>),},
+            { path: '/admin/requests',element: (<ProtectedRoute adminOnly><AdminRequests /> </ProtectedRoute>),},
         ],
     },
 
