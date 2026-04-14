@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { PROGRESS_RING_GRADIENT } from '../../constants/projectDetail';
@@ -24,6 +25,33 @@ export default function ProjectHero({
   isLeader,
   projectId,
 }: ProjectHeroProps) {
+  const [displayPct, setDisplayPct] = useState(0);
+  const [isComplete, setIsComplete] = useState(false);
+
+  useEffect(() => {
+    const duration = 800; // ms
+    const steps = 20;
+    const increment = pct / steps;
+    let current = 0;
+    
+    const timer = setInterval(() => {
+      current += increment;
+      if (current >= pct) {
+        setDisplayPct(pct);
+        clearInterval(timer);
+        
+        if (pct === 100) {
+          setIsComplete(true);
+          setTimeout(() => setIsComplete(false), 600);
+        }
+      } else {
+        setDisplayPct(Math.round(current));
+      }
+    }, duration / steps);
+
+    return () => clearInterval(timer);
+  }, [pct]);
+
   return (
     <div className={styles.hero}>
       <div className={styles.heroLeft}>
@@ -58,7 +86,7 @@ export default function ProjectHero({
           <div className={styles.heroStatDivider} />
           <div className={styles.heroStat}>
             <span className={styles.heroStatVal} style={{ color: 'var(--color-primary)' }}>
-              {pct}%
+              {displayPct}%
             </span>
             <span className={styles.heroStatLabel}>Complete</span>
           </div>
@@ -66,7 +94,7 @@ export default function ProjectHero({
       </div>
 
       <div className={styles.heroRight}>
-        <div className={styles.progressRing}>
+        <div className={`${styles.progressRing} ${isComplete ? styles.progressRingComplete : ''}`}>
           <svg width="80" height="80" viewBox="0 0 80 80">
             <circle
               cx="40"
@@ -87,7 +115,7 @@ export default function ProjectHero({
               strokeDasharray={`${2 * Math.PI * 34}`}
               strokeDashoffset={`${2 * Math.PI * 34 * (1 - pct / 100)}`}
               transform="rotate(-90 40 40)"
-              style={{ transition: 'stroke-dashoffset .6s ease' }}
+              className={styles.progressCircle}
             />
             <defs>
               <linearGradient id={PROGRESS_RING_GRADIENT.id} x1="0%" y1="0%" x2="100%" y2="0%">
@@ -97,7 +125,7 @@ export default function ProjectHero({
             </defs>
           </svg>
           <div className={styles.progressRingLabel}>
-            <span className={styles.progressRingPct}>{pct}%</span>
+            <span className={styles.progressRingPct}>{displayPct}%</span>
           </div>
         </div>
 
