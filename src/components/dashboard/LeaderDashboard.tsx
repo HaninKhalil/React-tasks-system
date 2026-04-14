@@ -15,6 +15,7 @@ import MemberActivityTable from './MemberActivityTable';
 import RecentActivityFeed from './RecentActivityFeed';
 import DeadlineCalendar from './DeadlineCalendar';
 import styles from '../../styles/LeaderDashboard.module.css';
+import { useClickOutside } from '../../hooks/useClickOutside';
 
 interface Props { user: AppUser; }
 
@@ -31,7 +32,7 @@ export default function LeaderDashboard({ user }: Props) {
 
     const [avatarUrl, setAvatarUrl] = useState(user.avatar);
     const [showNotifs, setShowNotifs] = useState(false);
-
+    const notifRef = useClickOutside<HTMLDivElement>(() => setShowNotifs(false), showNotifs);
     const updatedUser = { ...user, avatar: avatarUrl };
 
     if (loading) {
@@ -57,7 +58,7 @@ export default function LeaderDashboard({ user }: Props) {
                     </p>
                 </div>
                 <div className={styles.topbarRight}>
-                    <div className={styles.notifWrap}>
+                    <div className={styles.notifWrap} ref= {notifRef}>
                         <button className={styles.notifBtn} onClick={() => setShowNotifs(v => !v)}>
                             <Bell size={18} />
                             {unreadCount > 0 && <span className={styles.badge}>{unreadCount}</span>}

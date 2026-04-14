@@ -14,6 +14,7 @@ import NotificationList from './NotificationList';
 import UserChip from './UserChip';
 import { getInitials } from '../../utils/taskUtils';
 import styles from '../../styles/InstructorDashboard.module.css';
+import { useClickOutside } from '../../hooks/useClickOutside';
 
 interface Props { user: AppUser; }
 
@@ -37,6 +38,7 @@ export default function InstructorDashboard({ user }: Props) {
     const [approvingId, setApprovingId] = useState<string | null>(null);
 
     const updatedUser = { ...user, avatar: avatarUrl };
+    const notifRef = useClickOutside<HTMLDivElement>(() => setShowNotifs(false), showNotifs);
 
     useEffect(() => {
         if (loading) return;
@@ -128,11 +130,10 @@ export default function InstructorDashboard({ user }: Props) {
                         <Download size={15} />
                         Export to CSV
                     </button>
-                    <div className={styles.notifWrap}>
-                        <button className={styles.notifBtn} onClick={() => setShowNotifs(v => !v)}>
-                            <Bell size={18} />
-                            {unreadCount > 0 && <span className={styles.badge}>{unreadCount}</span>}
-                        </button>
+                    <div className={styles.notifWrap} ref={notifRef}>                        <button className={styles.notifBtn} onClick={() => setShowNotifs(v => !v)}>
+                        <Bell size={18} />
+                        {unreadCount > 0 && <span className={styles.badge}>{unreadCount}</span>}
+                    </button>
                         {showNotifs && (
                             <div className={styles.notifDropdown}>
                                 <NotificationList

@@ -12,6 +12,7 @@ import ProjectProgress from './ProjectProgress';
 import NotificationList from './NotificationList';
 import UserChip from './UserChip';
 import styles from '../../styles/StudentDashboard.module.css';
+import { useClickOutside } from '../../hooks/useClickOutside';
 
 interface Props { user: AppUser; }
 
@@ -28,7 +29,8 @@ export default function StudentDashboard({ user }: Props) {
     const dueThisWeek = getTasksDueThisWeek(tasks);
     const completedCount = tasks.filter(t => t.status === 'done').length;
     const updatedUser = { ...user, avatar: avatarUrl };
-
+    const notifRef = useClickOutside<HTMLDivElement>(() => setShowNotifs(false), showNotifs);
+    
     if (loading) {
         return (
             <div className={styles.loadingWrap}>
@@ -52,11 +54,10 @@ export default function StudentDashboard({ user }: Props) {
                     </p>
                 </div>
                 <div className={styles.topbarRight}>
-                    <div className={styles.notifWrap}>
-                        <button className={styles.notifBtn} onClick={() => setShowNotifs(v => !v)}>
-                            <Bell size={18} />
-                            {unreadCount > 0 && <span className={styles.badge}>{unreadCount}</span>}
-                        </button>
+                    <div className={styles.notifWrap} ref={notifRef}>                        <button className={styles.notifBtn} onClick={() => setShowNotifs(v => !v)}>
+                        <Bell size={18} />
+                        {unreadCount > 0 && <span className={styles.badge}>{unreadCount}</span>}
+                    </button>
                         {showNotifs && (
                             <div className={styles.notifDropdown}>
                                 <NotificationList
