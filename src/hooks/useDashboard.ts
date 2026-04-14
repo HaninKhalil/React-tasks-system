@@ -57,7 +57,7 @@ export function useStudentDashboard(userId: string) {
     const pendingTasks = allTasks.filter(t => t.status !== 'done');
     const recentTasks = [...pendingTasks]
         .sort((a, b) => (a.due_date ?? '9999') > (b.due_date ?? '9999') ? 1 : -1)
-        .slice(0, 5);
+        .slice(0, 3);
     const previewProjects = projects.slice(0, 3);
     const unreadCount = notifications.length;
 

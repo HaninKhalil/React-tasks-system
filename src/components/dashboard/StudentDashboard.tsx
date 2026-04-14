@@ -30,7 +30,7 @@ export default function StudentDashboard({ user }: Props) {
     const completedCount = tasks.filter(t => t.status === 'done').length;
     const updatedUser = { ...user, avatar: avatarUrl };
     const notifRef = useClickOutside<HTMLDivElement>(() => setShowNotifs(false), showNotifs);
-    
+
     if (loading) {
         return (
             <div className={styles.loadingWrap}>
@@ -101,46 +101,44 @@ export default function StudentDashboard({ user }: Props) {
                     <TaskList tasks={tasks} />
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                    <div className={styles.card}>
-                        <div className={styles.cardHeader}>
-                            <span className={styles.cardTitle}>Quick actions</span>
-                        </div>
-                        <div className={styles.qaList}>
-                            <button className={styles.qaItem} onClick={() => navigate('/board')}>
-                                <div className={styles.qaIcon} style={{ background: 'rgba(108,62,182,0.1)', color: 'var(--color-primary)' }}>
-                                    <ClipboardList size={16} />
-                                </div>
-                                <span className={styles.qaLabel}>View my tasks</span>
-                                <ArrowRight size={14} className={styles.qaArrow} />
-                            </button>
-                            <button className={styles.qaItem} onClick={() => navigate('/projects')}>
-                                <div className={styles.qaIcon} style={{ background: 'rgba(62,213,152,0.12)', color: '#1a7a52' }}>
-                                    <FolderOpen size={16} />
-                                </div>
-                                <span className={styles.qaLabel}>Browse projects</span>
-                                <ArrowRight size={14} className={styles.qaArrow} />
-                            </button>
-                            <button className={styles.qaItem} onClick={() => navigate('/board')}>
-                                <div className={styles.qaIcon} style={{ background: 'rgba(229,106,207,0.1)', color: 'var(--color-accent-pink)' }}>
-                                    <LayoutGrid size={16} />
-                                </div>
-                                <span className={styles.qaLabel}>Project board</span>
-                                <ArrowRight size={14} className={styles.qaArrow} />
-                            </button>
-                        </div>
+                <div className={styles.card}>
+                    <div className={styles.cardHeader}>
+                        <span className={styles.cardTitle}>Quick actions</span>
                     </div>
-
-                    <div className={styles.card} style={{ flex: 1 }}>
-                        <div className={styles.cardHeader} style={{ marginBottom: 12 }}>
-                            <span className={styles.cardTitle}>Project progress</span>
-                            <button className={styles.cardLink} onClick={() => navigate('/projects')}>
-                                View all <ArrowRight size={13} />
-                            </button>
-                        </div>
-                        <ProjectProgress projects={projects} />
+                    <div className={styles.qaList}>
+                        <button className={styles.qaItem} onClick={() => navigate('/board')}>
+                            <div className={styles.qaIcon} style={{ background: 'rgba(79,106,245,0.1)', color: 'var(--color-primary)' }}>
+                                <ClipboardList size={16} />
+                            </div>
+                            <span className={styles.qaLabel}>View my tasks</span>
+                            <ArrowRight size={14} className={styles.qaArrow} />
+                        </button>
+                        <button className={styles.qaItem} onClick={() => navigate('/projects')}>
+                            <div className={styles.qaIcon} style={{ background: 'rgba(62,207,171,0.12)', color: '#0D7A5F' }}>
+                                <FolderOpen size={16} />
+                            </div>
+                            <span className={styles.qaLabel}>Browse projects</span>
+                            <ArrowRight size={14} className={styles.qaArrow} />
+                        </button>
+                        <button className={styles.qaItem} onClick={() => navigate('/board')}>
+                            <div className={styles.qaIcon} style={{ background: 'rgba(108,84,232,0.1)', color: 'var(--color-accent)' }}>
+                                <LayoutGrid size={16} />
+                            </div>
+                            <span className={styles.qaLabel}>Project board</span>
+                            <ArrowRight size={14} className={styles.qaArrow} />
+                        </button>
                     </div>
                 </div>
+            </div>
+
+            <div className={styles.card} style={{ marginBottom: 20 }}>
+                <div className={styles.cardHeader}>
+                    <span className={styles.cardTitle}>Project progress</span>
+                    <button className={styles.cardLink} onClick={() => navigate('/projects')}>
+                        View all <ArrowRight size={13} />
+                    </button>
+                </div>
+                <ProjectProgress projects={projects} />
             </div>
 
             <div className={styles.calendarSection}>

@@ -110,3 +110,10 @@
     font-size: 14px;
     color: var(--color-text-secondary);
 }
+
+.timeline {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow: hidden;
+}

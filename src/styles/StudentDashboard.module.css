@@ -6,16 +6,6 @@
     background: transparent;
 }
 
-.card {
-    background: var(--card-glass);
-    backdrop-filter: var(--blur);
-    -webkit-backdrop-filter: var(--blur);
-    border-radius: var(--radius-lg);
-    padding: 20px;
-    box-shadow: var(--shadow-glass);
-    border: 1px solid rgba(255, 255, 255, 0.7);
-}
-
 .loadingWrap {
     display: flex;
     align-items: center;
@@ -134,13 +124,22 @@
 
 .mainGrid {
     display: grid;
-    grid-template-columns: 1.4fr 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 16px;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
+    align-items: stretch;
 }
 
-.calendarSection {
-    margin-bottom: 20px;
+.card {
+    background: var(--card-glass);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow-glass);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    display: flex;
+    flex-direction: column;
 }
 
 .cardHeader {
@@ -148,6 +147,11 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 16px;
+    flex-shrink: 0;
+}
+
+.calendarSection {
+    margin-bottom: 20px;
 }
 
 .cardTitle {
