@@ -171,111 +171,53 @@ export default function InstructorDashboard({ user }: Props) {
             </div>
 
             <div className={styles.mainGrid}>
-                <div>
-                    {pendingRequests.length > 0 && (
-                        <div className={styles.card} style={{ marginBottom: 16 }}>
-                            <div className={styles.cardHeader}>
-                                <div className={styles.cardTitleRow}>
-                                    <span className={styles.cardTitle}>Account requests</span>
-                                    <span className={styles.pendingBadge}>{pendingRequests.length} pending</span>
-                                </div>
-                                <button className={styles.cardLink} onClick={() => navigate('/instructor/manage')}>
-                                    View all
-                                </button>
-                            </div>
-                            {pendingRequests.slice(0, 3).map(req => (
-                                <div key={req.id} className={styles.reqItem}>
-                                    <div className={styles.reqLeft}>
-                                        <div className={styles.reqAvatar}>{getInitials(req.full_name)}</div>
-                                        <div>
-                                            <p className={styles.reqName}>{req.full_name}</p>
-                                            <p className={styles.reqEmail}>{req.email}</p>
-                                        </div>
-                                    </div>
-                                    <span className={styles.reqRole}>{req.role}</span>
-                                    <div className={styles.reqActions}>
-                                        <button
-                                            className={styles.btnApprove}
-                                            disabled={approvingId === req.id}
-                                            onClick={() => handleApprove(req.id)}
-                                        >
-                                            {approvingId === req.id ? '...' : 'Approve'}
-                                        </button>
-                                        <button
-                                            className={styles.btnReject}
-                                            disabled={approvingId === req.id}
-                                            onClick={() => handleReject(req.id)}
-                                        >
-                                            Reject
-                                        </button>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-
-                    <div className={styles.card}>
-                        <div className={styles.cardHeader}>
-                            <span className={styles.cardTitle}>All projects progress</span>
-                            <button className={styles.cardLink} onClick={() => navigate('/projects')}>
-                                View all
-                            </button>
-                        </div>
-                        <div className={styles.cardBody}>
-                            <ProjectProgress projects={projects} />
-                        </div>
+                <div className={styles.card} style={{ display: 'flex', flexDirection: 'column' }}>
+                    <div className={styles.cardHeader}>
+                        <span className={styles.cardTitle}>All projects progress</span>
+                        <button className={styles.cardLink} onClick={() => navigate('/projects')}>
+                            View all
+                        </button>
+                    </div>
+                    <div className={styles.cardBody} style={{ flex: 1, overflowY: 'auto' }}>
+                        <ProjectProgress projects={projects} />
                     </div>
                 </div>
 
-                <div>
-                    <div className={styles.card} style={{ marginBottom: 16 }}>
-                        <div className={styles.cardHeader}>
-                            <span className={styles.cardTitle}>Task completion overview</span>
-                        </div>
-                        <div className={styles.chartWrap}>
-                            <div className={styles.donutWrap}>
-                                <canvas ref={chartRef} />
-                                <div className={styles.donutCenter}>
-                                    <span className={styles.donutPct}>{avgCompletion}%</span>
-                                    <span className={styles.donutLabel}>completed</span>
-                                </div>
-                            </div>
-                            <div className={styles.chartLegend}>
-                                <div className={styles.legendRow}>
-                                    <div className={styles.legendLeft}>
-                                        <span className={styles.legendDot} style={{ background: '#4F6AF5' }} />
-                                        <span>Done</span>
-                                    </div>
-                                    <span className={styles.legendVal}>{doneTasks} tasks</span>
-                                </div>
-                                <div className={styles.legendRow}>
-                                    <div className={styles.legendLeft}>
-                                        <span className={styles.legendDot} style={{ background: '#F59E0B' }} />
-                                        <span>In progress</span>
-                                    </div>
-                                    <span className={styles.legendVal}>{inProgTasks} tasks</span>
-                                </div>
-                                <div className={styles.legendRow}>
-                                    <div className={styles.legendLeft}>
-                                        <span className={styles.legendDot} style={{ background: '#B8C5FD' }} />
-                                        <span>Todo</span>
-                                    </div>
-                                    <span className={styles.legendVal}>{todoTasks} tasks</span>
-                                </div>
-                            </div>
-                        </div>
+                <div className={styles.card} style={{ display: 'flex', flexDirection: 'column' }}>
+                    <div className={styles.cardHeader}>
+                        <span className={styles.cardTitle}>Task completion overview</span>
                     </div>
-
-                    <div className={styles.card}>
-                        <div className={styles.cardHeader}>
-                            <span className={styles.cardTitle}>Notifications</span>
-                            <button className={styles.cardLink} onClick={readAll}>Mark all read</button>
+                    <div className={styles.chartWrap} style={{ flex: 1, justifyContent: 'center' }}>
+                        <div className={styles.donutWrap}>
+                            <canvas ref={chartRef} />
+                            <div className={styles.donutCenter}>
+                                <span className={styles.donutPct}>{avgCompletion}%</span>
+                                <span className={styles.donutLabel}>completed</span>
+                            </div>
                         </div>
-                        <NotificationList
-                            notifications={notifications.slice(0, 4)}
-                            onRead={readNotification}
-                            onReadAll={readAll}
-                        />
+                        <div className={styles.chartLegend} style={{ flex: 1, justifyContent: 'center', alignItems: 'spaceAround' }}>
+                            <div className={styles.legendRow}>
+                                <div className={styles.legendLeft}>
+                                    <span className={styles.legendDot} style={{ background: '#4F6AF5' }} />
+                                    <span>Done</span>
+                                </div>
+                                <span className={styles.legendVal}>{doneTasks} tasks</span>
+                            </div>
+                            <div className={styles.legendRow}>
+                                <div className={styles.legendLeft}>
+                                    <span className={styles.legendDot} style={{ background: '#F59E0B' }} />
+                                    <span>In progress</span>
+                                </div>
+                                <span className={styles.legendVal}>{inProgTasks} tasks</span>
+                            </div>
+                            <div className={styles.legendRow}>
+                                <div className={styles.legendLeft}>
+                                    <span className={styles.legendDot} style={{ background: '#B8C5FD' }} />
+                                    <span>Todo</span>
+                                </div>
+                                <span className={styles.legendVal}>{todoTasks} tasks</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

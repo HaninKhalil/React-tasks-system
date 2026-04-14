@@ -49,7 +49,7 @@ export function useInstructorDashboard(userId: string) {
                 fetchUserNotifications(userId),
             ]);
 
-        setProjects((projectsRes.data as ProjectWithTasks[]) ?? []);
+        setProjects((projectsRes.data as ProjectWithTasks[]).slice(0, 4) ?? []);
         setTeams(teamsRes.data ?? []);
         setStudents(studentsRes.data ?? []);
         setMemberActivity(membersRes.data ?? []);

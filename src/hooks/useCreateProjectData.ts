@@ -70,6 +70,7 @@ export function useCreateProjectData() {
         name: formData.name,
         description: formData.description || undefined,
         team_id: formData.selectedTeamId,
+        created_by:  user.id, 
       });
 
       if (data) {
@@ -86,7 +87,7 @@ export function useCreateProjectData() {
     }
   }
 
-  const filteredTeams = teams.filter(t => 
+  const filteredTeams = teams.filter(t =>
     t.name.toLowerCase().includes(teamSearch.toLowerCase())
   );
 

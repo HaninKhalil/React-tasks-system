@@ -1,14 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useAuthContext } from '../context/AuthContext';
-import { 
-    getAllTeams, 
-    getTeamsByLeader, 
-    getTeamMembers, 
-    createTeam as createTeamApi, 
-    deleteTeam as deleteTeamApi, 
-    addTeamMember, 
-    setTeamLeader, 
-    removeTeamMember 
+import {
+    getAllTeams,
+    getTeamsByLeader,
+    getTeamMembers,
+    createTeam as createTeamApi,
+    deleteTeam as deleteTeamApi,
+    addTeamMember,
+    setTeamLeader,
+    removeTeamMember
 } from '../services/teamService';
 import { getStudents, getUsersByIds } from '../services/userService';
 import type { AppUser } from '../types/auth';
@@ -112,8 +112,7 @@ export function useTeamManagementData() {
         setError(null);
 
         try {
-            const data = await createTeamApi(newTeamName.trim());
-            setNewTeamName('');
+            const data = await createTeamApi(newTeamName.trim(), user.id); setNewTeamName('');
             if (data) {
                 setTeams(prev => [
                     ...prev,

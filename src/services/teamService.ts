@@ -1,7 +1,11 @@
 import { supabase } from '../lib/supabaseClient';
 
 export async function getAllTeams() {
-    const { data, error } = await supabase.from('teams').select('*');
+    const { data, error } = await supabase
+        .from('teams')
+        .select('*')
+        .order('created_at', { ascending: false });
+
     if (error) throw error;
     return data ?? [];
 }
@@ -47,10 +51,10 @@ export async function getTeamMembers(teamId: string) {
     return data ?? [];
 }
 
-export async function createTeam(name: string) {
+export async function createTeam(name: string, createdBy: string) {
     const { data, error } = await supabase
         .from('teams')
-        .insert({ name })
+        .insert({ name, created_by: createdBy })
         .select()
         .single();
 
@@ -86,15 +90,15 @@ export async function removeTeamMember(teamId: string, userId: string) {
 }
 
 export async function setTeamLeader(teamId: string, userId: string) {
-    // Demote current leader to member
+    // Step 1 — demote all current leaders to member
     const { error: demoteError } = await supabase
         .from('team_members')
         .update({ team_role: 'member' })
         .eq('team_id', teamId);
-    
+
     if (demoteError) throw demoteError;
 
-    // Promote new user to leader
+    // Step 2 — promote the selected user
     const { error: promoteError } = await supabase
         .from('team_members')
         .update({ team_role: 'leader' })
