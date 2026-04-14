@@ -59,8 +59,8 @@ export function useTaskDetailData(id: string | undefined) {
       try {
         const taskData = await getTaskById(id!);
         if (!taskData) {
-            if (!cancelled) { setErrorMsg('Task not found.'); setLoading(false); }
-            return;
+          if (!cancelled) { setErrorMsg('Task not found.'); setLoading(false); }
+          return;
         }
 
         const typedTask = taskData as unknown as TaskDetailRow;
@@ -69,8 +69,8 @@ export function useTaskDetailData(id: string | undefined) {
         if (typedTask.assigned_to) {
           const assigneeData = await getUsersByIds([typedTask.assigned_to]);
           if (assigneeData && assigneeData.length > 0) {
-              const a = assigneeData[0];
-              assignee = a.full_name ?? a.email;
+            const a = assigneeData[0];
+            assignee = a.full_name ?? a.email;
           }
         }
 
@@ -107,8 +107,8 @@ export function useTaskDetailData(id: string | undefined) {
   const canUpdateStatus = useMemo(() => {
     if (!user || !task) return false;
     if (user.role === 'instructor') return false;
-    return isLeader || task.assigned_to === user.id;
-  }, [user, task, isLeader]);
+    return task.assigned_to === user.id;
+  }, [user, task]);
 
   async function handleStatusChange(newStatus: TaskStatus) {
     if (!task || !canUpdateStatus || newStatus === task.status) return;
@@ -116,24 +116,24 @@ export function useTaskDetailData(id: string | undefined) {
     setTask(prev => prev ? { ...prev, status: newStatus } : prev);
 
     try {
-        await updateTask(task.id, { status: newStatus });
-        const teamId = task.projects?.team_id ?? null;
-        if (teamId && user) {
-            await notifyStatusChanged(
-                teamId,
-                user.full_name ?? user.email,
-                task.title,
-                task.id,
-                newStatus,
-                user.id
-            );
-        }
-        const toastId = Date.now().toString();
-        setToast({ id: toastId, message: `Marked as ${newStatus.replace('_', ' ')}`, previousStatus });
-        setTimeout(() => setToast(prev => prev?.id === toastId ? null : prev), TOAST_DURATION);
+      await updateTask(task.id, { status: newStatus });
+      const teamId = task.projects?.team_id ?? null;
+      if (teamId && user) {
+        await notifyStatusChanged(
+          teamId,
+          user.full_name ?? user.email,
+          task.title,
+          task.id,
+          newStatus,
+          user.id
+        );
+      }
+      const toastId = Date.now().toString();
+      setToast({ id: toastId, message: `Marked as ${newStatus.replace('_', ' ')}`, previousStatus });
+      setTimeout(() => setToast(prev => prev?.id === toastId ? null : prev), TOAST_DURATION);
     } catch {
-        setTask(prev => prev ? { ...prev, status: previousStatus } : prev);
-        setErrorMsg('Failed to update status.');
+      setTask(prev => prev ? { ...prev, status: previousStatus } : prev);
+      setErrorMsg('Failed to update status.');
     }
   }
 
@@ -143,9 +143,9 @@ export function useTaskDetailData(id: string | undefined) {
     setToast(null);
     setTask(t => t ? { ...t, status: prev } : t);
     try {
-        await updateTask(task.id, { status: prev });
+      await updateTask(task.id, { status: prev });
     } catch {
-        setErrorMsg('Failed to undo status change.');
+      setErrorMsg('Failed to undo status change.');
     }
   }
 
@@ -175,13 +175,13 @@ export function useTaskDetailData(id: string | undefined) {
     setCommentSubmitting(true);
 
     try {
-        await addTaskComment({ task_id: task.id, user_id: user.id, content: trimmed });
-        await reloadComments(task.id); 
-        setCommentInput('');
+      await addTaskComment({ task_id: task.id, user_id: user.id, content: trimmed });
+      await reloadComments(task.id);
+      setCommentInput('');
     } catch {
-        setErrorMsg('Failed to add comment.');
+      setErrorMsg('Failed to add comment.');
     } finally {
-        setCommentSubmitting(false);
+      setCommentSubmitting(false);
     }
   }
 
@@ -189,10 +189,10 @@ export function useTaskDetailData(id: string | undefined) {
     if (!task || !canManage) return;
     if (!window.confirm('Delete this task? This cannot be undone.')) return;
     try {
-        await deleteTask(task.id);
-        navigate(`/projects/${task.project_id}`, { replace: true });
+      await deleteTask(task.id);
+      navigate(`/projects/${task.project_id}`, { replace: true });
     } catch {
-        setErrorMsg('Failed to delete task.');
+      setErrorMsg('Failed to delete task.');
     }
   }
 
