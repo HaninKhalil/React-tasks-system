@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
+import { PROGRESS_RING_GRADIENT } from '../../constants/projectDetail';
 import styles from '../../styles/project-detail/ProjectHero.module.css';
 
 interface ProjectHeroProps {
@@ -80,7 +81,7 @@ export default function ProjectHero({
               cy="40"
               r="34"
               fill="none"
-              stroke="url(#grad)"
+              stroke={`url(#${PROGRESS_RING_GRADIENT.id})`}
               strokeWidth="8"
               strokeLinecap="round"
               strokeDasharray={`${2 * Math.PI * 34}`}
@@ -89,9 +90,9 @@ export default function ProjectHero({
               style={{ transition: 'stroke-dashoffset .6s ease' }}
             />
             <defs>
-              <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#6C54E8" />
-                <stop offset="100%" stopColor="#4F6AF5" />
+              <linearGradient id={PROGRESS_RING_GRADIENT.id} x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor={PROGRESS_RING_GRADIENT.startColor} />
+                <stop offset="100%" stopColor={PROGRESS_RING_GRADIENT.endColor} />
               </linearGradient>
             </defs>
           </svg>

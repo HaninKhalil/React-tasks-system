@@ -1,4 +1,5 @@
 import styles from '../../styles/task-detail/TaskDetail.module.css';
+import { EMPTY_STATES } from '../../constants/taskDetail';
 import type { ActivityLog } from '../../services/activityLogService';
 
 interface Props {
@@ -11,9 +12,9 @@ export default function TaskActivity({ logs, logsLoading }: Props) {
         <div className={styles.commentsSection}>
             <h2 className={styles.sectionTitle}>Activity History</h2>
             {logsLoading ? (
-                <p style={{ fontSize: 14, color: '#6E6E73' }}>Loading activity...</p>
+                <p style={{ fontSize: 14, color: '#6E6E73' }}>{EMPTY_STATES.LOADING_ACTIVITY}</p>
             ) : logs.length === 0 ? (
-                <p className={styles.emptyComments}>No recent activity.</p>
+                <p className={styles.emptyComments}>{EMPTY_STATES.NO_ACTIVITY}</p>
             ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     {logs.map(log => (

@@ -8,8 +8,8 @@ import TaskHeader from '../components/task-detail/TaskHeader';
 import TaskMeta from '../components/task-detail/TaskMeta';
 import TaskDescription from '../components/task-detail/TaskDescription';
 import StatusUpdateSection from '../components/task-detail/StatusUpdateSection';
-import TaskComments from '../components/taskdetail/TaskComments';
-import TaskActivity from '../components/taskdetail/TaskActivity';
+import TaskComments from '../components/task-detail/TaskComments';
+import TaskActivity from '../components/task-detail/TaskActivity';
 import { STATUS_CONFIG } from '../constants/statusConfig';
 import type { TaskStatus } from '../types/task';
 

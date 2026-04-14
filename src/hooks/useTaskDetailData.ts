@@ -5,6 +5,7 @@ import { useAuthContext } from '../context/AuthContext';
 import { getTaskById, updateTask, deleteTask, getTaskComments, addTaskComment } from '../services/taskService';
 import { getUsersByIds } from '../services/userService';
 import { notifyStatusChanged } from '../services/notificationService';
+import { TOAST_DURATION } from '../constants/taskDetail';
 import type { TaskStatus } from '../types/task';
 
 export type TaskDetailRow = {
@@ -129,7 +130,7 @@ export function useTaskDetailData(id: string | undefined) {
         }
         const toastId = Date.now().toString();
         setToast({ id: toastId, message: `Marked as ${newStatus.replace('_', ' ')}`, previousStatus });
-        setTimeout(() => setToast(prev => prev?.id === toastId ? null : prev), 4000);
+        setTimeout(() => setToast(prev => prev?.id === toastId ? null : prev), TOAST_DURATION);
     } catch {
         setTask(prev => prev ? { ...prev, status: previousStatus } : prev);
         setErrorMsg('Failed to update status.');

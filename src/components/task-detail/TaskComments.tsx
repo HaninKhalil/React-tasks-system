@@ -1,5 +1,6 @@
 import { Send } from 'lucide-react';
 import styles from '../../styles/task-detail/TaskComments.module.css';
+import { COMMENT_SHORTCUTS, EMPTY_STATES } from '../../constants/taskDetail';
 import type { AppUser } from '../../types/auth';
 import type { CommentView } from '../../hooks/useTaskDetailData';
 
@@ -22,7 +23,7 @@ export default function TaskComments({
 
             <div className={styles.commentsWrap}>
                 {comments.length === 0 && (
-                    <p className={styles.emptyComments}>No comments yet.</p>
+                    <p className={styles.emptyComments}>{EMPTY_STATES.NO_COMMENTS}</p>
                 )}
                 {comments.map(c => {
                     const isOwn = c.user_id === user?.id;
@@ -56,7 +57,7 @@ export default function TaskComments({
                     onChange={e => setCommentInput(e.target.value)}
                     rows={3}
                     className={styles.commentTextarea}
-                    placeholder="Write a comment… (Cmd+Enter to submit)"
+                    placeholder={COMMENT_SHORTCUTS.PLACEHOLDER}
                     onKeyDown={e => {
                         if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
                             e.preventDefault();
@@ -66,7 +67,7 @@ export default function TaskComments({
                 />
                 {commentError && <p className="form-error">{commentError}</p>}
                 <div className={styles.commentFormFooter}>
-                    <span className={styles.commentHint}>Ctrl+Enter to submit</span>
+                    <span className={styles.commentHint}>{COMMENT_SHORTCUTS.SUBMIT_HINT}</span>
                     <button
                         type="submit"
                         disabled={commentSubmitting || !commentInput.trim()}
