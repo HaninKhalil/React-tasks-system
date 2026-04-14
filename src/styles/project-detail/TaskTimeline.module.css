@@ -175,3 +175,21 @@
   flex-shrink: 0;
   align-self: flex-start;
 }
+
+
+.taskDueInline {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.taskDueOverdue {
+  color: #C53030 !important;
+  font-weight: 600;
+}
+
+.taskDueSoon {
+  color: #D97706 !important;
+  font-weight: 500;
+}

@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
-import { Circle } from 'lucide-react';
+import { Circle, Clock, AlertTriangle } from 'lucide-react';
 import type { TaskStatus } from '../../types/task';
 import { PROJECT_DETAIL_STATUS_CONFIG } from '../../constants/projectDetail';
+import { getDueDateCountdown } from '../../constants/taskDetail';
 import styles from '../../styles/project-detail/TaskTimeline.module.css';
 
 interface Task {
@@ -49,7 +50,7 @@ export default function TaskTimeline({
           <div className={styles.taskList}>
             {group.tasks.map((task, idx) => {
               const cfg = PROJECT_DETAIL_STATUS_CONFIG[task.status];
-              const overdue = task.due_date ? new Date(task.due_date) < new Date() : false;
+              const countdown = getDueDateCountdown(task.due_date);
               const isLast = idx === group.tasks.length - 1;
 
               return (
@@ -57,17 +58,24 @@ export default function TaskTimeline({
                   <div className={styles.timelineLeft}>
                     <div
                       className={styles.timelineDot}
-                      style={{ background: overdue ? '#E53E3E' : cfg.color }}
+                      style={{ background: countdown.isOverdue ? '#E53E3E' : cfg.color }}
                     />
                     {!isLast && <div className={styles.timelineLine} />}
                   </div>
 
-                  <Link to={`/tasks/${task.id}`} className={`${styles.taskCard} ${overdue ? styles.taskCardOverdue : ''}`}>
+                  <Link to={`/tasks/${task.id}`} className={`${styles.taskCard} ${countdown.isOverdue ? styles.taskCardOverdue : ''}`}>
                     <div className={styles.taskCardTop}>
                       <div className={styles.taskTitle}>{task.title}</div>
                       {task.due_date && (
-                        <span className={styles.taskDueInline} style={{ color: overdue ? '#C53030' : 'var(--color-text-secondary)' }}>
-                          {new Date(task.due_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                        <span 
+                          className={`${styles.taskDueInline} ${countdown.isOverdue ? styles.taskDueOverdue : ''} ${countdown.isDueSoon && !countdown.isOverdue ? styles.taskDueSoon : ''}`}
+                        >
+                          {countdown.isOverdue ? (
+                            <AlertTriangle size={12} />
+                          ) : (
+                            <Clock size={12} />
+                          )}
+                          {countdown.text}
                         </span>
                       )}
                     </div>
