@@ -20,17 +20,22 @@ export default function TaskHeader({
 }: TaskHeaderProps) {
   const [copied, setCopied] = useState(false);
 
-  const handleCopyLink = async () => {
-    const url = `${window.location.origin}/tasks/${taskId}`;
-    
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      console.error('Failed to copy:', err);
-    }
-  };
+  const [copyError, setCopyError] = useState(false);
+
+const handleCopyLink = async () => {
+  const url = `${window.location.origin}/tasks/${taskId}`;
+
+  try {
+    await navigator.clipboard.writeText(url);
+    setCopied(true);
+    setCopyError(false);
+    setTimeout(() => setCopied(false), 2000);
+  } catch (err) {
+    console.error('Failed to copy:', err);
+    setCopyError(true);
+    setTimeout(() => setCopyError(false), 2000);
+  }
+};
 
   return (
     <div className={styles.cardTop}>
@@ -45,7 +50,7 @@ export default function TaskHeader({
           className={`${styles.iconBtn} ${copied ? styles.iconBtnSuccess : ''}`}
         >
           {copied ? <Check size={14} /> : <LinkIcon size={14} />}
-          {copied ? 'Copied!' : 'Copy Link'}
+          {copyError ? 'Copy failed' : copied ? 'Copied!' : 'Copy Link'}
         </button>
         
         {canManage && (

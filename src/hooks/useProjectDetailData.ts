@@ -5,6 +5,7 @@ import { getProjectById } from '../services/projectService';
 import { getTasksByProjectId } from '../services/taskService';
 import { getTeamMembers } from '../services/teamService';
 import { getUsersByIds } from '../services/userService';
+import { getInitials } from '../utils/projectDetailHelpers';
 import type { TaskStatus } from '../types/task';
 
 export type ProjectRow = {
@@ -47,18 +48,17 @@ export function groupByWeek(tasks: TaskCard[]): { label: string; tasks: TaskCard
     sunday.setDate(monday.getDate() + 6);
 
     const fmt = (d: Date) => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
-    const key = `${monday.getFullYear()}-${String(monday.getMonth()).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
+    const key = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
     const label = `${fmt(monday)} – ${fmt(sunday)}`;
 
     if (!map.has(key)) map.set(key, []);
-    map.get(key)!.push({ ...t, _weekLabel: label } as any);
+    map.get(key)!.push({ ...t, _weekLabel: label });
   });
 
   const sorted = [...map.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([, tasks]) => ({
-      label: (tasks[0] as any)._weekLabel,
-      tasks,
+      label: tasks[0]._weekLabel!, tasks,
     }));
 
   if (noDate.length > 0) sorted.push({ label: 'No due date', tasks: noDate });
@@ -70,9 +70,8 @@ export function isOverdue(task: TaskCard) {
   return new Date(task.due_date) < new Date();
 }
 
-export function getInitials(name: string) {
-  return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
-}
+
+export { getInitials };
 
 export function useProjectDetailData(id: string | undefined) {
   const navigate = useNavigate();
@@ -159,7 +158,7 @@ export function useProjectDetailData(id: string | undefined) {
     if (user.role === 'instructor' || isLeader) return rawTasks;
     return rawTasks.filter(t => t.assignee_id === user.id);
   }, [rawTasks, user, isLeader]);
-  
+
   const filteredTasks = useMemo(() => {
     if (!selectedMemberId) return tasks;
     return tasks.filter(t => t.assignee_id === selectedMemberId);
@@ -188,6 +187,6 @@ export function useProjectDetailData(id: string | undefined) {
     total,
     pct,
     overdue,
-    user
+    user,
   };
 }

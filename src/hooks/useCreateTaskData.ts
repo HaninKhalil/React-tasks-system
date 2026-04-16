@@ -4,9 +4,10 @@ import { useAuthContext } from '../context/AuthContext';
 import { getProjectsByTeamIds } from '../services/projectService';
 import { getTeamMembers } from '../services/teamService';
 import { getUsersByIds } from '../services/userService';
-import { createTask } from '../services/taskService';
+import { createTask, updateTask, getTaskById } from '../services/taskService';
 import { supabase } from '../lib/supabaseClient';
 import { notifyTaskAssigned, notifyTeamNewTask } from '../services/notificationService';
+import type { TaskStatus } from '../types/task';
 
 export interface Project {
     id: string;
@@ -20,10 +21,12 @@ export interface Member {
     email: string;
 }
 
-export function useCreateTaskData() {
+export function useCreateTaskData(editTaskId?: string) {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
-    const { user, isLeaderOfAny, memberships } = useAuthContext();
+    const { user, isLeaderOfAny, isLeaderOf, memberships } = useAuthContext();
+
+    const isEditMode = Boolean(editTaskId);
 
     const defaultProjectId = searchParams.get('project') ?? '';
     const defaultProjectName = searchParams.get('name') ?? '';
@@ -33,6 +36,9 @@ export function useCreateTaskData() {
     const [isLoading, setIsLoading] = useState(true);
     const [isCreating, setIsCreating] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [permissionDenied, setPermissionDenied] = useState(false);
+    const [loadedProjectName, setLoadedProjectName] = useState('');
+    const [originalAssignee, setOriginalAssignee] = useState<string | null>(null);
 
     const [form, setForm] = useState({
         title: '',
@@ -40,14 +46,13 @@ export function useCreateTaskData() {
         project_id: defaultProjectId,
         assigned_to: '',
         due_date: '',
+        status: 'todo' as TaskStatus,
     });
 
     useEffect(() => {
         async function load() {
-            if (!user || !isLeaderOfAny) {
-                setIsLoading(false);
-                return;
-            }
+            if (!user) { setIsLoading(false); return; }
+            if (!isEditMode && !isLeaderOfAny) { setIsLoading(false); return; }
 
             const leaderTeamIds = memberships
                 .filter(m => m.team_role === 'leader')
@@ -59,35 +64,72 @@ export function useCreateTaskData() {
             } catch (err) {
                 console.error(err);
             } finally {
+                if (!isEditMode) setIsLoading(false);
+            }
+        }
+        load();
+    }, [user, isLeaderOfAny, memberships, isEditMode]);
+
+    useEffect(() => {
+        if (!isEditMode || !editTaskId || !user) return;
+
+        async function loadTask() {
+            setIsLoading(true);
+            try {
+                const task: any = await getTaskById(editTaskId!);
+                if (!task) { setError('Task not found.'); return; }
+
+                const teamId = task.projects?.team_id;
+                const allowed = user!.role === 'instructor' || (teamId && isLeaderOf(teamId));
+                if (!allowed) { setPermissionDenied(true); return; }
+
+                setForm({
+                    title: task.title ?? '',
+                    description: task.description ?? '',
+                    project_id: task.project_id,
+                    assigned_to: task.assigned_to ?? '',
+                    due_date: task.due_date ?? '',
+                    status: (task.status ?? 'todo') as TaskStatus,
+                });
+                setOriginalAssignee(task.assigned_to ?? null);
+                setLoadedProjectName(task.projects?.name ?? '');
+            } catch (err: any) {
+                setError(err.message || 'Failed to load task.');
+            } finally {
                 setIsLoading(false);
             }
         }
-
-        load();
-    }, [user, isLeaderOfAny, memberships]);
+        loadTask();
+    }, [isEditMode, editTaskId, user, isLeaderOf]);
 
     useEffect(() => {
         async function loadMembers() {
             if (!form.project_id) { setMembers([]); return; }
 
             const project = projects.find(p => p.id === form.project_id);
-            if (!project) return;
+            let teamId = project?.team_id;
+
+            if (!teamId && isEditMode && editTaskId) {
+                try {
+                    const t: any = await getTaskById(editTaskId);
+                    teamId = t?.projects?.team_id;
+                } catch { }
+            }
+            if (!teamId) return;
 
             try {
-                const memberRows = await getTeamMembers(project.team_id);
+                const memberRows = await getTeamMembers(teamId);
                 const userIds = (memberRows ?? []).map((m: any) => m.user_id);
                 if (!userIds.length) { setMembers([]); return; }
 
                 const usersData = await getUsersByIds(userIds);
                 setMembers((usersData as Member[]) ?? []);
-                setForm(prev => ({ ...prev, assigned_to: '' }));
             } catch (err) {
                 console.error(err);
             }
         }
-
         loadMembers();
-    }, [form.project_id, projects]);
+    }, [form.project_id, projects, isEditMode, editTaskId]);
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
@@ -97,64 +139,87 @@ export function useCreateTaskData() {
         setError(null);
 
         try {
-            const data = await createTask({
-                title: form.title.trim(),
-                description: form.description.trim() || null,
-                project_id: form.project_id,
-                assigned_to: form.assigned_to || null,
-                due_date: form.due_date || null,
-                status: 'todo',
-            });
-
-            if (form.assigned_to && data) {
-                await supabase.from('notifications').insert({
-                    user_id: form.assigned_to,
-                    type: 'new_task',
-                    message: `You were assigned: ${form.title.trim()}`,
-                    link: `/tasks/${data.id}`,
-                    is_read: false,
+            if (isEditMode && editTaskId) {
+                await updateTask(editTaskId, {
+                    title: form.title.trim(),
+                    description: form.description.trim() || null,
+                    project_id: form.project_id,
+                    assigned_to: form.assigned_to || null,
+                    due_date: form.due_date || null,
+                    status: form.status,
                 });
 
-                const project = projects.find(p => p.id === form.project_id);
+                const newAssignee = form.assigned_to || null;
+                if (newAssignee && newAssignee !== originalAssignee) {
+                    await notifyTaskAssigned(
+                        newAssignee,
+                        form.title.trim(),
+                        editTaskId,
+                        form.project_id
+                    );
+                }
 
-                if (form.assigned_to) {
+                navigate(`/tasks/${editTaskId}`);
+            } else {
+                const data = await createTask({
+                    title: form.title.trim(),
+                    description: form.description.trim() || null,
+                    project_id: form.project_id,
+                    assigned_to: form.assigned_to || null,
+                    due_date: form.due_date || null,
+                    status: 'todo',
+                });
+
+                if (form.assigned_to && data) {
+                    await supabase.from('notifications').insert({
+                        user_id: form.assigned_to,
+                        type: 'new_task',
+                        message: `You were assigned: ${form.title.trim()}`,
+                        link: `/tasks/${data.id}`,
+                        is_read: false,
+                    });
+
+                    const project = projects.find(p => p.id === form.project_id);
+
                     await notifyTaskAssigned(
                         form.assigned_to,
                         form.title.trim(),
                         data.id,
                         form.project_id
                     );
-                }
 
-                if (project) {
-                    await notifyTeamNewTask(
-                        project.team_id,
-                        form.title.trim(),
-                        data.id,
-                        form.project_id,
-                        user.id
-                    );
+                    if (project) {
+                        await notifyTeamNewTask(
+                            project.team_id,
+                            form.title.trim(),
+                            data.id,
+                            form.project_id,
+                            user.id
+                        );
+                    }
                 }
+                navigate(form.project_id ? `/projects/${form.project_id}` : '/projects');
             }
-            navigate(form.project_id ? `/projects/${form.project_id}` : '/projects');
         } catch (err: any) {
-             setError(err.message || 'Failed to create task. Please try again.');
+            setError(err.message || (isEditMode ? 'Failed to update task.' : 'Failed to create task.'));
         } finally {
             setIsCreating(false);
         }
     }
 
     return {
-        defaultProjectName,
+        isEditMode,
+        defaultProjectName: isEditMode ? loadedProjectName : defaultProjectName,
         projects,
         members,
         isLoading,
         isCreating,
         error,
+        permissionDenied,
         form,
         setForm,
         handleSubmit,
         navigate,
-        isLeaderOfAny
+        isLeaderOfAny,
     };
 }

@@ -11,6 +11,7 @@ import TeamManagement from './pages/TeamManagement';
 import Profile from './pages/Profile';
 import ProjectDetail from './pages/ProjectDetail';
 import TaskDetail from './pages/TaskDetail';
+import EditTask from './pages/EditTask';
 import Projects from './pages/Projects';
 import CreateProject from './pages/CreateProject';
 import CreateTask from './pages/CreateTask';
@@ -38,12 +39,13 @@ const router = createBrowserRouter([
             { path: '/projects/:id', element: <ProjectDetail /> },
             { path: '/tasks/new', element: <CreateTask /> },
             { path: '/tasks/:id', element: <TaskDetail /> },
+            { path: '/tasks/:id/edit', element: <EditTask /> },
             { path: '/board', element: <Board /> },
             { path: '/teams', element: <TeamManagement /> },
             { path: '/profile', element: <Profile /> },
-            { path: '/instructor/overview', element: <InstructorManagement />},
-            { path: '/admin/users', element: (<ProtectedRoute adminOnly> <AdminUsers /> </ProtectedRoute> ), },
-            { path: '/admin/requests',element: (<ProtectedRoute adminOnly><AdminRequests /> </ProtectedRoute>),},
+            { path: '/instructor/overview', element: <InstructorManagement /> },
+            { path: '/admin/users', element: (<ProtectedRoute adminOnly> <AdminUsers /> </ProtectedRoute>) },
+            { path: '/admin/requests', element: (<ProtectedRoute adminOnly><AdminRequests /> </ProtectedRoute>) },
         ],
     },
 
