@@ -35,6 +35,34 @@ export async function deleteUser(userId: string) {
     return { error };
 }
 
+export async function updateUserInfo(userId: string, fullName: string, email: string) {
+    const { error: profileError } = await supabase
+        .from('users')
+        .update({ full_name: fullName, email: email })
+        .eq('id', userId);
+
+    if (profileError) return { error: profileError.message };
+
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) return { error: 'Not authenticated' };
+
+    const res = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/update-user-info`,
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${session.access_token}`,
+            },
+            body: JSON.stringify({ userId, email, fullName }),
+        }
+    );
+
+    const json = await res.json();
+    if (!res.ok) return { error: json.error ?? 'Failed to update auth email' };
+    return { error: null };
+}
+
 export async function resetUserPassword(userId: string, newPassword: string) {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) return { error: 'Not authenticated' };
