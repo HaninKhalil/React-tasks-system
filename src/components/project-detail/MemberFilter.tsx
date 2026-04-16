@@ -5,7 +5,7 @@ interface TeamMember {
   id: string;
   full_name: string | null;
   email: string;
-  team_role: string; // Changed from 'leader' | 'member' to string
+  team_role: string;
 }
 
 interface MemberFilterProps {

@@ -29,23 +29,23 @@ export default function ProjectHero({
   const [isComplete, setIsComplete] = useState(false);
 
   useEffect(() => {
-    const duration = 800; // ms
+    const start = displayPct;
+    const diff = pct - start;
+    const duration = 800;
     const steps = 20;
-    const increment = pct / steps;
-    let current = 0;
-    
+    let step = 0;
+
     const timer = setInterval(() => {
-      current += increment;
-      if (current >= pct) {
+      step++;
+      const next = Math.round(start + (diff * step) / steps);
+      setDisplayPct(next);
+      if (step >= steps) {
         setDisplayPct(pct);
         clearInterval(timer);
-        
         if (pct === 100) {
           setIsComplete(true);
           setTimeout(() => setIsComplete(false), 600);
         }
-      } else {
-        setDisplayPct(Math.round(current));
       }
     }, duration / steps);
 

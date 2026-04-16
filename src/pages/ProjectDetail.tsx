@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import { useProjectDetailData } from '../hooks/useProjectDetailData';
+import { useProjectDetailData, groupByWeek } from '../hooks/useProjectDetailData';
 import styles from '../styles/project-detail/ProjectDetail.module.css';
 import ProjectHero from '../components/project-detail/ProjectHero';
 import MemberFilter from '../components/project-detail/MemberFilter';
@@ -9,40 +9,30 @@ import TaskSearch from '../components/project-detail/TaskSearch';
 import TaskTimeline from '../components/project-detail/TaskTimeline';
 import TeamSidebar from '../components/project-detail/TeamSidebar';
 
+
 export default function ProjectDetail() {
   const { id } = useParams();
   const {
     loading, errorMsg, project, teamMembers, selectedMemberId,
     setSelectedMemberId, canManage, isLeader, tasks, filteredTasks,
-    grouped, done, total, pct, overdue, user
+    done, total, pct, overdue, user
   } = useProjectDetailData(id);
 
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Filter tasks by search query
   const searchedTasks = useMemo(() => {
     if (!searchQuery.trim()) return filteredTasks;
-    const query = searchQuery.toLowerCase();
-    return filteredTasks.filter(task => 
-      task.title.toLowerCase().includes(query) ||
-      task.assigneeName.toLowerCase().includes(query)
+    const q = searchQuery.toLowerCase();
+    return filteredTasks.filter(t =>
+      t.title.toLowerCase().includes(q) ||
+      t.assigneeName.toLowerCase().includes(q)
     );
   }, [filteredTasks, searchQuery]);
 
-  // Re-group tasks after search filter
-  const searchedGrouped = useMemo(() => {
-    if (!searchQuery.trim()) return grouped;
-    
-    return grouped
-      .map(group => ({
-        ...group,
-        tasks: group.tasks.filter(task =>
-          task.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          task.assigneeName.toLowerCase().includes(searchQuery.toLowerCase())
-        )
-      }))
-      .filter(group => group.tasks.length > 0);
-  }, [grouped, searchQuery]);
+  const searchedGrouped = useMemo(
+    () => groupByWeek(searchedTasks),
+    [searchedTasks]
+  );
 
   if (loading) {
     return (

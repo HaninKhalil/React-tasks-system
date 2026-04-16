@@ -2,18 +2,29 @@ import { useCreateTaskData } from '../hooks/useCreateTaskData';
 import CreateTaskForm from '../components/task/CreateTaskForm';
 import styles from '../styles/task-form/CreateTask.module.css';
 
+interface CreateTaskProps {
+    editTaskId?: string;
+}
 
-export default function CreateTask() {
+export default function CreateTask({ editTaskId }: CreateTaskProps) {
     const {
-        defaultProjectName, projects, members, isLoading, isCreating,
-        error, form, setForm, handleSubmit, navigate, isLeaderOfAny
-    } = useCreateTaskData();
+        isEditMode, defaultProjectName, projects, members, isLoading, isCreating,
+        error, permissionDenied, form, setForm, handleSubmit, navigate, isLeaderOfAny
+    } = useCreateTaskData(editTaskId);
 
     if (isLoading) {
         return <div className={styles.loading}>Loading…</div>;
     }
 
-    if (!isLeaderOfAny) {
+    if (permissionDenied) {
+        return (
+            <div className={styles.errorContainer}>
+                <p className="form-error">You don't have permission to edit this task.</p>
+            </div>
+        );
+    }
+
+    if (!isEditMode && !isLeaderOfAny) {
         return (
             <div className={styles.errorContainer}>
                 <p className="form-error">Only team leaders can create tasks.</p>
@@ -22,7 +33,8 @@ export default function CreateTask() {
     }
 
     return (
-        <CreateTaskForm 
+        <CreateTaskForm
+            isEditMode={isEditMode}
             defaultProjectName={defaultProjectName}
             projects={projects}
             members={members}

@@ -8,6 +8,7 @@ import { notifyStatusChanged } from '../services/notificationService';
 import { TOAST_DURATION } from '../constants/taskDetail';
 import type { TaskStatus } from '../types/task';
 
+
 export type TaskDetailRow = {
   id: string;
   title: string;
@@ -15,6 +16,7 @@ export type TaskDetailRow = {
   status: TaskStatus;
   project_id: string;
   assigned_to: string | null;
+  due_date: string | null;              
   projects: { id: string; name: string; team_id: string } | null;
 };
 

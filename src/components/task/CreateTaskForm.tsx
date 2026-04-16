@@ -1,8 +1,10 @@
-import { ClipboardList } from 'lucide-react';
+import { ClipboardList, Pencil } from 'lucide-react';
 import styles from '../../styles/task-form/CreateTask.module.css';
 import type { Project, Member } from '../../hooks/useCreateTaskData';
+import type { TaskStatus } from '../../types/task';
 
 interface Props {
+    isEditMode?: boolean;
     defaultProjectName: string;
     projects: Project[];
     members: Member[];
@@ -14,6 +16,7 @@ interface Props {
         project_id: string;
         assigned_to: string;
         due_date: string;
+        status: TaskStatus;
     };
     setForm: React.Dispatch<React.SetStateAction<any>>;
     handleSubmit: (e: React.FormEvent) => void;
@@ -21,6 +24,7 @@ interface Props {
 }
 
 export default function CreateTaskForm({
+    isEditMode = false,
     defaultProjectName, projects, members, isCreating, error, form, setForm, handleSubmit, navigate
 }: Props) {
     return (
@@ -28,13 +32,21 @@ export default function CreateTaskForm({
             <div className={styles.header}>
                 <div className={styles.titleRow}>
                     <div className={styles.iconBox}>
-                        <ClipboardList size={18} color="#fff" />
+                        {isEditMode
+                            ? <Pencil size={18} color="#fff" />
+                            : <ClipboardList size={18} color="#fff" />}
                     </div>
-                    <h1 className={styles.title}>New task</h1>
+                    <h1 className={styles.title}>{isEditMode ? 'Edit task' : 'New task'}</h1>
                 </div>
-                <p className={styles.subtitle}>Create a task and assign it to a team member.</p>
+                <p className={styles.subtitle}>
+                    {isEditMode
+                        ? 'Update the task details below.'
+                        : 'Create a task and assign it to a team member.'}
+                </p>
                 {defaultProjectName && (
-                    <p className={styles.addingTo}>Adding to: {defaultProjectName}</p>
+                    <p className={styles.addingTo}>
+                        {isEditMode ? 'Project: ' : 'Adding to: '}{defaultProjectName}
+                    </p>
                 )}
             </div>
 
@@ -46,11 +58,16 @@ export default function CreateTaskForm({
                         value={form.project_id}
                         onChange={e => setForm((p: any) => ({ ...p, project_id: e.target.value }))}
                         required
+                        disabled={isEditMode}
                     >
                         <option value="">Select a project…</option>
                         {projects.map(p => (
                             <option key={p.id} value={p.id}>{p.name}</option>
                         ))}
+                        {}
+                        {isEditMode && form.project_id && !projects.find(p => p.id === form.project_id) && (
+                            <option value={form.project_id}>{defaultProjectName || 'Current project'}</option>
+                        )}
                     </select>
                 </div>
 
@@ -96,8 +113,7 @@ export default function CreateTaskForm({
                                 ? 'Select a project first…'
                                 : members.length === 0
                                     ? 'No members in this team'
-                                    : 'Select a member…'
-                            }
+                                    : 'Select a member…'}
                         </option>
                         {members.map(m => (
                             <option key={m.id} value={m.id}>
@@ -117,9 +133,24 @@ export default function CreateTaskForm({
                         type="date"
                         value={form.due_date}
                         onChange={e => setForm((p: any) => ({ ...p, due_date: e.target.value }))}
-                        min={new Date().toISOString().split('T')[0]}
+                        min={isEditMode ? undefined : new Date().toISOString().split('T')[0]}
                     />
                 </div>
+
+                {isEditMode && (
+                    <div className="form-field">
+                        <label className="form-label">Status</label>
+                        <select
+                            className="form-input"
+                            value={form.status}
+                            onChange={e => setForm((p: any) => ({ ...p, status: e.target.value as TaskStatus }))}
+                        >
+                            <option value="todo">Todo</option>
+                            <option value="in_progress">In progress</option>
+                            <option value="done">Done</option>
+                        </select>
+                    </div>
+                )}
 
                 {error && <p className="form-error">{error}</p>}
 
@@ -137,7 +168,9 @@ export default function CreateTaskForm({
                         disabled={isCreating || !form.title.trim() || !form.project_id}
                         style={{ opacity: isCreating ? 0.7 : 1 }}
                     >
-                        {isCreating ? 'Creating…' : 'Create task'}
+                        {isCreating
+                            ? (isEditMode ? 'Saving…' : 'Creating…')
+                            : (isEditMode ? 'Save changes' : 'Create task')}
                     </button>
                 </div>
             </form>
