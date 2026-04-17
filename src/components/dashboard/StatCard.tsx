@@ -5,12 +5,16 @@ interface Props {
     icon: LucideIcon;
     value: number | string;
     label: string;
-    variant?: 'purple' | 'blue' | 'coral' | 'green' | 'glass';
+    variant: 'purple' | 'blue' | 'coral' | 'green' | 'glass';
+    delay?: number;
 }
 
-export default function StatCard({ icon: Icon, value, label, variant = 'purple' }: Props) {
+export default function StatCard({ icon: Icon, value, label, variant, delay = 0 }: Props) {
     return (
-        <div className={`${styles.card} ${styles[variant]}`}>
+        <div
+            className={`${styles.card} ${styles[variant]} animate-scale-in`}
+            style={{ animationDelay: `${delay}ms` }}
+        >
             <div className={styles.iconWrap}>
                 <Icon size={20} />
             </div>

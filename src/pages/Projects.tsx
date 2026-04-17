@@ -27,9 +27,6 @@ export default function Projects() {
       <div className={styles.ph}>
         <div>
           <h1>Projects overview</h1>
-          <p className={styles.phSub}>
-            {filteredProjects.length} active project{filteredProjects.length !== 1 ? 's' : ''} · {myTasks.length} tasks assigned to you
-          </p>
         </div>
         <div className={styles.phRight}>
           <div className={styles.searchBox}>

@@ -6,7 +6,6 @@ import {
 import { downloadProjectsCSV } from '../../services/exportService';
 import type { AppUser } from '../../types/auth';
 import { useInstructorDashboard } from '../../hooks/useInstructorDashboard';
-import { approveAccountRequest, rejectAccountRequest } from '../../services/accountRequestService';
 import GreetingBanner from './GreetingBanner';
 import StatCard from './StatCard';
 import ProjectProgress from './ProjectProgress';
@@ -15,6 +14,7 @@ import UserChip from './UserChip';
 import { getInitials } from '../../utils/taskUtils';
 import styles from '../../styles/InstructorDashboard.module.css';
 import { useClickOutside } from '../../hooks/useClickOutside';
+import { useScrollReveal } from '../../hooks/Usescrollreveal';
 
 interface Props { user: AppUser; }
 
@@ -30,15 +30,15 @@ export default function InstructorDashboard({ user }: Props) {
         notifications, unreadCount,
         doneTasks, inProgTasks, todoTasks, avgCompletion,
         loading, error,
-        readNotification, readAll, removeRequest,
+        readNotification, readAll, 
     } = useInstructorDashboard(user.id);
 
     const [avatarUrl, setAvatarUrl] = useState(user.avatar);
     const [showNotifs, setShowNotifs] = useState(false);
-    const [approvingId, setApprovingId] = useState<string | null>(null);
 
     const updatedUser = { ...user, avatar: avatarUrl };
     const notifRef = useClickOutside<HTMLDivElement>(() => setShowNotifs(false), showNotifs);
+    const tableRef = useScrollReveal();
 
     useEffect(() => {
         if (loading) return;
@@ -68,161 +68,135 @@ export default function InstructorDashboard({ user }: Props) {
         return () => { chartInst.current?.destroy(); };
     }, [loading, doneTasks, inProgTasks, todoTasks]);
 
-    async function handleApprove(id: string) {
-        setApprovingId(id);
-        const { error } = await approveAccountRequest(id);
-        if (!error) removeRequest(id);
-        setApprovingId(null);
-    }
-
-    async function handleReject(id: string) {
-        setApprovingId(id);
-        const { error } = await rejectAccountRequest(id);
-        if (!error) removeRequest(id);
-        setApprovingId(null);
-    }
-
-    if (loading) {
-        return (
-            <div className={styles.loadingWrap}>
-                <div className={styles.spinner} />
-            </div>
-        );
-    }
-
+    if (loading) return <div className={styles.loadingWrap}><div className={styles.spinner} /></div>;
     if (error) return <div className={styles.error}>{error}</div>;
 
     return (
         <div className={styles.page}>
 
-            <div className={styles.topbar}>
-                <div>
-                    <p className={styles.topbarLabel}>Instructor workspace</p>
-                    <p className={styles.topbarDate}>
-                        {new Date().toLocaleDateString('en-US', {
-                            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
-                        })}
-                    </p>
-                </div>
-                <div className={styles.topbarRight} style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                    <button
-                        onClick={() => {
-                            const exportData: any = projects.map(p => {
-                                const team = teams.find(t => t.id === p.team_id);
-                                const members = memberActivity.filter((m: any) => m.team_name === team?.name).map((m: any) => ({ full_name: m.full_name }));
-                                const completed = p.tasks.filter(t => t.status === 'done').length;
-                                const inProg = p.tasks.filter(t => t.status === 'in_progress').length;
-                                const todo = p.tasks.filter(t => t.status === 'todo').length;
-                                return {
-                                    name: p.name,
-                                    teamName: team?.name || p.team_id,
-                                    totalTasks: p.tasks.length,
-                                    completedTasks: completed,
-                                    inProgressTasks: inProg,
-                                    todoTasks: todo,
-                                    teamMembers: members,
-                                };
-                            });
-                            downloadProjectsCSV(exportData);
-                        }}
-                        style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 12px', background: '#F5F5F7', color: '#1C1C1E', border: '1px solid #D1D1D6', borderRadius: '8px', cursor: 'pointer', fontSize: '14px', fontWeight: 500 }}
-                    >
-                        <Download size={15} />
-                        Export to CSV
-                    </button>
-                    <div className={styles.notifWrap} ref={notifRef}>                        <button className={styles.notifBtn} onClick={() => setShowNotifs(v => !v)}>
-                        <Bell size={18} />
-                        {unreadCount > 0 && <span className={styles.badge}>{unreadCount}</span>}
-                    </button>
-                        {showNotifs && (
-                            <div className={styles.notifDropdown}>
-                                <NotificationList
-                                    notifications={notifications}
-                                    onRead={readNotification}
-                                    onReadAll={readAll}
-                                />
-                            </div>
-                        )}
+            <div className="animate-fade-in">
+                <div className={styles.topbar}>
+                    <div>
+                        <p className={styles.topbarDate}>
+                            {new Date().toLocaleDateString('en-US', {
+                                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+                            })}
+                        </p>
                     </div>
-                    <UserChip user={updatedUser} onAvatarUpdate={setAvatarUrl} />
-                </div>
-            </div>
-
-            <GreetingBanner
-                name={user.full_name}
-                statValue={pendingRequests.length}
-                statLabel="Pending requests"
-                subMessage={
-                    <>
-                        Monitoring <strong>{teams.length} team{teams.length !== 1 ? 's' : ''}</strong> across{' '}
-                        <strong>{projects.length} active project{projects.length !== 1 ? 's' : ''}</strong>.
-                        {pendingRequests.length > 0
-                            ? <> You have <strong>{pendingRequests.length} pending account request{pendingRequests.length !== 1 ? 's' : ''}</strong>.</>
-                            : ' Everything is running smoothly.'}
-                    </>
-                }
-            />
-
-            <div className={styles.statsRow}>
-                <StatCard icon={FolderOpen} value={projects.length} label="Active projects" variant="purple" />
-                <StatCard icon={Users} value={teams.length} label="Teams" variant="blue" />
-                <StatCard icon={User} value={students.length} label="Students" variant="coral" />
-                <StatCard icon={TrendingUp} value={`${avgCompletion}%`} label="Avg completion" variant="green" />
-            </div>
-
-            <div className={styles.mainGrid}>
-                <div className={styles.card} style={{ display: 'flex', flexDirection: 'column' }}>
-                    <div className={styles.cardHeader}>
-                        <span className={styles.cardTitle}>All projects progress</span>
-                        <button className={styles.cardLink} onClick={() => navigate('/projects')}>
-                            View all
+                    <div className={styles.topbarRight} style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                        <button
+                            onClick={() => {
+                                const exportData: any = projects.map(p => {
+                                    const team = teams.find(t => t.id === p.team_id);
+                                    const members = memberActivity.filter((m: any) => m.team_name === team?.name).map((m: any) => ({ full_name: m.full_name }));
+                                    return {
+                                        name: p.name,
+                                        teamName: team?.name || p.team_id,
+                                        totalTasks: p.tasks.length,
+                                        completedTasks: p.tasks.filter(t => t.status === 'done').length,
+                                        inProgressTasks: p.tasks.filter(t => t.status === 'in_progress').length,
+                                        todoTasks: p.tasks.filter(t => t.status === 'todo').length,
+                                        teamMembers: members,
+                                    };
+                                });
+                                downloadProjectsCSV(exportData);
+                            }}
+                            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 12px', background: '#F5F5F7', color: '#1C1C1E', border: '1px solid #D1D1D6', borderRadius: '8px', cursor: 'pointer', fontSize: '14px', fontWeight: 500 }}
+                        >
+                            <Download size={15} />
+                            Export to CSV
                         </button>
-                    </div>
-                    <div className={styles.cardBody} style={{ flex: 1, overflowY: 'auto' }}>
-                        <ProjectProgress projects={projects} />
+                        <div className={styles.notifWrap} ref={notifRef}>
+                            <button className={styles.notifBtn} onClick={() => setShowNotifs(v => !v)}>
+                                <Bell size={18} />
+                                {unreadCount > 0 && <span className={styles.badge}>{unreadCount}</span>}
+                            </button>
+                            {showNotifs && (
+                                <div className={styles.notifDropdown}>
+                                    <NotificationList
+                                        notifications={notifications}
+                                        onRead={readNotification}
+                                        onReadAll={readAll}
+                                    />
+                                </div>
+                            )}
+                        </div>
+                        <UserChip user={updatedUser} onAvatarUpdate={setAvatarUrl} />
                     </div>
                 </div>
+            </div>
 
-                <div className={styles.card} style={{ display: 'flex', flexDirection: 'column' }}>
-                    <div className={styles.cardHeader}>
-                        <span className={styles.cardTitle}>Task completion overview</span>
-                    </div>
-                    <div className={styles.chartWrap} style={{ flex: 1, justifyContent: 'center' }}>
-                        <div className={styles.donutWrap}>
-                            <canvas ref={chartRef} />
-                            <div className={styles.donutCenter}>
-                                <span className={styles.donutPct}>{avgCompletion}%</span>
-                                <span className={styles.donutLabel}>completed</span>
-                            </div>
+            <div className="animate-fade-up delay-1">
+                <GreetingBanner
+                    name={user.full_name}
+                    statValue={pendingRequests.length}
+                    statLabel="Pending requests"
+                    subMessage={
+                        <>
+                            Monitoring <strong>{teams.length} team{teams.length !== 1 ? 's' : ''}</strong> across{' '}
+                            <strong>{projects.length} active project{projects.length !== 1 ? 's' : ''}</strong>.
+                            {pendingRequests.length > 0
+                                ? <> You have <strong>{pendingRequests.length} pending account request{pendingRequests.length !== 1 ? 's' : ''}</strong>.</>
+                                : ' Everything is running smoothly.'}
+                        </>
+                    }
+                />
+            </div>
+
+            <div className="animate-fade-up delay-2">
+                <div className={styles.statsRow}>
+                    <StatCard icon={FolderOpen} value={projects.length} label="Active projects" variant="purple" delay={250} />
+                    <StatCard icon={Users} value={teams.length} label="Teams" variant="blue" delay={300} />
+                    <StatCard icon={User} value={students.length} label="Students" variant="coral" delay={400} />
+                    <StatCard icon={TrendingUp} value={`${avgCompletion}%`} label="Avg completion" variant="green" delay={600} />
+                </div>
+            </div>
+
+            <div className="animate-fade-up delay-3">
+                <div className={styles.mainGrid}>
+                    <div className={styles.card} style={{ display: 'flex', flexDirection: 'column' }}>
+                        <div className={styles.cardHeader}>
+                            <span className={styles.cardTitle}>All projects progress</span>
+                            <button className={styles.cardLink} onClick={() => navigate('/projects')}>View all</button>
                         </div>
-                        <div className={styles.chartLegend} style={{ flex: 1, justifyContent: 'center', alignItems: 'spaceAround' }}>
-                            <div className={styles.legendRow}>
-                                <div className={styles.legendLeft}>
-                                    <span className={styles.legendDot} style={{ background: '#4F6AF5' }} />
-                                    <span>Done</span>
+                        <div className={styles.cardBody} style={{ flex: 1, overflowY: 'auto' }}>
+                            <ProjectProgress projects={projects} />
+                        </div>
+                    </div>
+
+                    <div className={styles.card} style={{ display: 'flex', flexDirection: 'column' }}>
+                        <div className={styles.cardHeader}>
+                            <span className={styles.cardTitle}>Task completion overview</span>
+                        </div>
+                        <div className={styles.chartWrap} style={{ flex: 1, justifyContent: 'center' }}>
+                            <div className={styles.donutWrap}>
+                                <canvas ref={chartRef} />
+                                <div className={styles.donutCenter}>
+                                    <span className={styles.donutPct}>{avgCompletion}%</span>
+                                    <span className={styles.donutLabel}>completed</span>
                                 </div>
-                                <span className={styles.legendVal}>{doneTasks} tasks</span>
                             </div>
-                            <div className={styles.legendRow}>
-                                <div className={styles.legendLeft}>
-                                    <span className={styles.legendDot} style={{ background: '#F59E0B' }} />
-                                    <span>In progress</span>
-                                </div>
-                                <span className={styles.legendVal}>{inProgTasks} tasks</span>
-                            </div>
-                            <div className={styles.legendRow}>
-                                <div className={styles.legendLeft}>
-                                    <span className={styles.legendDot} style={{ background: '#B8C5FD' }} />
-                                    <span>Todo</span>
-                                </div>
-                                <span className={styles.legendVal}>{todoTasks} tasks</span>
+                            <div className={styles.chartLegend}>
+                                {[
+                                    { color: '#4F6AF5', label: 'Done', val: doneTasks },
+                                    { color: '#F59E0B', label: 'In progress', val: inProgTasks },
+                                    { color: '#B8C5FD', label: 'Todo', val: todoTasks },
+                                ].map(item => (
+                                    <div key={item.label} className={styles.legendRow}>
+                                        <div className={styles.legendLeft}>
+                                            <span className={styles.legendDot} style={{ background: item.color }} />
+                                            <span>{item.label}</span>
+                                        </div>
+                                        <span className={styles.legendVal}>{item.val} tasks</span>
+                                    </div>
+                                ))}
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div className={styles.card}>
+            <div ref={tableRef} className={styles.card}>
                 <div className={styles.cardHeader}>
                     <span className={styles.cardTitle}>Per-team member activity</span>
                 </div>
