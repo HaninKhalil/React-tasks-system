@@ -84,40 +84,12 @@ export default function Sidebar() {
 
             <nav className={styles.nav}>
 
-                {/* ── ADMIN ── */}
                 {user.role === 'admin' && (
                     <>
                         {isExpanded && <span className={styles.sectionLabel}>Admin</span>}
 
-                        <NavItem to="/dashboard"      icon={<LayoutDashboard size={17} />} label="Dashboard" />
                         <NavItem to="/admin/users"    icon={<Users size={17} />}            label="Users" />
                         <NavItem to="/admin/requests" icon={<Inbox size={17} />}            label="Requests" />
-
-                        <div className={styles.divider} />
-                        {isExpanded && <span className={styles.sectionLabel}>Read-only</span>}
-
-                        <div
-                            className={`${styles.navItem} ${isProjectsActive ? styles.navActive : ''}`}
-                            onClick={() => setProjectsOpen(v => !v)}
-                            style={{ cursor: 'pointer' }}
-                        >
-                            {isProjectsActive && <div className={styles.curveTop} />}
-                            <div className={`${styles.navIcon} ${isProjectsActive ? styles.navIconActive : ''}`}>
-                                <FolderOpen size={17} />
-                            </div>
-                            {isExpanded && (
-                                <>
-                                    <span className={styles.navLabel}>Projects</span>
-                                    <ChevronDown
-                                        size={13}
-                                        className={`${styles.chevron} ${projectsOpen ? styles.chevronOpen : ''}`}
-                                    />
-                                </>
-                            )}
-                            {isProjectsActive && <div className={styles.curveBottom} />}
-                        </div>
-
-                        <NavItem to="/teams" icon={<Users size={17} />} label="Teams" />
                     </>
                 )}
 
