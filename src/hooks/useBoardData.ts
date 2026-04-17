@@ -5,7 +5,7 @@ import { getUserTeamMemberships } from '../services/teamService';
 import { getTasksByProjectIds } from '../services/taskService';
 import { getUsersByIds } from '../services/userService';
 import type { TaskStatus } from '../types/task';
-
+import { useSearchParams } from 'react-router-dom';
 export interface TaskWithDetails {
     id: string;
     title: string;
@@ -23,7 +23,7 @@ export type FilterKey = 'all' | 'assigned_to_me' | 'assigned_to_others';
 
 export function useBoardData() {
     const { user } = useAuthContext();
-
+    const [searchParams] = useSearchParams();
     const [tasks, setTasks] = useState<TaskWithDetails[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -103,6 +103,13 @@ export function useBoardData() {
 
         loadTasks();
     }, [user]);
+
+    
+    useEffect(() => {
+        if (searchParams.get('filter') === 'me') {
+            setFilterType('assigned_to_me');
+        }
+    }, []);
 
     const filteredTasks = useMemo(() => {
         let result = tasks;

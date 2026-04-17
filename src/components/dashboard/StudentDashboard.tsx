@@ -94,7 +94,7 @@ export default function StudentDashboard({ user }: Props) {
                 <div className={styles.card}>
                     <div className={styles.cardHeader}>
                         <span className={styles.cardTitle}>My tasks</span>
-                        <button className={styles.cardLink} onClick={() => navigate('/board')}>
+                        <button className={styles.cardLink} onClick={() => navigate('/board?filter=me')}>
                             View all <ArrowRight size={13} />
                         </button>
                     </div>
@@ -106,7 +106,7 @@ export default function StudentDashboard({ user }: Props) {
                         <span className={styles.cardTitle}>Quick actions</span>
                     </div>
                     <div className={styles.qaList}>
-                        <button className={styles.qaItem} onClick={() => navigate('/board')}>
+                        <button className={styles.qaItem} onClick={() => navigate('/board?filter=me')}>
                             <div className={styles.qaIcon} style={{ background: 'rgba(79,106,245,0.1)', color: 'var(--color-primary)' }}>
                                 <ClipboardList size={16} />
                             </div>
