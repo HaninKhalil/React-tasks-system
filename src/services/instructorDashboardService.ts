@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabaseClient';
 export async function fetchAllProjects() {
     const { data, error } = await supabase
         .from('projects')
-        .select('*, tasks(id, status)');
+        .select('id, name, team_id, tasks(id, status), teams(name)');
     return { data, error };
 }
 
@@ -25,7 +25,7 @@ export async function fetchAllStudents() {
 export async function fetchAllMemberActivity() {
     const { data: members, error: membersError } = await supabase
         .from('team_members')
-        .select('user_id, team_id, users(id, full_name, avatar), teams(name)');
+        .select('user_id, team_id, users(id, full_name, email, avatar), teams(name)');
 
     if (membersError || !members) return { data: [], error: membersError };
 
@@ -39,7 +39,9 @@ export async function fetchAllMemberActivity() {
     const result = members.map((m: any) => ({
         id: m.user_id,
         full_name: m.users?.full_name ?? null,
+        email: m.users?.email ?? null,
         avatar: m.users?.avatar ?? null,
+        team_id: m.team_id,
         team_name: m.teams?.name ?? null,
         todo: (tasks ?? []).filter((t: any) => t.assigned_to === m.user_id && t.status === 'todo').length,
         in_progress: (tasks ?? []).filter((t: any) => t.assigned_to === m.user_id && t.status === 'in_progress').length,

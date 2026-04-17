@@ -60,6 +60,34 @@
     gap: 12px;
 }
 
+.btnExport {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: rgba(82, 121, 111, 0.08);
+    color: #2F4F4F;
+    border: 1px solid rgba(82, 121, 111, 0.2);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    transition: all var(--transition);
+    box-shadow: var(--shadow-sm);
+}
+
+.btnExport:hover {
+    background: rgba(82, 121, 111, 0.15);
+    border-color: rgba(82, 121, 111, 0.3);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.btnExport:active {
+    transform: translateY(0);
+}
+
 .notifWrap {
     position: relative;
 }

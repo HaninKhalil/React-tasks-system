@@ -1,31 +1,19 @@
 import { Users, ChevronDown, Trash2 } from 'lucide-react';
 import styles from '../../styles/TeamManagement.module.css';
-import type { TeamWithMembers, AllUsers } from '../../hooks/useTeamManagementData';
-import type { AppUser } from '../../types/auth';
+import type { TeamWithMembers } from '../../hooks/useTeamManagementData';
 import TeamMemberItem from './TeamMemberItem';
 import AddMemberSection from './AddMemberSection';
+import { useTeamManagement } from '../../context/TeamManagementContext';
 
 interface Props {
     team: TeamWithMembers;
-    user: AppUser | null;
-    isLeaderOfAny: boolean;
-    searchQuery: string;
-    setSearchQuery: (query: string) => void;
-    allUsers: AllUsers[];
-    selectedUsers: string[];
-    setSelectedUsers: (updater: (prev: Record<string, string[]>) => Record<string, string[]>) => void;
-    toggleExpandTeam: (id: string) => void;
-    handleDeleteTeam: (id: string) => void;
-    handleAddMembersToTeam: (id: string) => void;
-    handleSetLeader: (teamId: string, memberId: string) => void;
-    handleRemoveMember: (teamId: string, memberId: string) => void;
 }
 
-export default function TeamCard({
-    team, user, isLeaderOfAny, searchQuery, setSearchQuery, allUsers, selectedUsers,
-    setSelectedUsers, toggleExpandTeam, handleDeleteTeam, handleAddMembersToTeam,
-    handleSetLeader, handleRemoveMember
-}: Props) {
+export default function TeamCard({ team }: Props) {
+    const { 
+        user, isLeaderOfAny, toggleExpandTeam, handleDeleteTeam
+    } = useTeamManagement();
+
     return (
         <div className={styles.projectCard}>
             <div className={styles.projectHeaderBtn} style={{ cursor: 'default' }}>
@@ -44,7 +32,10 @@ export default function TeamCard({
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     {user?.role === 'instructor' && (
                         <button 
-                            onClick={() => handleDeleteTeam(team.id)} 
+                            onClick={() => {
+                                if (window.confirm(`Delete team "${team.name}"? This action cannot be undone.`))
+                                    handleDeleteTeam(team.id);
+                            }} 
                             className={`btn btn-sm ${styles.removeBtn}`}
                             title="Delete Team"
                             style={{ zIndex: 10, position: 'relative' }}
@@ -71,29 +62,22 @@ export default function TeamCard({
                         <div className={styles.noMembers}>No members yet</div>
                     ) : (
                         <div className={styles.membersGrid}>
-                            {team.teamMembers.sort((a, _b) => a.team_role === 'leader' ? -1 : 1).map(member => (
+                            {team.teamMembers
+                            .slice()
+                            .sort((a, b) => (a.team_role === 'leader' ? -1 : 1) - (b.team_role === 'leader' ? -1 : 1))
+                            .map(member => (
                                 <TeamMemberItem 
                                     key={member.id}
                                     teamId={team.id}
                                     member={member}
-                                    user={user}
-                                    isLeaderOfAny={isLeaderOfAny}
-                                    handleSetLeader={handleSetLeader}
-                                    handleRemoveMember={handleRemoveMember}
                                 />
                             ))}
                         </div>
                     )}
 
-                    <AddMemberSection 
-                        team={team}
-                        searchQuery={searchQuery}
-                        setSearchQuery={setSearchQuery}
-                        allUsers={allUsers}
-                        selectedUsers={selectedUsers}
-                        setSelectedUsers={setSelectedUsers}
-                        handleAddMembersToTeam={handleAddMembersToTeam}
-                    />
+                    {(user?.role === 'instructor' || isLeaderOfAny) && (
+                        <AddMemberSection team={team} />
+                    )}
                 </div>
             )}
         </div>

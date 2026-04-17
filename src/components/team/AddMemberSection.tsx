@@ -1,19 +1,24 @@
 import styles from '../../styles/TeamManagement.module.css';
-import type { TeamWithMembers, AllUsers } from '../../hooks/useTeamManagementData';
+import type { TeamWithMembers } from '../../hooks/useTeamManagementData';
+import { useTeamManagement } from '../../context/TeamManagementContext';
 
 interface Props {
     team: TeamWithMembers;
-    searchQuery: string;
-    setSearchQuery: (query: string) => void;
-    allUsers: AllUsers[];
-    selectedUsers: string[];
-    setSelectedUsers: (updater: (prev: Record<string, string[]>) => Record<string, string[]>) => void;
-    handleAddMembersToTeam: (teamId: string) => void;
 }
 
-export default function AddMemberSection({
-    team, searchQuery, setSearchQuery, allUsers, selectedUsers, setSelectedUsers, handleAddMembersToTeam
-}: Props) {
+export default function AddMemberSection({ team }: Props) {
+    const { 
+        allUsers, selectedUsersForTeam, setSelectedUsersForTeam, 
+        searchQueries, setSearchQueries, handleAddMembersToTeam 
+    } = useTeamManagement();
+
+    const searchQuery = searchQueries[team.id] || '';
+    const selectedUsers = selectedUsersForTeam[team.id] || [];
+
+    const setSearchQuery = (val: string) => {
+        setSearchQueries(prev => ({ ...prev, [team.id]: val }));
+    };
+
     return (
         <div className={styles.addMemberSection}>
             <div className={styles.sectionLabel}>
@@ -51,7 +56,7 @@ export default function AddMemberSection({
                                 key={student.id}
                                 className={`${styles.studentItem} ${isSelected ? styles.studentItemSelected : ''}`}
                                 onClick={() => {
-                                    setSelectedUsers(prev => {
+                                    setSelectedUsersForTeam(prev => {
                                         const teamSelected = prev[team.id] ?? [];
                                         return {
                                             ...prev,
@@ -83,7 +88,10 @@ export default function AddMemberSection({
                 className="btn btn-primary btn-full"
                 style={{ marginTop: 10 }}
             >
-                Add {selectedUsers.length || ''} member{selectedUsers.length !== 1 ? 's' : ''}
+                {selectedUsers.length > 0
+                    ? `Add ${selectedUsers.length} member${selectedUsers.length !== 1 ? 's' : ''}`
+                    : 'Select members to add'
+                }
             </button>
         </div>
     );

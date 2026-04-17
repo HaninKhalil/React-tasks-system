@@ -126,10 +126,10 @@ export function useInstructorManagementData() {
 
           projectResults.push({
             id: projectId,
-            name: p.name as string,
-            description: p.description as string | null,
+            name: (p.name as string || '').trim(),
+            description: p.description ? (p.description as string).trim() : null,
             teamId,
-            teamName,
+            teamName: typeof teamName === 'string' ? teamName.trim() : teamName,
             createdBy: p.created_by as string | null,
             teamMembers: trimmedUsers,
             totalTasks: (tasksData ?? []).length,

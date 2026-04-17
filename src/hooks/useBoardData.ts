@@ -109,7 +109,7 @@ export function useBoardData() {
         if (searchParams.get('filter') === 'me') {
             setFilterType('assigned_to_me');
         }
-    }, []);
+    }, [searchParams]);
 
     const filteredTasks = useMemo(() => {
         let result = tasks;

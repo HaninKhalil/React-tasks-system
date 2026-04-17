@@ -43,8 +43,7 @@ export default function InstructorManagement() {
         <div style={{ display: 'flex', gap: '10px' }}>
           <button
             onClick={() => downloadProjectsCSV(projects)}
-            className="btn btn-primary"
-            style={{ display: 'flex', alignItems: 'center', gap: 6 }}
+            className={styles.btnExport}
           >
             <Download size={15} />
             Export to CSV

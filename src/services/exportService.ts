@@ -1,10 +1,14 @@
-import type { ProjectSummary } from '../hooks/useInstructorManagementData';
 
-export function downloadProjectsCSV(projects: ProjectSummary[], filename = 'instructor_export.csv') {
+export function downloadProjectsCSV(projects: any[], filename = 'instructor_export.csv') {
     if (!projects || projects.length === 0) {
         alert("No project data available to export.");
         return;
     }
+
+    // Deduplicate projects by ID ONLY (per user request)
+    const uniqueProjects = Array.from(
+        new Map(projects.map(p => [p.id, p])).values()
+    );
 
     const headers = [
         'Project Name',
@@ -17,17 +21,38 @@ export function downloadProjectsCSV(projects: ProjectSummary[], filename = 'inst
         'Members'
     ];
 
-    const rows = projects.map(p => {
-        const doneRate = p.totalTasks === 0 ? 0 : Math.round((p.completedTasks / p.totalTasks) * 100);
+    const rows = uniqueProjects.map(p => {
+        const total = p.totalTasks || 0;
+        const completed = p.completedTasks || 0;
+        const doneRate = total === 0 ? 0 : Math.round((completed / total) * 100);
+        
+        // Clean and fallback values
+        const projectName = (p.name || 'Untitled Project').trim();
+        const rawTeamName = (p.teamName || '').trim();
+        let displayTeamName = rawTeamName;
+        
+        // Strict UUID detection regex (8-4-4-4-12 hex format)
+        const uuidRegex = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+        
+        if (!rawTeamName || uuidRegex.test(rawTeamName)) {
+            displayTeamName = 'Unnamed Team';
+        }
+
+        const members = (p.teamMembers || [])
+            .map((m: any) => (m.full_name || m.email || 'Unknown User').trim())
+            .join(', ');
+
+        const membersDisplay = members || 'No members assigned';
+
         return [
-            `"${(p.name || '').replace(/"/g, '""')}"`,
-            `"${(p.teamName || '').replace(/"/g, '""')}"`,
-            p.totalTasks,
-            p.completedTasks,
-            p.inProgressTasks,
-            p.todoTasks,
+            `"${projectName.replace(/"/g, '""')}"`,
+            `"${displayTeamName.replace(/"/g, '""')}"`,
+            total,
+            completed,
+            p.inProgressTasks || 0,
+            p.todoTasks || 0,
             doneRate,
-            `"${p.teamMembers.map(m => m.full_name || m.email).join(', ')}"`
+            `"${membersDisplay.replace(/"/g, '""')}"`
         ];
     });
 

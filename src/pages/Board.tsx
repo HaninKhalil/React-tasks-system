@@ -17,10 +17,6 @@ export default function Board() {
         setSelectedStatus, isLoading, error, user
     } = useBoardData();
 
-    const isOverdue = (dueDate: string | null) => {
-        if (!dueDate) return false;
-        return new Date(dueDate) < new Date();
-    };
 
     if (isLoading) {
         return (
@@ -88,7 +84,6 @@ export default function Board() {
                                             task={task}
                                             cfg={cfg}
                                             navigate={navigate}
-                                            isOverdue={isOverdue}
                                         />
                                     ))
                                 )}

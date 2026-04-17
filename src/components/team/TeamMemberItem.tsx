@@ -1,32 +1,32 @@
 import { X } from 'lucide-react';
 import styles from '../../styles/TeamManagement.module.css';
 import type { TeamMember } from '../../hooks/useTeamManagementData';
-import type { AppUser } from '../../types/auth';
+
+import { useTeamManagement } from '../../context/TeamManagementContext';
 
 interface Props {
     teamId: string;
     member: TeamMember;
-    user: AppUser | null;
-    isLeaderOfAny: boolean;
-    handleSetLeader: (teamId: string, memberId: string) => void;
-    handleRemoveMember: (teamId: string, memberId: string) => void;
 }
 
-export default function TeamMemberItem({
-    teamId, member, user, isLeaderOfAny, handleSetLeader, handleRemoveMember
-}: Props) {
+export default function TeamMemberItem({ teamId, member }: Props) {
+    const { user, isLeaderOfAny, handleSetLeader, handleRemoveMember } = useTeamManagement();
     const name = member.full_name ?? member.email;
     const initials = name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
 
+    const isLeader = member.team_role === 'leader';
+
     return (
-        <div className={styles.memberCard}>
+        <div className={`${styles.memberCard} ${isLeader ? styles.memberCardLeader : ''}`}>
             <div className={styles.memberInfo}>
-                <div className={styles.memberAvatar}>{initials}</div>
+                <div className={`${styles.memberAvatar} ${isLeader ? styles.memberAvatarLeader : ''}`}>
+                    {isLeader ? '👑' : initials}
+                </div>
                 <div style={{ minWidth: 0, flex: 1 }}>
                     <div className={styles.memberName}>{name}</div>
                     <div className={styles.memberEmail}>
-                        {member.team_role === 'leader'
-                            ? <span style={{ color: 'var(--color-primary)', fontWeight: 700 }}>Leader</span>
+                        {isLeader
+                            ? <span className={styles.leaderBadge}>Leader</span>
                             : 'Member'
                         }
                     </div>
@@ -42,12 +42,18 @@ export default function TeamMemberItem({
                         Set leader
                     </button>
                 )}
-                <button
-                    onClick={() => handleRemoveMember(teamId, member.id)}
-                    className={`btn btn-sm ${styles.removeBtn}`}
-                >
-                    <X size={13} />
-                </button>
+                {(user?.role === 'instructor' || isLeaderOfAny) && (
+                    <button
+                        onClick={() => {
+                            if (window.confirm(`Remove ${name} from this team?`))
+                                handleRemoveMember(teamId, member.id);
+                        }}
+                        className={`btn btn-sm ${styles.removeBtn}`}
+                        title="Remove member"
+                    >
+                        <X size={13} />
+                    </button>
+                )}
             </div>
         </div>
     );

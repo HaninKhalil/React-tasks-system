@@ -88,20 +88,45 @@ export default function InstructorDashboard({ user }: Props) {
                             onClick={() => {
                                 const exportData: any = projects.map(p => {
                                     const team = teams.find(t => t.id === p.team_id);
-                                    const members = memberActivity.filter((m: any) => m.team_name === team?.name).map((m: any) => ({ full_name: m.full_name }));
+                                    
+                                    // Handle teams as either a single object or an array
+                                    const joinedName = Array.isArray(p.teams) 
+                                        ? p.teams[0]?.name 
+                                        : (p.teams as any)?.name;
+
+                                    const teamName = joinedName || team?.name || p.team_id;
+                                    
+                                    // Deep Debug check (now including type info)
+                                    console.log(`Export Debug - Project: ${p.name}`, JSON.stringify({
+                                        project_id: p.id,
+                                        team_id: p.team_id,
+                                        joined_teams_raw: p.teams,
+                                        is_array: Array.isArray(p.teams),
+                                        extracted_name: joinedName,
+                                        found_team_manual: team,
+                                        final_team_name: teamName
+                                    }, null, 2));
+
+                                    const members = memberActivity
+                                        .filter((m: any) => m.team_id && p.team_id && m.team_id === p.team_id)
+                                        .map((m: any) => ({ 
+                                            full_name: m.full_name, 
+                                            email: m.email 
+                                        }));
                                     return {
-                                        name: p.name,
-                                        teamName: team?.name || p.team_id,
-                                        totalTasks: p.tasks.length,
-                                        completedTasks: p.tasks.filter(t => t.status === 'done').length,
-                                        inProgressTasks: p.tasks.filter(t => t.status === 'in_progress').length,
-                                        todoTasks: p.tasks.filter(t => t.status === 'todo').length,
+                                        id: p.id,
+                                        name: (p.name || '').trim(),
+                                        teamName: teamName,
+                                        totalTasks: p.tasks?.length || 0,
+                                        completedTasks: (p.tasks || []).filter((t: any) => t.status === 'done').length,
+                                        inProgressTasks: (p.tasks || []).filter((t: any) => t.status === 'in_progress').length,
+                                        todoTasks: (p.tasks || []).filter((t: any) => t.status === 'todo').length,
                                         teamMembers: members,
                                     };
                                 });
                                 downloadProjectsCSV(exportData);
                             }}
-                            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 12px', background: '#F5F5F7', color: '#1C1C1E', border: '1px solid #D1D1D6', borderRadius: '8px', cursor: 'pointer', fontSize: '14px', fontWeight: 500 }}
+                            className={styles.btnExport}
                         >
                             <Download size={15} />
                             Export to CSV

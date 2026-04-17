@@ -17,6 +17,7 @@ interface ProjectWithTasks {
     id: string;
     name: string;
     team_id: string;
+    teams?: { name: string }[];
     tasks: { id: string; status: string }[];
 }
 

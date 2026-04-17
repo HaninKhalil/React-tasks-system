@@ -5,6 +5,12 @@ export function isOverdue(task: Task): boolean {
     return new Date(task.due_date) < new Date();
 }
 
+/** Lightweight version for when you only have raw field values (e.g. Board / KanbanCard). */
+export function isDueDateOverdue(dueDate: string | null, status: string): boolean {
+    if (!dueDate || status === 'done') return false;
+    return new Date(dueDate) < new Date();
+}
+
 export function getTasksDueThisWeek(tasks: Task[]): Task[] {
     const now = new Date();
     const weekEnd = new Date();
