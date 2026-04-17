@@ -35,8 +35,8 @@ export default function RequestAccountForm() {
                     Request sent
                 </p>
                 <p style={{ fontSize: 14, color: 'var(--color-text-secondary)', lineHeight: 1.6, margin: 0 }}>
-                    Your request has been submitted. Your instructor will review it and create your account.
-                    You'll receive your login details by email.
+                    Your request has been submitted. The system admin will review it and create your account.
+                    You'll receive your login details by email once approved.
                 </p>
                 <Link to="/login" className="link">Back to sign in</Link>
             </div>
@@ -94,7 +94,19 @@ export default function RequestAccountForm() {
                 />
             </div>
 
-            {error && <p className="form-error">{error}</p>}
+            {error && (
+                <div className="form-error">
+                    {error}
+                    {error.includes('already exists') && (
+                        <>
+                            {' '}
+                            <Link to="/forgot-password" className="link" style={{ color: '#C53030', fontWeight: 700 }}>
+                                Reset password
+                            </Link>
+                        </>
+                    )}
+                </div>
+            )}
 
             <button
                 type="submit"

@@ -1020,3 +1020,20 @@
     background: rgba(79, 106, 245, .08);
     margin: 4px 0;
 }
+
+.modalConfirmDanger {
+    padding: 9px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    background: #C53030;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: opacity var(--transition);
+}
+
+.modalConfirmDanger:hover {
+    opacity: .88;
+}

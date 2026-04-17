@@ -75,7 +75,7 @@ export default function AdminUsers() {
     const [editError, setEditError] = useState('');
 
     const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string | null } | null>(null);
-    
+
     function showToast(msg: string) {
         setToast(msg);
         setTimeout(() => setToast(''), 3000);
@@ -195,7 +195,6 @@ export default function AdminUsers() {
                 </div>
             )}
 
-            {/* Edit user modal */}
             {editTarget && (
                 <div className={styles.modalOverlay}>
                     <div className={styles.modal}>
@@ -239,6 +238,34 @@ export default function AdminUsers() {
                 </div>
             )}
 
+            {deleteTarget && (
+                <div className={styles.modalOverlay}>
+                    <div className={styles.modal}>
+                        <div className={styles.modalHeader}>
+                            <Trash2 size={18} color="#C53030" />
+                            <h2 className={styles.modalTitle} style={{ color: '#C53030' }}>Delete user</h2>
+                        </div>
+                        <p className={styles.modalSub}>
+                            Are you sure you want to delete <strong>{deleteTarget.name ?? 'this user'}</strong>?
+                            This cannot be undone.
+                        </p>
+                        <div className={styles.modalActions}>
+                            <button
+                                className={styles.modalCancel}
+                                onClick={() => setDeleteTarget(null)}
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                className={styles.modalConfirmDanger}
+                                onClick={handleDelete}
+                            >
+                                Yes, delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
             <div className={styles.ph}>
                 <div>
                     <h1>User management</h1>
