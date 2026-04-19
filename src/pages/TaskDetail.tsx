@@ -2,14 +2,12 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import styles from '../styles/task-detail/TaskDetail.module.css';
 import { useTaskDetailData } from '../hooks/useTaskDetailData';
-import { useActivityLog } from '../hooks/useActivityLog';
 import Toast from '../components/task-detail/Toast';
 import TaskHeader from '../components/task-detail/TaskHeader';
 import TaskMeta from '../components/task-detail/TaskMeta';
 import TaskDescription from '../components/task-detail/TaskDescription';
 import StatusUpdateSection from '../components/task-detail/StatusUpdateSection';
 import TaskComments from '../components/task-detail/TaskComments';
-import TaskActivity from '../components/task-detail/TaskActivity';
 import { STATUS_CONFIG } from '../constants/statusConfig';
 import type { TaskStatus } from '../types/task';
 
@@ -25,7 +23,6 @@ export default function TaskDetail() {
     handleStatusChange, handleUndo, handleAddComment, handleDeleteTask, user
   } = useTaskDetailData(id);
 
-  const { logs, loading: logsLoading } = useActivityLog('task', id);
 
   if (!id) return <div className={styles.page}><p className="form-error">Task id missing.</p></div>;
   if (loading) return <div className={styles.loading}><div className={styles.spinner} /></div>;
@@ -97,10 +94,6 @@ export default function TaskDetail() {
 
         <div className={styles.divider} />
 
-        <TaskActivity
-          logs={logs}
-          logsLoading={logsLoading}
-        />
 
       </div>
     </div>
