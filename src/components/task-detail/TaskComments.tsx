@@ -30,8 +30,8 @@ export default function TaskComments({
                     return (
                         <div key={c.id} className={`${styles.commentCard} ${isOwn ? styles.commentCardOwn : ''}`}>
                             <div className={styles.commentHeader}>
-                                <div className={styles.commentAvatar} style={{ background: isOwn ? 'linear-gradient(135deg,#E56ACF,#6C3EB6)' : 'rgba(108,62,182,.12)' }}>
-                                    <span style={{ color: isOwn ? '#fff' : '#6C3EB6' }}>
+                               <div className={styles.commentAvatar} style={{ background: isOwn ? 'linear-gradient(135deg,#6C54E8,#4F6AF5)' : 'rgba(79,106,245,.12)' }}>
+                                    <span style={{ color: isOwn ? '#fff' : '#4F6AF5' }}>
                                         {c.authorName.charAt(0).toUpperCase()}
                                     </span>
                                 </div>

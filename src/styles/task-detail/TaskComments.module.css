@@ -27,19 +27,19 @@
 
 .commentCard {
   background: rgba(255, 255, 255, .7);
-  border: 1px solid rgba(108, 62, 182, .08);
+  border: 1px solid rgba(79, 106, 245, .08);
   border-radius: 14px;
   padding: 14px 16px;
   transition: border-color .15s;
 }
 
 .commentCard:hover {
-  border-color: rgba(108, 62, 182, .15);
+  border-color: rgba(79, 106, 245, .15);
 }
 
 .commentCardOwn {
-  background: rgba(108, 62, 182, .04);
-  border-color: rgba(108, 62, 182, .1);
+  background: rgba(79, 106, 245, .04);
+  border-color: rgba(79, 106, 245, .1);
 }
 
 .commentHeader {
@@ -86,7 +86,6 @@
   padding-left: 40px;
 }
 
-/* Comment form */
 .commentForm {
   display: flex;
   flex-direction: column;
@@ -97,7 +96,7 @@
   width: 100%;
   padding: 12px 14px;
   border-radius: 12px;
-  border: 1px solid rgba(108, 62, 182, .15);
+  border: 1px solid rgba(79, 106, 245, .15);
   background: rgba(255, 255, 255, .8);
   font-size: 13px;
   font-family: var(--font-body);
@@ -109,8 +108,8 @@
 }
 
 .commentTextarea:focus {
-  border-color: rgba(108, 62, 182, .35);
-  box-shadow: 0 0 0 3px rgba(108, 62, 182, .08);
+  border-color: rgba(79, 106, 245, .35);
+  box-shadow: 0 0 0 3px rgba(79, 106, 245, .08);
 }
 
 .commentTextarea::placeholder {

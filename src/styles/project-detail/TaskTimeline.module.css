@@ -1,4 +1,3 @@
-/* Task timeline with month groups and task cards */
 .emptyTimeline {
   display: flex;
   flex-direction: column;

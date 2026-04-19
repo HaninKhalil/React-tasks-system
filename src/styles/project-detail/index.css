@@ -1,4 +1,3 @@
-/* Import all ProjectDetail styles */
 @import './ProjectDetail.module.css';
 @import './ProjectHero.module.css';
 @import './MemberFilter.module.css';

@@ -1,20 +1,17 @@
 import { CheckCircle, Clock, Circle } from 'lucide-react';
 import type { TaskStatus } from '../types/task';
 
-/**
- * Visual configuration for each task status.
- * Used for kanban columns, cards, pills, and status toggles.
- */
+
 export const STATUS_CONFIG: Record<TaskStatus, {
     label: string;
-    bg: string;          // Card background
-    border: string;      // Border and some dots
-    dot: string;         // Primary theme color for the status
-    hoverBorder: string; // Hover border color
-    color: string;       // Primary text/icon color for labels
-    pillBg: string;      // Background for status pills
-    pillBorder: string;  // Border for status pills
-    dotBg: string;       // Background for timeline dots (specifically for TaskList)
+    bg: string;          
+    border: string;      
+    dot: string;         
+    hoverBorder: string; 
+    color: string;       
+    pillBg: string;      
+    pillBorder: string;  
+    dotBg: string;       
     icon: React.ReactNode;
 }> = {
     todo: {
