@@ -4,8 +4,8 @@ export default function BrandPanel() {
     return (
         <div className={styles.panel}>
             <div className={styles.brand}>
-                <span className={styles.brandMark}>S</span>
-                <span className={styles.brandName}>Synco</span>
+                <span className={styles.brandMark}>C</span>
+                <span className={styles.brandName}>Cohort</span>
             </div>
             <p className={styles.tagline}>
                 One place for your team's work.<br />

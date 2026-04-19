@@ -72,10 +72,10 @@ export default function Sidebar() {
         >
             <div className={styles.top}>
                 <div className={styles.brand}>
-                    <div className={styles.brandMark}>S</div>
+                    <div className={styles.brandMark}>C</div>
                     {isExpanded && (
                         <div className={styles.brandText}>
-                            <span className={styles.brandName}>Synco</span>
+                            <span className={styles.brandName}>Cohort</span>
                             <span className={styles.brandSub}>Collaboration system</span>
                         </div>
                     )}

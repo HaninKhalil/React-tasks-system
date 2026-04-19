@@ -4,7 +4,6 @@ import {
     fetchAllTeams,
     fetchAllStudents,
     fetchAllMemberActivity,
-    fetchPendingRequests,
 } from '../services/instructorDashboardService';
 import {
     fetchUserNotifications,
@@ -17,16 +16,15 @@ interface ProjectWithTasks {
     id: string;
     name: string;
     team_id: string;
-    teams?: { name: string }[];
     tasks: { id: string; status: string }[];
 }
 
 export function useInstructorDashboard(userId: string) {
+    const [allProjects, setAllProjects] = useState<ProjectWithTasks[]>([]);
     const [projects, setProjects] = useState<ProjectWithTasks[]>([]);
     const [teams, setTeams] = useState<{ id: string; name: string }[]>([]);
     const [students, setStudents] = useState<any[]>([]);
     const [memberActivity, setMemberActivity] = useState<any[]>([]);
-    const [pendingRequests, setPendingRequests] = useState<any[]>([]);
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -40,21 +38,21 @@ export function useInstructorDashboard(userId: string) {
         setLoading(true);
         setError(null);
 
-        const [projectsRes, teamsRes, studentsRes, membersRes, requestsRes, notifsRes] =
+        const [projectsRes, teamsRes, studentsRes, membersRes, notifsRes] =
             await Promise.all([
-                fetchAllProjects(),
-                fetchAllTeams(),
+                fetchAllProjects(userId),
+                fetchAllTeams(userId),
                 fetchAllStudents(),
-                fetchAllMemberActivity(),
-                fetchPendingRequests(),
+                fetchAllMemberActivity(userId),
                 fetchUserNotifications(userId),
             ]);
 
-        setProjects((projectsRes.data as ProjectWithTasks[]).slice(0, 4) ?? []);
+        const all = (projectsRes.data as ProjectWithTasks[]) ?? [];
+        setAllProjects(all);
+        setProjects(all.slice(0, 4));
         setTeams(teamsRes.data ?? []);
         setStudents(studentsRes.data ?? []);
         setMemberActivity(membersRes.data ?? []);
-        setPendingRequests(requestsRes.data ?? []);
         setNotifications(notifsRes.data ?? []);
         setLoading(false);
     }
@@ -69,11 +67,7 @@ export function useInstructorDashboard(userId: string) {
         setNotifications([]);
     }
 
-    function removeRequest(id: string) {
-        setPendingRequests(prev => prev.filter(r => r.id !== id));
-    }
-
-    const allTasks = projects.flatMap(p => p.tasks);
+    const allTasks = allProjects.flatMap(p => p.tasks);
     const totalTasks = allTasks.length;
     const doneTasks = allTasks.filter(t => t.status === 'done').length;
     const inProgTasks = allTasks.filter(t => t.status === 'in_progress').length;
@@ -82,10 +76,12 @@ export function useInstructorDashboard(userId: string) {
     const unreadCount = notifications.filter(n => !n.is_read).length;
 
     return {
-        projects, teams, students, memberActivity, pendingRequests,
+        projects,
+        allProjects,
+        teams, students, memberActivity,
         notifications, unreadCount,
         totalTasks, doneTasks, inProgTasks, todoTasks, avgCompletion,
         loading, error,
-        readNotification, readAll, removeRequest, reload: loadAll,
+        readNotification, readAll, reload: loadAll,
     };
 }

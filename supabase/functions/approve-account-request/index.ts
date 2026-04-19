@@ -214,41 +214,90 @@ Deno.serve(async (req) => {
         to: request.email,
         subject: 'Your Task Manager account has been approved',
         html: `
-          <div style="font-family:Arial,sans-serif;background:#f5f3ff;padding:40px 20px;">
-            <div style="background:#fff;border-radius:16px;max-width:480px;margin:0 auto;padding:40px;box-shadow:0 4px 20px rgba(108,62,182,0.10);">
-              <div style="font-size:22px;font-weight:700;color:#6C3EB6;margin-bottom:20px;">Task Manager</div>
-              <h1 style="font-size:20px;color:#1C1C1E;margin:0 0 12px;">Your account is ready</h1>
-              <p style="font-size:15px;color:#6E6E73;line-height:1.6;margin:0 0 16px;">
-                Hi <strong>${request.full_name}</strong>, your account request has been approved.
-                You can now sign in using the credentials below.
-              </p>
-              <div style="background:#f5f3ff;border:1px solid #D8CDFF;border-radius:10px;padding:18px 20px;margin:20px 0;">
-                <p style="margin:0 0 10px;font-size:14px;color:#1C1C1E;">
-                  <strong style="color:#9B6DE3;">Email:</strong>&nbsp;
-                  <span style="font-family:monospace;">${request.email}</span>
-                </p>
-                <p style="margin:0 0 10px;font-size:14px;color:#1C1C1E;">
-                  <strong style="color:#9B6DE3;">Temporary password:</strong>&nbsp;
-                  <span style="font-family:monospace;background:#ede8ff;padding:2px 8px;border-radius:4px;">${tempPassword}</span>
-                </p>
-                <p style="margin:0;font-size:14px;color:#1C1C1E;">
-                  <strong style="color:#9B6DE3;">Role:</strong>&nbsp;${request.role}
-                </p>
-              </div>
-              <a href="${siteUrl}/login"
-                 style="display:block;text-align:center;background:linear-gradient(135deg,#E56ACF,#6C3EB6);
-                        color:#fff;text-decoration:none;padding:12px 28px;border-radius:10px;
-                        font-size:15px;font-weight:600;margin:8px 0 24px;">
-                Sign in to Task Manager
-              </a>
-              <p style="font-size:13px;color:#E56ACF;background:#fce8f8;border-radius:8px;padding:10px 14px;margin:0;">
-                Please change your password after your first login for security.
-              </p>
-              <div style="font-size:12px;color:#D1D1D6;margin-top:28px;text-align:center;">
-                Task Manager · Student Collaboration System · COSC498VI
-              </div>
-            </div>
-          </div>
+          <div style="margin:0;padding:40px 20px;background-color:#F4F6FF;font-family:'Segoe UI',Arial,sans-serif;">
+  <div style="background:#ffffff;border-radius:16px;max-width:520px;margin:0 auto;overflow:hidden;box-shadow:0 4px 24px rgba(79,106,245,0.08);">
+
+    <!-- Header -->
+    <div style="background:linear-gradient(135deg,#6C54E8,#4F6AF5);padding:36px 48px 32px;">
+      <p style="margin:0;font-size:22px;font-weight:700;color:#ffffff;letter-spacing:-0.3px;">Cohort</p>
+      <p style="margin:6px 0 0;font-size:13px;color:rgba(255,255,255,0.75);letter-spacing:0.5px;text-transform:uppercase;">Student Collaboration System</p>
+    </div>
+
+    <!-- Body -->
+    <div style="padding:40px 48px 32px;">
+      <h1 style="margin:0 0 8px;font-size:24px;font-weight:700;color:#1A1F36;letter-spacing:-0.3px;">
+        Your account is ready 🎉
+      </h1>
+      <p style="margin:0 0 24px;font-size:14px;color:#5A6390;line-height:1.6;">
+        Hi <strong style="color:#1A1F36;">${request.full_name}</strong>, your account request has been approved.
+        You can now sign in to Cohort using the credentials below.
+      </p>
+
+      <!-- Divider -->
+      <div style="height:1px;background:#EEF0F8;margin:0 0 28px;"></div>
+
+      <!-- Credentials box -->
+      <div style="background:#F4F6FF;border:1px solid #C7D0F8;border-radius:12px;padding:20px 24px;margin-bottom:28px;">
+        <p style="margin:0 0 6px;font-size:11px;font-weight:600;color:#7B93F8;text-transform:uppercase;letter-spacing:1px;">Your login details</p>
+        <div style="height:1px;background:#DDE3FB;margin:10px 0 16px;"></div>
+
+        <p style="margin:0 0 12px;font-size:14px;color:#1A1F36;">
+          <span style="color:#5A6390;display:inline-block;width:140px;">Email</span>
+          <span style="font-family:monospace;font-size:13px;color:#4F6AF5;">${request.email}</span>
+        </p>
+
+        <p style="margin:0 0 12px;font-size:14px;color:#1A1F36;">
+          <span style="color:#5A6390;display:inline-block;width:140px;">Temporary password</span>
+          <span style="font-family:monospace;font-size:13px;background:#E8EDFF;color:#2D4BE0;padding:3px 10px;border-radius:6px;">${tempPassword}</span>
+        </p>
+
+        <p style="margin:0;font-size:14px;color:#1A1F36;">
+          <span style="color:#5A6390;display:inline-block;width:140px;">Role</span>
+          <span style="font-size:13px;background:#E8EDFF;color:#2D4BE0;padding:3px 10px;border-radius:6px;text-transform:capitalize;">${request.role}</span>
+        </p>
+      </div>
+
+      <!-- CTA -->
+      <table cellpadding="0" cellspacing="0" style="margin-bottom:28px;">
+        <tr>
+          <td style="border-radius:10px;background:linear-gradient(135deg,#6C54E8,#4F6AF5);">
+            <a href="${siteUrl}/login"
+               style="display:inline-block;padding:14px 32px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:10px;letter-spacing:0.2px;">
+              Sign in to Cohort →
+            </a>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Security warning -->
+      <div style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:14px 18px;margin-bottom:28px;">
+        <p style="margin:0;font-size:13px;color:#92400E;line-height:1.6;">
+          🔒 &nbsp;For your security, please <strong>change your password</strong> immediately after your first login.
+          Go to your profile page to update it.
+        </p>
+      </div>
+
+      <!-- Divider -->
+      <div style="height:1px;background:#EEF0F8;margin:0 0 24px;"></div>
+
+      <p style="margin:0;font-size:13px;color:#9AA0BD;line-height:1.7;">
+        If you did not request an account or received this email by mistake, please disregard it.
+        No action is required on your part.
+      </p>
+    </div>
+
+    <!-- Footer -->
+    <div style="background:#F8F9FF;padding:20px 48px;border-top:1px solid #EEF0F8;">
+      <p style="margin:0;font-size:12px;color:#9AA0BD;line-height:1.6;">
+        This email was sent by <strong style="color:#5A6390;">Cohort</strong> — Rafik Hariri University &nbsp;·&nbsp; Computer Science &amp; Math Department
+      </p>
+      <p style="margin:6px 0 0;font-size:12px;color:#C4C9E0;">
+        Please do not reply to this email. This mailbox is not monitored.
+      </p>
+    </div>
+
+  </div>
+</div>
         `,
       }),
     });

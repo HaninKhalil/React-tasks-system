@@ -141,3 +141,20 @@ h4 {
 .delay-6 {
     animation-delay: 0.44s;
 }
+
+.notifWrap {
+    position: relative;
+    z-index: 200;
+}
+
+.notifDropdown {
+    position: absolute;
+    z-index: 201;
+    top: calc(100% + 8px);
+    right: 0;
+}
+
+.animate-fade-in,
+.animate-fade-up {
+    isolation: auto;   
+}

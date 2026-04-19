@@ -1,9 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-    Bell, FolderOpen, Users, User, TrendingUp, Download
+    Bell, FolderOpen, Users, User, TrendingUp
 } from 'lucide-react';
-import { downloadProjectsCSV } from '../../services/exportService';
 import type { AppUser } from '../../types/auth';
 import { useInstructorDashboard } from '../../hooks/useInstructorDashboard';
 import GreetingBanner from './GreetingBanner';
@@ -26,11 +25,11 @@ export default function InstructorDashboard({ user }: Props) {
     const chartInst = useRef<any>(null);
 
     const {
-        projects, teams, students, memberActivity, pendingRequests,
+        projects, allProjects, teams, students, memberActivity,
         notifications, unreadCount,
         doneTasks, inProgTasks, todoTasks, avgCompletion,
         loading, error,
-        readNotification, readAll, 
+        readNotification, readAll,
     } = useInstructorDashboard(user.id);
 
     const [avatarUrl, setAvatarUrl] = useState(user.avatar);
@@ -74,7 +73,7 @@ export default function InstructorDashboard({ user }: Props) {
     return (
         <div className={styles.page}>
 
-            <div className="animate-fade-in">
+            <div className="animate-fade-in" style={{ position: 'relative', zIndex: 100 }}>
                 <div className={styles.topbar}>
                     <div>
                         <p className={styles.topbarDate}>
@@ -84,53 +83,6 @@ export default function InstructorDashboard({ user }: Props) {
                         </p>
                     </div>
                     <div className={styles.topbarRight} style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                        <button
-                            onClick={() => {
-                                const exportData: any = projects.map(p => {
-                                    const team = teams.find(t => t.id === p.team_id);
-                                    
-                                    // Handle teams as either a single object or an array
-                                    const joinedName = Array.isArray(p.teams) 
-                                        ? p.teams[0]?.name 
-                                        : (p.teams as any)?.name;
-
-                                    const teamName = joinedName || team?.name || p.team_id;
-                                    
-                                    // Deep Debug check (now including type info)
-                                    console.log(`Export Debug - Project: ${p.name}`, JSON.stringify({
-                                        project_id: p.id,
-                                        team_id: p.team_id,
-                                        joined_teams_raw: p.teams,
-                                        is_array: Array.isArray(p.teams),
-                                        extracted_name: joinedName,
-                                        found_team_manual: team,
-                                        final_team_name: teamName
-                                    }, null, 2));
-
-                                    const members = memberActivity
-                                        .filter((m: any) => m.team_id && p.team_id && m.team_id === p.team_id)
-                                        .map((m: any) => ({ 
-                                            full_name: m.full_name, 
-                                            email: m.email 
-                                        }));
-                                    return {
-                                        id: p.id,
-                                        name: (p.name || '').trim(),
-                                        teamName: teamName,
-                                        totalTasks: p.tasks?.length || 0,
-                                        completedTasks: (p.tasks || []).filter((t: any) => t.status === 'done').length,
-                                        inProgressTasks: (p.tasks || []).filter((t: any) => t.status === 'in_progress').length,
-                                        todoTasks: (p.tasks || []).filter((t: any) => t.status === 'todo').length,
-                                        teamMembers: members,
-                                    };
-                                });
-                                downloadProjectsCSV(exportData);
-                            }}
-                            className={styles.btnExport}
-                        >
-                            <Download size={15} />
-                            Export to CSV
-                        </button>
                         <div className={styles.notifWrap} ref={notifRef}>
                             <button className={styles.notifBtn} onClick={() => setShowNotifs(v => !v)}>
                                 <Bell size={18} />
@@ -154,29 +106,32 @@ export default function InstructorDashboard({ user }: Props) {
             <div className="animate-fade-up delay-1">
                 <GreetingBanner
                     name={user.full_name}
-                    statValue={pendingRequests.length}
-                    statLabel="Pending requests"
+                    statValue={allProjects.length}
+                    statLabel="Active projects"
                     subMessage={
                         <>
-                            Monitoring <strong>{teams.length} team{teams.length !== 1 ? 's' : ''}</strong> across{' '}
-                            <strong>{projects.length} active project{projects.length !== 1 ? 's' : ''}</strong>.
-                            {pendingRequests.length > 0
-                                ? <> You have <strong>{pendingRequests.length} pending account request{pendingRequests.length !== 1 ? 's' : ''}</strong>.</>
-                                : ' Everything is running smoothly.'}
+                            Managing <strong>{teams.length} team{teams.length !== 1 ? 's' : ''}</strong> across{' '}
+                            <strong>{allProjects.length} project{allProjects.length !== 1 ? 's' : ''}</strong>.
+                            {doneTasks + inProgTasks + todoTasks > 0
+                                ? <> Tracking <strong>{doneTasks + inProgTasks + todoTasks} tasks</strong> in total.</>
+                                : ' No tasks created yet.'
+                            }
                         </>
                     }
                 />
             </div>
 
+            {/* Stats */}
             <div className="animate-fade-up delay-2">
                 <div className={styles.statsRow}>
-                    <StatCard icon={FolderOpen} value={projects.length} label="Active projects" variant="purple" delay={250} />
+                    <StatCard icon={FolderOpen} value={allProjects.length} label="Active projects" variant="purple" delay={250} />
                     <StatCard icon={Users} value={teams.length} label="Teams" variant="blue" delay={300} />
                     <StatCard icon={User} value={students.length} label="Students" variant="coral" delay={400} />
                     <StatCard icon={TrendingUp} value={`${avgCompletion}%`} label="Avg completion" variant="green" delay={600} />
                 </div>
             </div>
 
+            {/* Main grid */}
             <div className="animate-fade-up delay-3">
                 <div className={styles.mainGrid}>
                     <div className={styles.card} style={{ display: 'flex', flexDirection: 'column' }}>
@@ -192,6 +147,9 @@ export default function InstructorDashboard({ user }: Props) {
                     <div className={styles.card} style={{ display: 'flex', flexDirection: 'column' }}>
                         <div className={styles.cardHeader}>
                             <span className={styles.cardTitle}>Task completion overview</span>
+                            <span style={{ fontSize: 11, color: 'var(--color-text-secondary)' }}>
+                                {doneTasks + inProgTasks + todoTasks} tasks total
+                            </span>
                         </div>
                         <div className={styles.chartWrap} style={{ flex: 1, justifyContent: 'center' }}>
                             <div className={styles.donutWrap}>
@@ -221,6 +179,7 @@ export default function InstructorDashboard({ user }: Props) {
                 </div>
             </div>
 
+            {/* Member activity — scroll reveal */}
             <div ref={tableRef} className={styles.card}>
                 <div className={styles.cardHeader}>
                     <span className={styles.cardTitle}>Per-team member activity</span>
@@ -240,7 +199,10 @@ export default function InstructorDashboard({ user }: Props) {
                                 <td>
                                     <div className={styles.memberCell}>
                                         <div className={styles.memberAv}>{getInitials(m.full_name)}</div>
-                                        <span><strong className={styles.teamTag}>{m.team_name}</strong> · {m.full_name ?? 'Unknown'}</span>
+                                        <span>
+                                            <strong className={styles.teamTag}>{m.team_name}</strong>
+                                            {' · '}{m.full_name ?? 'Unknown'}
+                                        </span>
                                     </div>
                                 </td>
                                 <td><span className={`${styles.pill} ${styles.pillTodo}`}>{m.todo}</span></td>

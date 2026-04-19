@@ -135,6 +135,16 @@ export function useCreateTaskData(editTaskId?: string) {
         e.preventDefault();
         if (!user || !form.project_id || !form.title.trim()) return;
 
+        // Validation: assignee and due date are mandatory 
+        if (!form.assigned_to) {
+            setError('Please assign this task to a team member.');
+            return;
+        }
+        if (!form.due_date) {
+            setError('Please set a due date for this task.');
+            return;
+        }
+
         setIsCreating(true);
         setError(null);
 
