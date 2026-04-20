@@ -6,7 +6,7 @@ import styles from '../styles/Login.module.css';
 export default function ForgotPassword() {
   return (
     <div className={styles.page}>
-      <BrandPanel />
+      <BrandPanel illustration="/illustrations/illu_collaboration.svg" />
       <AuthCard title="Reset your password" subtitle="Enter your email and we'll send you a reset link">
         <ForgotPasswordForm />
       </AuthCard>

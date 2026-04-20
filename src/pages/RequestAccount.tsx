@@ -6,7 +6,7 @@ import styles from '../styles/Login.module.css';
 export default function RequestAccount() {
   return (
     <div className={styles.page}>
-      <BrandPanel />
+      <BrandPanel illustration='/illustrations/illu_workspace.svg'/>
       <AuthCard
         title="Request access"
         subtitle="Your instructor will review and create your account"

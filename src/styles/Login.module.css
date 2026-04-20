@@ -1,5 +1,5 @@
 .page {
   display: flex;
   min-height: 100vh;
-  background: var(--color-bg);
+  background: linear-gradient(145deg, #f0f3ff 0%, #eaedff 40%, #f4f0ff 100%);
 }

@@ -6,7 +6,7 @@ import styles from '../styles/Login.module.css';
 export default function Login() {
     return (
         <div className={styles.page}>
-            <BrandPanel />
+            <BrandPanel illustration='/illustrations/illu_teamwork.svg'/>
             <AuthCard title="Welcome back" subtitle="Sign in to your workspace">
                 <LoginForm />
             </AuthCard>

@@ -6,7 +6,7 @@ import styles from '../styles/Login.module.css';
 export default function ResetPassword() {
   return (
     <div className={styles.page}>
-      <BrandPanel />
+      <BrandPanel illustration='/illustrations/illu_security.svg'/>
       <AuthCard
         title="Set new password"
         subtitle="Choose a strong password for your account"

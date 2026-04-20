@@ -45,7 +45,7 @@ export default function LeaderDashboard({ user }: Props) {
     return (
         <div className={styles.page}>
 
-            <div className="animate-fade-in">
+            <div className="animate-fade-in" style={{ position: 'relative', zIndex: 100 }}>
                 <div className={styles.topbar}>
                     <div>
                         <p className={styles.topbarDate}>
