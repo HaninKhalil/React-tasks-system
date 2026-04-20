@@ -65,8 +65,8 @@ export default function InstructorManagement() {
         <div>
           <h2 className={styles.sectionTitle} style={{ marginBottom: 12 }}>Projects</h2>
           <div className={styles.projectList}>
-            {projects.map(project => (
-              <ProjectTrackerCard key={project.id} project={project} />
+            {projects.map((project, idx) => (
+              <ProjectTrackerCard key={project.id} project={project} index={idx} />
             ))}
           </div>
         </div>

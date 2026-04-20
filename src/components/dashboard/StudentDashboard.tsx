@@ -13,7 +13,7 @@ import NotificationList from './NotificationList';
 import UserChip from './UserChip';
 import styles from '../../styles/StudentDashboard.module.css';
 import { useClickOutside } from '../../hooks/useClickOutside';
-import { useScrollReveal } from '../../hooks/Usescrollreveal';
+import { useScrollReveal } from '../../hooks/useScrollReveal';
 
 interface Props { user: AppUser; }
 

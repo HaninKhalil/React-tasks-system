@@ -24,75 +24,78 @@
     background: rgba(82, 121, 111, 0.03);
 }
 
-.top {
+.cardContent {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
+}
+
+.infoCol {
+    display: flex;
+    flex-direction: column;
 }
 
 .nameRow {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
 }
 
 .projectIcon {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    background: var(--gradient-brand);
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     color: #fff;
     flex-shrink: 0;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
 }
 
 .name {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
-    color: var(--color-text-primary);
-}
-
-.right {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.pct {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--color-primary);
-}
-
-.bar {
-    height: 6px;
-    background: rgba(82, 121, 111, 0.1);
-    border-radius: 99px;
-    overflow: hidden;
-    margin-bottom: 8px;
-}
-
-.fill {
-    height: 100%;
-    border-radius: 99px;
-    background: var(--gradient-brand);
-    transition: width 0.4s ease;
 }
 
 .meta {
     display: flex;
-    justify-content: flex-end;
 }
 
 .metaText {
-    font-size: 11px;
-    color: var(--color-text-secondary);
+    font-size: 12px;
+    font-weight: 500;
 }
+
+.graphCol {
+    display: flex;
+    align-items: center;
+}
+
+.graphWrap {
+    position: relative;
+    width: 60px;
+    height: 60px;
+}
+
+.graphCenter {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.graphPct {
+    font-size: 13px;
+    font-weight: 700;
+}
+
 
 .empty {
     font-size: 14px;

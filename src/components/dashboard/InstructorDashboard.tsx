@@ -13,7 +13,7 @@ import UserChip from './UserChip';
 import { getInitials } from '../../utils/taskUtils';
 import styles from '../../styles/InstructorDashboard.module.css';
 import { useClickOutside } from '../../hooks/useClickOutside';
-import { useScrollReveal } from '../../hooks/Usescrollreveal';
+import { useScrollReveal } from '../../hooks/useScrollReveal';
 
 interface Props { user: AppUser; }
 
