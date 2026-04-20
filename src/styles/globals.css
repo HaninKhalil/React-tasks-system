@@ -71,6 +71,7 @@ h4 {
     color: var(--color-text-primary);
     letter-spacing: -0.02em;
 }
+
 /* ── Entry animations ── */
 @keyframes fadeUp {
     from {
@@ -156,5 +157,35 @@ h4 {
 
 .animate-fade-in,
 .animate-fade-up {
-    isolation: auto;   
+    isolation: auto;
+}
+
+/* Global loading spinner */
+.loading-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 60vh;
+}
+
+.loading-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 60vh;
+}
+
+.loading-spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid var(--color-gray-soft);
+    border-top-color: var(--color-primary);
+    border-radius: 50%;
+    animation: globalSpin 0.7s linear infinite;
+}
+
+@keyframes globalSpin {
+    to {
+        transform: rotate(360deg);
+    }
 }

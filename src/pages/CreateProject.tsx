@@ -18,7 +18,10 @@ export default function CreateProject() {
   } = useCreateProjectData();
 
   if (isLoading) {
-    return <div style={{ padding: 32, textAlign: 'center' }}>Loading...</div>;
+    return (
+    <div className="loading-page">
+        <div className="loading-spinner" />
+    </div>)
   }
 
   if (!user || user.role !== 'instructor') {

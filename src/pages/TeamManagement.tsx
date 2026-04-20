@@ -32,8 +32,8 @@ export default function TeamManagement() {
 
     if (isLoading) {
         return (
-            <div className={styles.loadingWrapper}>
-                <div className={styles.loadingText}>Loading team management…</div>
+            <div className="loading-page">
+                <div className="loading-spinner" />
             </div>
         );
     }

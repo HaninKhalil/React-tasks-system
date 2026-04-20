@@ -9,19 +9,19 @@ import { STATUS_CONFIG } from '../constants/statusConfig';
 
 export default function Board() {
     const navigate = useNavigate();
-    
-    const { 
-        tasks, tasksByStatus, progressStats, 
-        projectOptions, filterType, setFilterType, 
-        selectedProject, setSelectedProject, selectedStatus, 
+
+    const {
+        tasks, tasksByStatus, progressStats,
+        projectOptions, filterType, setFilterType,
+        selectedProject, setSelectedProject, selectedStatus,
         setSelectedStatus, isLoading, error, user
     } = useBoardData();
 
 
     if (isLoading) {
         return (
-            <div className={styles.loadingWrapper}>
-                <div className={styles.loadingText}>Loading board…</div>
+            <div className="loading-page">
+                <div className="loading-spinner" />
             </div>
         );
     }
@@ -43,7 +43,7 @@ export default function Board() {
 
             <BoardStats stats={progressStats} />
 
-            <BoardFilter 
+            <BoardFilter
                 filterOptions={filterOptions}
                 filterType={filterType}
                 setFilterType={setFilterType}
@@ -79,7 +79,7 @@ export default function Board() {
                                     </div>
                                 ) : (
                                     statusTasks.map(task => (
-                                        <KanbanCard 
+                                        <KanbanCard
                                             key={task.id}
                                             task={task}
                                             cfg={cfg}

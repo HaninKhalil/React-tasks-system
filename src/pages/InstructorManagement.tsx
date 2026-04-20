@@ -17,8 +17,8 @@ export default function InstructorManagement() {
 
   if (isLoading || loading) {
     return (
-      <div className={styles.loadingWrapper}>
-        <div className={styles.loadingText}>Loading instructor overview…</div>
+      <div className="loading-page">
+        <div className="loading-spinner" />
       </div>
     );
   }

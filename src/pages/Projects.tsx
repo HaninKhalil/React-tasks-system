@@ -19,7 +19,11 @@ export default function Projects() {
   } = useProjectsPage();
 
   if (isLoading) {
-    return <div style={{ padding: 32, textAlign: 'center', color: 'var(--color-text-secondary)' }}>Loading…</div>;
+    return (
+      <div className="loading-page">
+        <div className="loading-spinner" />
+      </div>
+    )
   }
 
   return (
