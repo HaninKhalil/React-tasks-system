@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { useAdminUsers } from '../hooks/useAdminUsers';
 import { Shield, Trash2, KeyRound, ChevronDown, UserPlus, Pencil, MoreVertical } from 'lucide-react';
 import styles from '../styles/AdminUsers.module.css';
@@ -14,12 +14,9 @@ function getInitials(name: string | null) {
     return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
 }
 
-function ActionMenu({ userId, userName, userFullName, userEmail, userRole,
-    onEdit, onReset, onDelete }: {
-        userId: string; userName: string; userFullName: string | null;
-        userEmail: string; userRole: string;
-        onEdit: () => void; onReset: () => void; onDelete: () => void;
-    }) {
+function ActionMenu({ onEdit, onReset, onDelete }: {
+    onEdit: () => void; onReset: () => void; onDelete: () => void;
+}) {
     const [open, setOpen] = useState(false);
     const ref = useClickOutside<HTMLDivElement>(() => setOpen(false), open);
 
@@ -352,11 +349,6 @@ export default function AdminUsers() {
                                 </td>
                                 <td>
                                     <ActionMenu
-                                        userId={u.id}
-                                        userName={u.full_name ?? u.email}
-                                        userFullName={u.full_name}
-                                        userEmail={u.email}
-                                        userRole={u.role}
                                         onEdit={() => {
                                             setEditTarget({ id: u.id, full_name: u.full_name, email: u.email });
                                             setEditName(u.full_name ?? '');

@@ -9,7 +9,7 @@ import InstructorSpotlight from '../components/projects/InstructorSpotlight';
 export default function Projects() {
   const {
     user, isLoading,
-    filteredProjects, myTasks,
+    filteredProjects,
     filteredTasks, groupedTasks,
     search, setSearch,
     viewMode, setViewMode,

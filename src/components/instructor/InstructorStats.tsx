@@ -72,9 +72,8 @@ const STAT_CONFIG = [
 export default function InstructorStats({ stats, totalMembersCount }: Props) {
   return (
     <div className={styles.statsGrid}>
-      {STAT_CONFIG.map(({ key, label, suffix, icon: Icon, gradient, barColor, getBar }) => {
+      {STAT_CONFIG.map(({ key, label, suffix, icon: Icon, gradient }) => {
         const value = key === 'totalStudents' ? totalMembersCount : stats[key as keyof typeof stats];
-        const barPct = Math.round(getBar(stats, totalMembersCount));
 
         return (
           <div key={key} className={styles.statsCard} style={{ background: gradient }}>
