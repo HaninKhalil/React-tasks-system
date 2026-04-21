@@ -65,12 +65,12 @@ export default function Profile() {
 
   return (
     <div className={styles.container}>
-      <div className={styles.header}>
+      <div className={`${styles.header} animate-fade-up`}>
         <h1 className={styles.headerTitle}>Profile</h1>
         <p className={styles.headerSubtitle}>Edit your user information and access account tools.</p>
       </div>
 
-      <div className={styles.card}>
+      <div className={`${styles.card} animate-scale-in delay-1`}>
         <div className={styles.avatarSection}>
           {user.avatar ? (
             <img src={user.avatar} alt="Profile" className={styles.avatarImage} />

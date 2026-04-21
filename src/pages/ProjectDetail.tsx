@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useScrollReveal } from '../hooks/useScrollReveal';
 import { useProjectDetailData, groupByWeek } from '../hooks/useProjectDetailData';
 import styles from '../styles/project-detail/ProjectDetail.module.css';
 import ProjectHero from '../components/project-detail/ProjectHero';
@@ -19,6 +20,8 @@ export default function ProjectDetail() {
     done, total, pct, overdue, user
   } = useProjectDetailData(id);
 
+  const timelineRef = useScrollReveal();
+  const sidebarRef = useScrollReveal();
   const [searchQuery, setSearchQuery] = useState('');
 
   const searchedTasks = useMemo(() => {
@@ -49,24 +52,26 @@ export default function ProjectDetail() {
   return (
     <div className={styles.page}>
 
-      <div className={styles.backRow}>
+      <div className={`${styles.backRow} animate-slide-left`}>
         <BackButton to="/projects" label="Projects" style={{ marginBottom: 0 }} />
       </div>
 
-      <ProjectHero
-        projectName={project.name}
-        description={project.description}
-        total={total}
-        done={done}
-        overdue={overdue}
-        pct={pct}
-        isLeader={isLeader}
-        projectId={project.id}
-      />
+      <div className="animate-fade-up delay-1">
+        <ProjectHero
+          projectName={project.name}
+          description={project.description}
+          total={total}
+          done={done}
+          overdue={overdue}
+          pct={pct}
+          isLeader={isLeader}
+          projectId={project.id}
+        />
+      </div>
 
       <div className={styles.layout}>
 
-        <div className={styles.mainCol}>
+        <div className={`${styles.mainCol} animate-fade-up delay-2`}>
           <TaskSearch
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
@@ -79,24 +84,28 @@ export default function ProjectDetail() {
             canFilter={user?.role === 'instructor' || isLeader}
           />
 
-          <TaskTimeline
-            grouped={searchedGrouped}
-            filteredTasks={searchedTasks}
-            selectedMemberId={selectedMemberId}
-          />
+          <div ref={timelineRef}>
+            <TaskTimeline
+              grouped={searchedGrouped}
+              filteredTasks={searchedTasks}
+              selectedMemberId={selectedMemberId}
+            />
+          </div>
         </div>
 
-        <TeamSidebar
-          teamMembers={teamMembers}
-          tasks={tasks}
-          selectedMemberId={selectedMemberId}
-          onSelectMember={setSelectedMemberId}
-          canManage={canManage}
-          isLeader={isLeader}
-          projectId={project.id}
-          projectName={project.name}
-          userRole={user?.role}
-        />
+        <div ref={sidebarRef}>
+          <TeamSidebar
+            teamMembers={teamMembers}
+            tasks={tasks}
+            selectedMemberId={selectedMemberId}
+            onSelectMember={setSelectedMemberId}
+            canManage={canManage}
+            isLeader={isLeader}
+            projectId={project.id}
+            projectName={project.name}
+            userRole={user?.role}
+          />
+        </div>
 
       </div>
 

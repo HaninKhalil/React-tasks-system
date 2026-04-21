@@ -28,7 +28,7 @@ export default function InstructorManagement() {
 
   return (
     <div className={styles.container}>
-      <div className={styles.header}>
+      <div className={`${styles.header} animate-fade-up`}>
         <div>
           <h1 className={styles.headerTitle}>Instructor Overview</h1>
           <p className={styles.headerSubtitle}>
@@ -46,18 +46,20 @@ export default function InstructorManagement() {
         </div>
       </div>
 
-      <InstructorStats
-        stats={overallStats}
-        totalMembersCount={totalMembersCount}
-      />
+      <div className="animate-fade-up delay-1">
+        <InstructorStats
+          stats={overallStats}
+          totalMembersCount={totalMembersCount}
+        />
+      </div>
 
       {projects.length === 0 ? (
-        <div className={styles.emptyState}>
+        <div className={`${styles.emptyState} animate-fade-up delay-2`}>
           <div className={styles.emptyTitle}>No projects available yet</div>
           <div className={styles.emptySubtitle}>Create projects to begin tracking.</div>
         </div>
       ) : (
-        <div>
+        <div className="animate-fade-up delay-2">
           <h2 className={styles.sectionTitle} style={{ marginBottom: 12 }}>Projects</h2>
           <div className={styles.projectList}>
             {projects.map((project, idx) => (

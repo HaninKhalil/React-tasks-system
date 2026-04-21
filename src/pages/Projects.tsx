@@ -23,7 +23,7 @@ export default function Projects() {
 
   return (
     <div className={styles.page}>
-      <div className={styles.ph}>
+      <div className={`${styles.ph} animate-fade-up`}>
         <div>
           <h1>Projects overview</h1>
         </div>
@@ -40,17 +40,19 @@ export default function Projects() {
         </div>
       </div>
 
-      <div className={styles.layout}>
+      <div className={`${styles.layout} animate-fade-up delay-1`}>
         <ProjectsGrid projects={filteredProjects} viewMode={viewMode} sortMode={sortMode} isInstructor={user?.role === 'instructor'} onViewMode={setViewMode} onSortMode={setSortMode} selectedProjectId={selectedProject?.id ?? null} onSelectProject={setSelectedProjectId} />
-        {user?.role === 'instructor'
-          ? <InstructorSpotlight project={selectedProject} />
-          : <TasksSidebar
-            groupedTasks={groupedTasks}
-            totalCount={filteredTasks.length}
-            taskFilter={taskFilter}
-            onTaskFilter={setTaskFilter}
-          />
-        }
+        <div className="animate-slide-right delay-2">
+          {user?.role === 'instructor'
+            ? <InstructorSpotlight project={selectedProject} />
+            : <TasksSidebar
+              groupedTasks={groupedTasks}
+              totalCount={filteredTasks.length}
+              taskFilter={taskFilter}
+              onTaskFilter={setTaskFilter}
+            />
+          }
+        </div>
       </div>
     </div>
   );

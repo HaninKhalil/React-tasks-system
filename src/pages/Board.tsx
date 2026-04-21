@@ -66,7 +66,7 @@ export default function Board() {
 
     return (
         <div className={styles.container}>
-            <div className={styles.header}>
+            <div className={`${styles.header} animate-fade-up`}>
                 <h1 className={styles.headerTitle}>Board</h1>
                 <p className={styles.headerSubtitle}>Manage tasks across your projects</p>
             </div>
@@ -86,29 +86,35 @@ export default function Board() {
                 />
             )}
 
-            <BoardStats stats={progressStats} />
+            <div className="animate-fade-up delay-1">
+                <BoardStats stats={progressStats} />
+            </div>
 
-            <BoardFilter
-                filterOptions={filterOptions}
-                filterType={filterType}
-                setFilterType={setFilterType}
-                projectOptions={projectOptions}
-                selectedProject={selectedProject}
-                setSelectedProject={setSelectedProject}
-                selectedStatus={selectedStatus}
-                setSelectedStatus={setSelectedStatus}
-                searchQuery={searchQuery}
-                setSearchQuery={setSearchQuery}
-            />
+            <div className="animate-fade-up delay-2">
+                <BoardFilter
+                    filterOptions={filterOptions}
+                    filterType={filterType}
+                    setFilterType={setFilterType}
+                    projectOptions={projectOptions}
+                    selectedProject={selectedProject}
+                    setSelectedProject={setSelectedProject}
+                    selectedStatus={selectedStatus}
+                    setSelectedStatus={setSelectedStatus}
+                    searchQuery={searchQuery}
+                    setSearchQuery={setSearchQuery}
+                />
+            </div>
 
-            <div className={styles.kanbanGrid}>
-                {((selectedStatus === 'all' ? ['todo', 'in_progress', 'done'] : [selectedStatus]) as TaskStatus[]).map(status => {
+            <div className={`${styles.kanbanGrid} animate-fade-up delay-3`}>
+                {((selectedStatus === 'all' ? ['todo', 'in_progress', 'done'] : [selectedStatus]) as TaskStatus[]).map((status, colIdx) => {
                     const statusTasks = tasksByStatus[status];
                     const cfg = STATUS_CONFIG[status];
+                    const colDelay = ['delay-3', 'delay-4', 'delay-5'][colIdx] ?? 'delay-3';
 
                     return (
-                        <div 
+                        <div
                             key={status}
+                            className={`animate-fade-up ${colDelay}`}
                             onDragOver={(e) => {
                                 e.preventDefault();
                                 e.currentTarget.style.backgroundColor = 'rgba(0,0,0,0.02)';

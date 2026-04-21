@@ -263,7 +263,7 @@ export default function AdminUsers() {
                     </div>
                 </div>
             )}
-            <div className={styles.ph}>
+            <div className={`${styles.ph} animate-fade-up`}>
                 <div>
                     <h1>User management</h1>
                     <p className={styles.phSub}>{users.length} total users</p>
@@ -274,7 +274,7 @@ export default function AdminUsers() {
                 </button>
             </div>
 
-            <div className={styles.toolbar}>
+            <div className={`${styles.toolbar} animate-fade-up delay-1`}>
                 <input
                     className={styles.search}
                     placeholder="Search by name or email…"
@@ -294,7 +294,7 @@ export default function AdminUsers() {
                 </div>
             </div>
 
-            <div className={styles.tableWrap}>
+            <div className={`${styles.tableWrap} animate-fade-up delay-2`}>
                 <table className={styles.table}>
                     <thead>
                         <tr>

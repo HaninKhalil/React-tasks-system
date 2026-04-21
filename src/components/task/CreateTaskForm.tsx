@@ -29,7 +29,7 @@ export default function CreateTaskForm({
 }: Props) {
     return (
         <div className={styles.container}>
-            <div className={styles.header}>
+            <div className={`${styles.header} animate-fade-up`}>
                 <div className={styles.titleRow}>
                     <div className={styles.iconBox}>
                         {isEditMode
@@ -50,7 +50,7 @@ export default function CreateTaskForm({
                 )}
             </div>
 
-            <form onSubmit={handleSubmit} className={styles.form}>
+            <form onSubmit={handleSubmit} className={`${styles.form} animate-fade-up delay-1`}>
                 <div className="form-field">
                     <label className="form-label">Project</label>
                     <select

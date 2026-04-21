@@ -33,8 +33,8 @@ export default function CreateProject() {
   }
 
   return (
-    <div style={{ padding: 32, maxWidth: 640, margin: '0 auto' }}>
-      <div style={{ marginBottom: 28 }}>
+    <div style={{ padding: 32, maxWidth: 640, margin: '0 auto' }} className="animate-fade-up">
+      <div style={{ marginBottom: 28 }} className="animate-fade-down">
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 24, fontWeight: 700, marginBottom: 6 }}>
           New project
         </h1>
@@ -43,7 +43,7 @@ export default function CreateProject() {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 20 }} className="animate-fade-up delay-1">
         <div className="form-field">
           <label className="form-label">Project name</label>
           <input

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useScrollReveal } from '../hooks/useScrollReveal';
 import { supabase } from '../lib/supabaseClient';
 import { approveAccountRequest, rejectAccountRequest } from '../services/accountRequestService';
 import { CheckCircle, XCircle, Clock, User } from 'lucide-react';
@@ -77,6 +78,7 @@ export default function AdminRequests() {
         filter === 'all' ? true : r.status === filter
     );
 
+    const listRef = useScrollReveal();
     const pendingCount = requests.filter(r => r.status === 'pending').length;
     const approvedCount = requests.filter(r => r.status === 'approved').length;
     const rejectedCount = requests.filter(r => r.status === 'rejected').length;
@@ -94,7 +96,7 @@ export default function AdminRequests() {
 
             {toast && <div className={styles.toast}>{toast}</div>}
 
-            <div className={styles.ph}>
+            <div className={`${styles.ph} animate-fade-up`}>
                 <div>
                     <h1>Account requests</h1>
                     <p className={styles.phSub}>Review and approve student/instructor access requests</p>
@@ -102,21 +104,21 @@ export default function AdminRequests() {
             </div>
 
             <div className={styles.statsRow}>
-                <div className={styles.statCard}>
+                <div className={`${styles.statCard} animate-pop-in delay-1`}>
                     <Clock size={18} color="#F59E0B" />
                     <div>
                         <div className={styles.statVal}>{pendingCount}</div>
                         <div className={styles.statLabel}>Pending</div>
                     </div>
                 </div>
-                <div className={styles.statCard}>
+                <div className={`${styles.statCard} animate-pop-in delay-2`}>
                     <CheckCircle size={18} color="#0D7A5F" />
                     <div>
                         <div className={styles.statVal}>{approvedCount}</div>
                         <div className={styles.statLabel}>Approved</div>
                     </div>
                 </div>
-                <div className={styles.statCard}>
+                <div className={`${styles.statCard} animate-pop-in delay-3`}>
                     <XCircle size={18} color="#C53030" />
                     <div>
                         <div className={styles.statVal}>{rejectedCount}</div>
@@ -125,7 +127,7 @@ export default function AdminRequests() {
                 </div>
             </div>
 
-            <div className={styles.filterBar}>
+            <div className={`${styles.filterBar} animate-fade-up delay-2`}>
                 {(['pending', 'approved', 'rejected', 'all'] as const).map(f => (
                     <button
                         key={f}
@@ -147,7 +149,7 @@ export default function AdminRequests() {
                 </div>
             )}
 
-            <div className={styles.list}>
+            <div ref={listRef} className={styles.list}>
                 {filtered.map(req => (
                     <div key={req.id} className={`${styles.reqCard} ${styles[`status_${req.status}`]}`}>
                         <div className={styles.reqLeft}>

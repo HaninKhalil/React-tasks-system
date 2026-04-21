@@ -43,18 +43,18 @@ export default function TaskDetail() {
         />
       )}
 
-      <div className={styles.backRow}>
-        <BackButton 
-            to={`/projects/${task.project_id}`} 
-            label="Back to project" 
-            style={{ marginBottom: 0 }} 
+      <div className={`${styles.backRow} animate-slide-left`}>
+        <BackButton
+            to={`/projects/${task.project_id}`}
+            label="Back to project"
+            style={{ marginBottom: 0 }}
         />
         {task.projects?.name && (
           <span className={styles.projectCrumb}>{task.projects.name}</span>
         )}
       </div>
 
-      <div className={styles.card}>
+      <div className={`${styles.card} animate-fade-up delay-1`}>
 
         <TaskHeader
           taskId={task.id}

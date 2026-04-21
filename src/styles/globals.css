@@ -143,6 +143,77 @@ h4 {
     animation-delay: 0.44s;
 }
 
+.delay-7 {
+    animation-delay: 0.52s;
+}
+
+.delay-8 {
+    animation-delay: 0.60s;
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeDown {
+    from {
+        opacity: 0;
+        transform: translateY(-14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes popIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.82);
+    }
+    65% {
+        transform: scale(1.06);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.animate-slide-left {
+    animation: slideInLeft 0.4s ease both;
+}
+
+.animate-slide-right {
+    animation: slideInRight 0.4s ease both;
+}
+
+.animate-fade-down {
+    animation: fadeDown 0.35s ease both;
+}
+
+.animate-pop-in {
+    animation: popIn 0.42s ease both;
+}
+
 .notifWrap {
     position: relative;
     z-index: 200;
