@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuthContext } from '../context/AuthContext';
 import {
     getAllTeams,
@@ -22,6 +22,7 @@ export interface TeamWithMembers {
     name: string;
     teamMembers: TeamMember[];
     isExpanded: boolean;
+    created_at?: string;
 }
 
 export interface AllUsers {
@@ -40,63 +41,66 @@ export function useTeamManagementData() {
     const [teamSearchQuery, setTeamSearchQuery] = useState('');
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [updatingTeamId, setUpdatingTeamId] = useState<string | null>(null);
+    const [toast, setToast] = useState<{message: string, type: 'success' | 'error'} | null>(null);
 
     const [newTeamName, setNewTeamName] = useState('');
     const [isCreatingTeam, setIsCreatingTeam] = useState(false);
 
-    useEffect(() => {
-        async function loadData() {
-            if (!user) return;
-            setIsLoading(true);
-            setError(null);
+    const loadTeams = useCallback(async () => {
+        if (!user) return;
+        setIsLoading(true);
+        setError(null);
 
-            try {
-                let teamsList: any[] = [];
-                const isInstructor = user.role === 'instructor';
+        try {
+            let teamsList: any[] = [];
+            const isInstructor = user.role === 'instructor';
 
-                if (isInstructor) {
-                    teamsList = await getAllTeams();
-                } else if (isLeaderOfAny) {
-                    teamsList = await getTeamsByLeader(user.id);
-                } else {
-                    setError('You do not have permission to access this page.');
-                    setIsLoading(false);
-                    return;
-                }
-
-                const teamsWithMembers: TeamWithMembers[] = [];
-
-                for (const team of teamsList) {
-                    const teamMembersRows = await getTeamMembers(team.id);
-                    const memberIds = teamMembersRows.map((m: any) => m.user_id);
-                    const roleMap = new Map(teamMembersRows.map((m: any) => [m.user_id, m.team_role]));
-
-                    const userData = memberIds.length > 0 ? await getUsersByIds(memberIds) : [];
-
-                    teamsWithMembers.push({
-                        id: team.id,
-                        name: team.name,
-                        teamMembers: (userData as any[]).map(u => ({
-                            ...u,
-                            team_role: roleMap.get(u.id) ?? 'member',
-                        })),
-                        isExpanded: false,
-                    });
-                }
-
-                const users = await getStudents();
-
-                setTeams(teamsWithMembers);
-                setAllUsers((users as AllUsers[]) ?? []);
-            } catch (err: any) {
-                setError(err.message || 'Unexpected error loading data.');
-            } finally {
+            if (isInstructor) {
+                teamsList = await getAllTeams();
+            } else if (isLeaderOfAny) {
+                teamsList = await getTeamsByLeader(user.id);
+            } else {
+                setError('You do not have permission to access this page.');
                 setIsLoading(false);
+                return;
             }
-        }
 
-        loadData();
+            const teamsWithMembers: TeamWithMembers[] = [];
+
+            for (const team of teamsList) {
+                const teamMembersRows = await getTeamMembers(team.id);
+                const memberIds = teamMembersRows.map((m: any) => m.user_id);
+                const roleMap = new Map(teamMembersRows.map((m: any) => [m.user_id, m.team_role]));
+
+                const userData = memberIds.length > 0 ? await getUsersByIds(memberIds) : [];
+
+                teamsWithMembers.push({
+                    id: team.id,
+                    name: team.name,
+                    teamMembers: (userData as any[]).map(u => ({
+                        ...u,
+                        team_role: roleMap.get(u.id) ?? 'member',
+                    })),
+                    isExpanded: false,
+                    created_at: team.created_at
+                });
+            }
+
+            const users = await getStudents();
+
+            setTeams(teamsWithMembers);
+            setAllUsers((users as AllUsers[]) ?? []);
+        } catch (err: any) {
+            setError(err.message || 'Unexpected error loading data.');
+        } finally {
+            setIsLoading(false);
+        }
     }, [user, isLeaderOfAny]);
+
+    useEffect(() => {
+        loadTeams();
+    }, [loadTeams]);
 
     function toggleExpandTeam(teamId: string) {
         setTeams(prev =>
@@ -109,18 +113,18 @@ export function useTeamManagementData() {
         if (!newTeamName.trim() || user?.role !== 'instructor') return;
 
         setIsCreatingTeam(true);
-        setError(null);
 
         try {
             const data = await createTeamApi(newTeamName.trim(), user.id); setNewTeamName('');
             if (data) {
                 setTeams(prev => [
-                    ...prev,
-                    { id: data.id, name: data.name, teamMembers: [], isExpanded: true }
+                    { id: data.id, name: data.name, teamMembers: [], isExpanded: true, created_at: data.created_at },
+                    ...prev
                 ]);
+                setToast({ message: 'Team successfully created.', type: 'success' });
             }
         } catch (insertError: any) {
-            setError(`Failed to create team: ${insertError.message}`);
+            setToast({ message: `Failed to create team: ${insertError.message}`, type: 'error' });
         } finally {
             setIsCreatingTeam(false);
         }
@@ -128,14 +132,19 @@ export function useTeamManagementData() {
 
     async function handleDeleteTeam(teamId: string) {
         if (user?.role !== 'instructor') return;
-        const confirmDelete = window.confirm("Are you sure you want to delete this team?");
-        if (!confirmDelete) return;
+        
+        setUpdatingTeamId(teamId);
+        const previousTeams = [...teams];
+        setTeams(prev => prev.filter(t => t.id !== teamId));
 
         try {
             await deleteTeamApi(teamId);
-            setTeams(prev => prev.filter(t => t.id !== teamId));
+            setToast({ message: 'Team successfully deleted.', type: 'success' });
         } catch (deleteError: any) {
-            setError(`Failed to delete team: ${deleteError.message}`);
+            setTeams(previousTeams);
+            setToast({ message: `Failed to delete team: ${deleteError.message}`, type: 'error' });
+        } finally {
+            setUpdatingTeamId(null);
         }
     }
 
@@ -146,70 +155,90 @@ export function useTeamManagementData() {
         const team = teams.find(t => t.id === teamId);
         if (!team) return;
 
-        setError(null);
+        setUpdatingTeamId(teamId);
+        const previousTeams = [...teams];
+        
+        const selectedUsers = allUsers.filter(u => userIds.includes(u.id));
+        setTeams(prev => prev.map(t => t.id === teamId ? {
+            ...t, 
+            teamMembers: [...t.teamMembers, ...selectedUsers.map(u => ({ ...u, team_role: 'member' }))]
+        } : t));
+
+        setSelectedUsersForTeam(prev => ({ ...prev, [teamId]: [] }));
+        setSearchQueries(prev => ({ ...prev, [teamId]: '' }));
 
         try {
+            let successCount = 0;
             for (const userId of userIds) {
                 const already = team.teamMembers.some(m => m.id === userId);
                 if (already) continue;
 
                 await addTeamMember(teamId, userId);
-
-                const selectedUser = allUsers.find(u => u.id === userId);
-                if (selectedUser) {
-                    setTeams(prev =>
-                        prev.map(t =>
-                            t.id === teamId
-                                ? { ...t, teamMembers: [...t.teamMembers, { ...selectedUser, team_role: 'member' }] }
-                                : t
-                        )
-                    );
-                }
+                successCount++;
             }
-
-            setSelectedUsersForTeam(prev => ({ ...prev, [teamId]: [] }));
-            setSearchQueries(prev => ({ ...prev, [teamId]: '' }));
+            setToast({ message: `${successCount} member${successCount !== 1 ? 's' : ''} added successfully.`, type: 'success' });
         } catch (addError: any) {
-            setError(`Failed to add member: ${addError.message}`);
+            setTeams(previousTeams);
+            setToast({ message: `Failed to add members: ${addError.message}`, type: 'error' });
+        } finally {
+            setUpdatingTeamId(null);
         }
     }
 
     async function handleSetLeader(teamId: string, userId: string) {
+        setUpdatingTeamId(teamId);
+        const previousTeams = [...teams];
+
+        setTeams(prev =>
+            prev.map(t =>
+                t.id === teamId
+                    ? {
+                        ...t,
+                        teamMembers: t.teamMembers.map(m => ({
+                            ...m,
+                            team_role: m.id === userId ? 'leader' : 'member',
+                        })),
+                    }
+                    : t
+            )
+        );
+
         try {
             await setTeamLeader(teamId, userId);
-            setTeams(prev =>
-                prev.map(t =>
-                    t.id === teamId
-                        ? {
-                            ...t,
-                            teamMembers: t.teamMembers.map(m => ({
-                                ...m,
-                                team_role: m.id === userId ? 'leader' : 'member',
-                            })),
-                        }
-                        : t
-                )
-            );
+            setToast({ message: `Team leader updated successfully.`, type: 'success' });
         } catch (err: any) {
-            setError(`Failed to set leader: ${err.message}`);
+            setTeams(previousTeams);
+            setToast({ message: `Failed to set leader: ${err.message}`, type: 'error' });
+        } finally {
+            setUpdatingTeamId(null);
         }
     }
 
     async function handleRemoveMember(teamId: string, userId: string) {
-        const confirmRemove = window.confirm("Are you sure you want to remove this member from the team?");
-        if (!confirmRemove) return;
+        const team = teams.find(t => t.id === teamId);
+        if (!team) return;
+
+        const isTargetLeader = team.teamMembers.find(m => m.id === userId)?.team_role === 'leader';
+        const otherLeadersCount = team.teamMembers.filter(m => m.team_role === 'leader' && m.id !== userId).length;
+        if (isTargetLeader && otherLeadersCount === 0) {
+            setToast({ message: "Action blocked: You cannot remove the ONLY leader of a team.", type: 'error' });
+            return;
+        }
+
+        setUpdatingTeamId(teamId);
+        const previousTeams = [...teams];
+        setTeams(prev =>
+            prev.map(t => t.id === teamId ? { ...t, teamMembers: t.teamMembers.filter(m => m.id !== userId) } : t)
+        );
 
         try {
             await removeTeamMember(teamId, userId);
-            setTeams(prev =>
-                prev.map(t =>
-                    t.id === teamId
-                        ? { ...t, teamMembers: t.teamMembers.filter(m => m.id !== userId) }
-                        : t
-                )
-            );
+            setToast({ message: `Member removed successfully.`, type: 'success' });
         } catch (removeError: any) {
-            setError(`Failed to remove member: ${removeError.message}`);
+            setTeams(previousTeams);
+            setToast({ message: `Failed to remove member: ${removeError.message}`, type: 'error' });
+        } finally {
+            setUpdatingTeamId(null);
         }
     }
 
@@ -237,6 +266,10 @@ export function useTeamManagementData() {
         handleDeleteTeam,
         handleAddMembersToTeam,
         handleSetLeader,
-        handleRemoveMember
+        handleRemoveMember,
+        updatingTeamId,
+        toast,
+        setToast,
+        loadTeams
     };
 }

@@ -1,14 +1,4 @@
 
-export function getInitials(name: string): string {
-  if (!name || name.trim() === '') return '?';
-  return name
-    .split(' ')
-    .map((word) => word[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
-}
-
 export function calculateCompletionPercentage(done: number, total: number): number {
   if (total === 0) return 0;
   return Math.round((done / total) * 100);

@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { X } from 'lucide-react';
 import styles from '../../styles/TeamManagement.module.css';
 import type { TeamMember } from '../../hooks/useTeamManagementData';
@@ -10,7 +12,9 @@ interface Props {
 }
 
 export default function TeamMemberItem({ teamId, member }: Props) {
-    const { user, isLeaderOfAny, handleSetLeader, handleRemoveMember } = useTeamManagement();
+    const navigate = useNavigate();
+    const { user, isLeaderOfAny, handleSetLeader, handleRemoveMember, updatingTeamId } = useTeamManagement();
+    const [confirmRemove, setConfirmRemove] = useState(false);
     const name = member.full_name ?? member.email;
     const initials = name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
 
@@ -18,7 +22,12 @@ export default function TeamMemberItem({ teamId, member }: Props) {
 
     return (
         <div className={`${styles.memberCard} ${isLeader ? styles.memberCardLeader : ''}`}>
-            <div className={styles.memberInfo}>
+            <div 
+                className={styles.memberInfo} 
+                style={{ cursor: 'pointer' }} 
+                onClick={() => navigate(`/workload/${member.id}`)}
+                title={`View ${name}'s profile`}
+            >
                 <div className={`${styles.memberAvatar} ${isLeader ? styles.memberAvatarLeader : ''}`}>
                     {isLeader ? '👑' : initials}
                 </div>
@@ -38,20 +47,32 @@ export default function TeamMemberItem({ teamId, member }: Props) {
                         onClick={() => handleSetLeader(teamId, member.id)}
                         className="btn btn-sm"
                         style={{ fontSize: 11, padding: '4px 10px', color: 'var(--color-primary)' }}
+                        disabled={updatingTeamId === teamId}
                     >
                         Set leader
                     </button>
                 )}
                 {(user?.role === 'instructor' || isLeaderOfAny) && (
                     <button
-                        onClick={() => {
-                            if (window.confirm(`Remove ${name} from this team?`))
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            if (!confirmRemove) {
+                                setConfirmRemove(true);
+                                setTimeout(() => setConfirmRemove(false), 3000);
+                            } else {
                                 handleRemoveMember(teamId, member.id);
+                                setConfirmRemove(false);
+                            }
                         }}
                         className={`btn btn-sm ${styles.removeBtn}`}
                         title="Remove member"
+                        style={{
+                            backgroundColor: confirmRemove ? '#fee' : '',
+                            color: confirmRemove ? '#c53030' : ''
+                        }}
+                        disabled={updatingTeamId === teamId}
                     >
-                        <X size={13} />
+                        {confirmRemove ? <span style={{fontSize: 11, fontWeight: 'bold'}}>Confirm</span> : <X size={13} />}
                     </button>
                 )}
             </div>

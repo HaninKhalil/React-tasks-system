@@ -12,12 +12,16 @@ interface Props {
     
     selectedStatus: string;
     setSelectedStatus: (val: string) => void;
+    
+    searchQuery?: string;
+    setSearchQuery?: (val: string) => void;
 }
 
 export default function BoardFilter({
     filterOptions, filterType, setFilterType,
     projectOptions, selectedProject, setSelectedProject,
-    selectedStatus, setSelectedStatus
+    selectedStatus, setSelectedStatus,
+    searchQuery, setSearchQuery
 }: Props) {
     return (
         <div className={styles.filterRow}>
@@ -53,6 +57,17 @@ export default function BoardFilter({
                 <option value="in_progress">In Progress</option>
                 <option value="done">Done</option>
             </select>
+
+            {setSearchQuery && typeof searchQuery !== 'undefined' && (
+                <input
+                    type="text"
+                    placeholder="Search tasks..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="form-input"
+                    style={{ margin: 0, minWidth: '200px' }}
+                />
+            )}
         </div>
     );
 }

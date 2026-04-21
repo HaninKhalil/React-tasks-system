@@ -1,4 +1,4 @@
-import { getInitials } from '../../utils/projectDetailHelpers';
+import { getInitials } from '../../utils/taskUtils';
 import styles from '../../styles/project-detail/MemberFilter.module.css';
 
 interface TeamMember {

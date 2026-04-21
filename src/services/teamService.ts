@@ -34,7 +34,7 @@ export async function getTeamsByLeader(userId: string) {
 export async function getUserTeamMemberships(userId: string) {
     const { data, error } = await supabase
         .from('team_members')
-        .select('team_id, team_role')
+        .select('team_id, team_role, teams(id, name)')
         .eq('user_id', userId);
 
     if (error) throw error;

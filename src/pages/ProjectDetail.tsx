@@ -1,6 +1,5 @@
 import { useState, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
 import { useProjectDetailData, groupByWeek } from '../hooks/useProjectDetailData';
 import styles from '../styles/project-detail/ProjectDetail.module.css';
 import ProjectHero from '../components/project-detail/ProjectHero';
@@ -8,6 +7,8 @@ import MemberFilter from '../components/project-detail/MemberFilter';
 import TaskSearch from '../components/project-detail/TaskSearch';
 import TaskTimeline from '../components/project-detail/TaskTimeline';
 import TeamSidebar from '../components/project-detail/TeamSidebar';
+import PageLoader from '../components/common/PageLoader';
+import BackButton from '../components/common/BackButton';
 
 
 export default function ProjectDetail() {
@@ -34,13 +35,7 @@ export default function ProjectDetail() {
     [searchedTasks]
   );
 
-  if (loading) {
-    return (
-      <div className={styles.loadingWrap}>
-        <div className={styles.spinner} />
-      </div>
-    );
-  }
+  if (loading) return <PageLoader message="Capturing project timeline..." />;
 
   if (errorMsg) return (
     <div className={styles.page}>
@@ -55,10 +50,7 @@ export default function ProjectDetail() {
     <div className={styles.page}>
 
       <div className={styles.backRow}>
-        <Link to="/projects" className={styles.backBtn}>
-          <ArrowLeft size={14} />
-          Projects
-        </Link>
+        <BackButton to="/projects" label="Projects" style={{ marginBottom: 0 }} />
       </div>
 
       <ProjectHero

@@ -1,5 +1,4 @@
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
 import styles from '../styles/task-detail/TaskDetail.module.css';
 import { useTaskDetailData } from '../hooks/useTaskDetailData';
 import Toast from '../components/task-detail/Toast';
@@ -9,6 +8,8 @@ import TaskDescription from '../components/task-detail/TaskDescription';
 import StatusUpdateSection from '../components/task-detail/StatusUpdateSection';
 import TaskComments from '../components/task-detail/TaskComments';
 import { STATUS_CONFIG } from '../constants/statusConfig';
+import PageLoader from '../components/common/PageLoader';
+import BackButton from '../components/common/BackButton';
 import type { TaskStatus } from '../types/task';
 
 const STATUS_OPTIONS = (Object.entries(STATUS_CONFIG) as [TaskStatus, typeof STATUS_CONFIG[TaskStatus]][]).map(
@@ -25,7 +26,7 @@ export default function TaskDetail() {
 
 
   if (!id) return <div className={styles.page}><p className="form-error">Task id missing.</p></div>;
-  if (loading) return <div className={styles.loading}><div className={styles.spinner} /></div>;
+  if (loading) return <PageLoader message="Loading task details..." />;
   if (errorMsg && !task) return <div className={styles.page}><p className="form-error">{errorMsg}</p><Link to="/dashboard" className="link">Go back</Link></div>;
   if (!task) return null;
 
@@ -43,10 +44,11 @@ export default function TaskDetail() {
       )}
 
       <div className={styles.backRow}>
-        <Link to={`/projects/${task.project_id}`} className={styles.backBtn}>
-          <ArrowLeft size={14} />
-          Back to project
-        </Link>
+        <BackButton 
+            to={`/projects/${task.project_id}`} 
+            label="Back to project" 
+            style={{ marginBottom: 0 }} 
+        />
         {task.projects?.name && (
           <span className={styles.projectCrumb}>{task.projects.name}</span>
         )}

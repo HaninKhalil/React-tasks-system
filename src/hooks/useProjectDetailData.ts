@@ -5,7 +5,7 @@ import { getProjectById } from '../services/projectService';
 import { getTasksByProjectId } from '../services/taskService';
 import { getTeamMembers } from '../services/teamService';
 import { getUsersByIds } from '../services/userService';
-import { getInitials } from '../utils/projectDetailHelpers';
+import { getInitials } from '../utils/taskUtils';
 import type { TaskStatus } from '../types/task';
 
 export type ProjectRow = {

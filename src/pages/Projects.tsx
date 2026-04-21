@@ -4,6 +4,7 @@ import ProjectsGrid from '../components/projects/ProjectsGrid';
 import TasksSidebar from '../components/projects/TasksSidebar';
 import styles from '../styles/Projects.module.css';
 import InstructorSpotlight from '../components/projects/InstructorSpotlight';
+import PageLoader from '../components/common/PageLoader';
 
 
 export default function Projects() {
@@ -18,13 +19,7 @@ export default function Projects() {
     selectedProject, setSelectedProjectId,
   } = useProjectsPage();
 
-  if (isLoading) {
-    return (
-      <div className="loading-page">
-        <div className="loading-spinner" />
-      </div>
-    )
-  }
+  if (isLoading) return <PageLoader message="Loading projects..." />;
 
   return (
     <div className={styles.page}>

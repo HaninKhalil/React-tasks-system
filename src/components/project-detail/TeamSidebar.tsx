@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { getInitials } from '../../utils/projectDetailHelpers';
+import { getInitials } from '../../utils/taskUtils';
 import styles from '../../styles/project-detail/TeamSidebar.module.css';
 
 interface TeamMember {

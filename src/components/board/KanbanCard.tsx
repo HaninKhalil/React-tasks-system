@@ -8,16 +8,36 @@ interface Props {
     task: TaskWithDetails;
     cfg: typeof STATUS_CONFIG[keyof typeof STATUS_CONFIG];
     navigate: (path: string) => void;
+    user: any;
+    isUpdating: boolean;
 }
 
-export default function KanbanCard({ task, cfg, navigate }: Props) {
+export default function KanbanCard({ task, cfg, navigate, user, isUpdating }: Props) {
+    const canMove = user?.role === 'instructor' || (user?.role === 'student' && task.assigned_to === user?.id);
+
     return (
         <div
+            draggable={canMove && !isUpdating}
+            onDragStart={(e) => {
+                e.dataTransfer.setData('taskId', task.id);
+                e.dataTransfer.setData('oldStatus', task.status);
+                // Optional UI fade when dragging
+                if (e.currentTarget) e.currentTarget.style.opacity = '0.5';
+            }}
+            onDragEnd={(e) => {
+                if (e.currentTarget) e.currentTarget.style.opacity = '1';
+            }}
             onClick={() => navigate(`/tasks/${task.id}`)}
             className={styles.taskCard}
-            style={{ background: cfg.bg, borderColor: cfg.border }}
-            onMouseOver={e => { (e.currentTarget as HTMLElement).style.borderColor = cfg.hoverBorder; }}
-            onMouseOut={e => { (e.currentTarget as HTMLElement).style.borderColor = cfg.border; }}
+            style={{ 
+                background: cfg.bg, 
+                borderColor: cfg.border,
+                cursor: (canMove && !isUpdating) ? 'grab' : 'pointer',
+                opacity: isUpdating ? 0.6 : 1,
+                pointerEvents: isUpdating ? 'none' : 'auto'
+            }}
+            onMouseOver={e => { if(!isUpdating) (e.currentTarget as HTMLElement).style.borderColor = cfg.hoverBorder; }}
+            onMouseOut={e => { if(!isUpdating) (e.currentTarget as HTMLElement).style.borderColor = cfg.border; }}
         >
             <div className={styles.taskTitle}>{task.title}</div>
 
@@ -32,7 +52,15 @@ export default function KanbanCard({ task, cfg, navigate }: Props) {
                 </div>
                 <div className={styles.taskMetaRow}>
                     {task.assignee_name ? (
-                        <div className={styles.taskAssignee}>
+                        <div 
+                            className={styles.taskAssignee} 
+                            style={{ cursor: 'pointer' }}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                navigate(`/workload/${task.assigned_to}`);
+                            }}
+                            title={`View ${task.assignee_name}'s profile`}
+                        >
                             <User size={12} />
                             {task.assignee_name}
                         </div>

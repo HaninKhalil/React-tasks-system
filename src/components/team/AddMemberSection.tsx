@@ -9,7 +9,7 @@ interface Props {
 export default function AddMemberSection({ team }: Props) {
     const { 
         allUsers, selectedUsersForTeam, setSelectedUsersForTeam, 
-        searchQueries, setSearchQueries, handleAddMembersToTeam 
+        searchQueries, setSearchQueries, handleAddMembersToTeam, updatingTeamId 
     } = useTeamManagement();
 
     const searchQuery = searchQueries[team.id] || '';
@@ -84,14 +84,15 @@ export default function AddMemberSection({ team }: Props) {
             </div>
             <button
                 onClick={() => handleAddMembersToTeam(team.id)}
-                disabled={!(selectedUsers?.length > 0)}
+                disabled={!(selectedUsers?.length > 0) || updatingTeamId === team.id}
                 className="btn btn-primary btn-full"
                 style={{ marginTop: 10 }}
             >
-                {selectedUsers.length > 0
-                    ? `Add ${selectedUsers.length} member${selectedUsers.length !== 1 ? 's' : ''}`
-                    : 'Select members to add'
-                }
+                {updatingTeamId === team.id ? `Processing ${selectedUsers.length} member${selectedUsers.length !== 1 ? 's' : ''}...` : (
+                    selectedUsers.length > 0
+                        ? `Add ${selectedUsers.length} member${selectedUsers.length !== 1 ? 's' : ''}`
+                        : 'Select members to add'
+                )}
             </button>
         </div>
     );

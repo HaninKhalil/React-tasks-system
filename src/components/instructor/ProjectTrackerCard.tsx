@@ -44,20 +44,10 @@ export default function ProjectTrackerCard({ project, index = 0 }: Props) {
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference - (progress / 100) * circumference;
 
-  // Mini line chart — points: [todo, inProgress, done]
-  const chartW = 180;
-  const chartH = 48;
-  const maxVal = Math.max(project.todoTasks, project.inProgressTasks, project.completedTasks, 1);
-  const pts = [
-    { x: 0,         y: project.todoTasks },
-    { x: chartW / 2, y: project.inProgressTasks },
-    { x: chartW,    y: project.completedTasks },
-  ];
-  const toSvg = (p: { x: number; y: number }) =>
-    `${p.x},${chartH - (p.y / maxVal) * (chartH - 8) - 4}`;
-  const polyline = pts.map(toSvg).join(' ');
-  // Filled area
-  const areaPath = `M${toSvg(pts[0])} L${toSvg(pts[1])} L${toSvg(pts[2])} L${chartW},${chartH} L0,${chartH} Z`;
+  const getPct = (val: number) => project.totalTasks > 0 ? (val / project.totalTasks) * 100 : 0;
+  const todoPct = getPct(project.todoTasks);
+  const progPct = getPct(project.inProgressTasks);
+  const donePct = getPct(project.completedTasks);
 
   return (
     <div className={styles.projectCard} style={{ background: palette.card }}>
@@ -74,37 +64,28 @@ export default function ProjectTrackerCard({ project, index = 0 }: Props) {
             {project.description ?? 'No description yet.'}
           </p>
 
-          {/* Mini line chart */}
+          {/* Horizontal Progress Bars */}
           <div className={styles.miniChartWrap}>
-            <svg width={chartW} height={chartH} viewBox={`0 0 ${chartW} ${chartH}`} style={{ overflow: 'visible' }}>
-              {/* Filled area under the line */}
-              <defs>
-                <linearGradient id={`grad-${index}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={palette.accent} stopOpacity="0.25" />
-                  <stop offset="100%" stopColor={palette.accent} stopOpacity="0.02" />
-                </linearGradient>
-              </defs>
-              <path d={areaPath} fill={`url(#grad-${index})`} />
-              {/* Line */}
-              <polyline
-                points={polyline}
-                fill="none"
-                stroke={palette.accent}
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              {/* Dots */}
-              {pts.map((p, i) => (
-                <circle key={i} cx={p.x} cy={parseFloat(toSvg(p).split(',')[1])} r="4"
-                  fill="#fff" stroke={palette.accent} strokeWidth="2" />
-              ))}
-            </svg>
-            {/* X-axis labels */}
-            <div className={styles.miniChartLabels}>
-              <span>Todo ({project.todoTasks})</span>
-              <span>In Progress ({project.inProgressTasks})</span>
-              <span>Done ({project.completedTasks})</span>
+            <div className={styles.barRow}>
+              <span className={styles.barLabel}>Todo</span>
+              <div className={styles.barTrack}>
+                <div className={`${styles.barFill} ${styles.barTodo}`} style={{ width: `${todoPct}%` }} />
+              </div>
+              <span className={styles.barValue}>{project.todoTasks}</span>
+            </div>
+            <div className={styles.barRow}>
+              <span className={styles.barLabel}>In Progress</span>
+              <div className={styles.barTrack}>
+                <div className={`${styles.barFill} ${styles.barInProgress}`} style={{ width: `${progPct}%` }} />
+              </div>
+              <span className={styles.barValue}>{project.inProgressTasks}</span>
+            </div>
+            <div className={styles.barRow}>
+              <span className={styles.barLabel}>Done</span>
+              <div className={styles.barTrack}>
+                <div className={`${styles.barFill} ${styles.barDone}`} style={{ width: `${donePct}%` }} />
+              </div>
+              <span className={styles.barValue}>{project.completedTasks}</span>
             </div>
           </div>
 

@@ -4,6 +4,7 @@ import { useInstructorManagementData } from '../hooks/useInstructorManagementDat
 import { downloadProjectsCSV } from '../services/exportService';
 import InstructorStats from '../components/instructor/InstructorStats';
 import ProjectTrackerCard from '../components/instructor/ProjectTrackerCard';
+import PageLoader from '../components/common/PageLoader';
 
 export default function InstructorManagement() {
   const {
@@ -15,13 +16,7 @@ export default function InstructorManagement() {
     loading
   } = useInstructorManagementData();
 
-  if (isLoading || loading) {
-    return (
-      <div className="loading-page">
-        <div className="loading-spinner" />
-      </div>
-    );
-  }
+  if (isLoading || loading) return <PageLoader message="Loading instructor overview..." />;
 
   if (error) {
     return (

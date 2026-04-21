@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Users, ChevronDown, Trash2 } from 'lucide-react';
 import styles from '../../styles/TeamManagement.module.css';
 import type { TeamWithMembers } from '../../hooks/useTeamManagementData';
@@ -11,8 +12,10 @@ interface Props {
 
 export default function TeamCard({ team }: Props) {
     const { 
-        user, isLeaderOfAny, toggleExpandTeam, handleDeleteTeam
+        user, isLeaderOfAny, toggleExpandTeam, handleDeleteTeam, updatingTeamId
     } = useTeamManagement();
+
+    const [confirmDelete, setConfirmDelete] = useState(false);
 
     return (
         <div className={styles.projectCard}>
@@ -24,7 +27,8 @@ export default function TeamCard({ team }: Props) {
                     <div>
                         <div className={styles.projectName}>{team.name}</div>
                         <div className={styles.projectMeta}>
-                            {team.teamMembers.length} member{team.teamMembers.length !== 1 ? 's' : ''}
+                            {team.teamMembers.length} member{team.teamMembers.length !== 1 ? 's' : ''} 
+                            {team.created_at && ` • Added ${new Date(team.created_at).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'})}`}
                         </div>
                     </div>
                 </div>
@@ -32,15 +36,26 @@ export default function TeamCard({ team }: Props) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     {user?.role === 'instructor' && (
                         <button 
-                            onClick={() => {
-                                if (window.confirm(`Delete team "${team.name}"? This action cannot be undone.`))
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                if (!confirmDelete) {
+                                    setConfirmDelete(true);
+                                    setTimeout(() => setConfirmDelete(false), 3000);
+                                } else {
                                     handleDeleteTeam(team.id);
-                            }} 
+                                    setConfirmDelete(false);
+                                }
+                            }}
                             className={`btn btn-sm ${styles.removeBtn}`}
                             title="Delete Team"
-                            style={{ zIndex: 10, position: 'relative' }}
+                            style={{ 
+                                zIndex: 10, position: 'relative', 
+                                backgroundColor: confirmDelete ? '#fee' : '',
+                                color: confirmDelete ? '#c53030' : ''
+                            }}
+                            disabled={updatingTeamId === team.id}
                         >
-                            <Trash2 size={16} />
+                            {confirmDelete ? <span style={{fontSize: 11, fontWeight: 'bold'}}>Confirm</span> : <Trash2 size={16} />}
                         </button>
                     )}
                     <button onClick={() => toggleExpandTeam(team.id)} style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}>

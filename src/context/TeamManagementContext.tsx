@@ -15,6 +15,9 @@ export interface TeamManagementContextValue {
     handleAddMembersToTeam: (id: string) => void;
     handleSetLeader: (teamId: string, memberId: string) => void;
     handleRemoveMember: (teamId: string, memberId: string) => void;
+    updatingTeamId: string | null;
+    toast: { message: string, type: 'success' | 'error' } | null;
+    setToast: (toast: { message: string, type: 'success' | 'error' } | null) => void;
 }
 
 const TeamManagementContext = createContext<TeamManagementContextValue | null>(null);

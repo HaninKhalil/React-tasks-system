@@ -4,6 +4,7 @@ import { updateUserProfile } from '../services/userService';
 import { uploadAvatar, updateAvatarUrl } from '../services/storageService';
 import { getInitials } from '../utils/taskUtils';
 import styles from '../styles/Profile.module.css';
+import PageLoader from '../components/common/PageLoader';
 
 export default function Profile() {
   const { user, loading, refreshUser } = useAuthContext();
@@ -15,9 +16,7 @@ export default function Profile() {
 
   const displayedFullName = fullName || user?.full_name || '';
 
-  if (loading || !user) {
-    return <div className={styles.loadingWrapper}>Loading profile...</div>;
-  }
+  if (loading || !user) return <PageLoader message="Opening your settings..." />;
 
   async function handleAvatarUpload(event: React.ChangeEvent<HTMLInputElement>) {
     if (!user) return;
@@ -125,9 +124,7 @@ export default function Profile() {
         {status && <div className={styles.statusMessage}>{status}</div>}
       </div>
 
-      <div className={styles.tipBox}>
-        <strong>Tip:</strong> Keep your profile up-to-date so your team knows who you are!
-      </div>
+
     </div>
   );
 }

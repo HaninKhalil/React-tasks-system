@@ -1,6 +1,7 @@
 import { useCreateTaskData } from '../hooks/useCreateTaskData';
 import CreateTaskForm from '../components/task/CreateTaskForm';
 import styles from '../styles/task-form/CreateTask.module.css';
+import PageLoader from '../components/common/PageLoader';
 
 interface CreateTaskProps {
     editTaskId?: string;
@@ -12,9 +13,7 @@ export default function CreateTask({ editTaskId }: CreateTaskProps) {
         error, permissionDenied, form, setForm, handleSubmit, navigate, isLeaderOfAny
     } = useCreateTaskData(editTaskId);
 
-    if (isLoading) {
-        return <div className={styles.loading}>Loading…</div>;
-    }
+    if (isLoading) return <PageLoader message="Setting up task form..." />;
 
     if (permissionDenied) {
         return (

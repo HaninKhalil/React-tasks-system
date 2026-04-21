@@ -14,6 +14,7 @@ import { getInitials } from '../../utils/taskUtils';
 import styles from '../../styles/InstructorDashboard.module.css';
 import { useClickOutside } from '../../hooks/useClickOutside';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
+import PageLoader from '../common/PageLoader';
 
 interface Props { user: AppUser; }
 
@@ -67,7 +68,7 @@ export default function InstructorDashboard({ user }: Props) {
         return () => { chartInst.current?.destroy(); };
     }, [loading, doneTasks, inProgTasks, todoTasks]);
 
-    if (loading) return <div className={styles.loadingWrap}><div className={styles.spinner} /></div>;
+    if (loading) return <PageLoader message="Organizing your dashboard..." />;
     if (error) return <div className={styles.error}>{error}</div>;
 
     return (

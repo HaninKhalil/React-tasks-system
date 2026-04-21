@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { TaskStatus } from '../types/task';
 import styles from '../styles/Board.module.css';
@@ -6,6 +7,9 @@ import BoardStats from '../components/board/BoardStats';
 import BoardFilter from '../components/board/BoardFilter';
 import KanbanCard from '../components/board/KanbanCard';
 import { STATUS_CONFIG } from '../constants/statusConfig';
+import { updateTask } from '../services/taskService';
+import Toast from '../components/task-detail/Toast';
+import PageLoader from '../components/common/PageLoader';
 
 export default function Board() {
     const navigate = useNavigate();
@@ -14,17 +18,45 @@ export default function Board() {
         tasks, tasksByStatus, progressStats,
         projectOptions, filterType, setFilterType,
         selectedProject, setSelectedProject, selectedStatus,
-        setSelectedStatus, isLoading, error, user
+        setSelectedStatus, searchQuery, setSearchQuery, 
+        isLoading, isUpdating, setIsUpdating, error, user, loadTasks, setTasks
     } = useBoardData();
 
+    const [toast, setToast] = useState<{message: string, type: 'success'|'error'} | null>(null);
 
-    if (isLoading) {
-        return (
-            <div className="loading-page">
-                <div className="loading-spinner" />
-            </div>
-        );
-    }
+    const handleDrop = async (e: React.DragEvent, newStatus: TaskStatus) => {
+        e.preventDefault();
+        if (isUpdating) return;
+
+        const taskId = e.dataTransfer.getData('taskId');
+        const oldStatus = e.dataTransfer.getData('oldStatus') as TaskStatus;
+        
+        if(!taskId || newStatus === oldStatus) return;
+        
+        const task = tasks.find(t => t.id === taskId);
+        if (!task) return;
+        
+        if (user?.role === 'student' && task.assigned_to !== user?.id) {
+            setToast({ message: "You don't have permission to move this task.", type: 'error' });
+            return;
+        }
+
+        setIsUpdating(true);
+        setTasks(prev => prev.map(t => t.id === taskId ? { ...t, status: newStatus } : t));
+        
+        try {
+            await updateTask(taskId, { status: newStatus });
+            setToast({ message: 'Task updated successfully', type: 'success' });
+        } catch (err: any) {
+            setTasks(prev => prev.map(t => t.id === taskId ? { ...t, status: oldStatus } : t));
+            setToast({ message: err.message || 'Error moving task', type: 'error' });
+        } finally {
+            setIsUpdating(false);
+        }
+    };
+
+
+    if (isLoading) return <PageLoader message="Loading your workspace..." />;
 
     const filterOptions: { key: any; label: string; count: number }[] = [
         { key: 'all' as const, label: 'All tasks', count: tasks.length },
@@ -39,7 +71,20 @@ export default function Board() {
                 <p className={styles.headerSubtitle}>Manage tasks across your projects</p>
             </div>
 
-            {error && <div className="form-error">{error}</div>}
+            {error && (
+                <div className="form-error" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span>{error}</span>
+                    <button onClick={loadTasks} className="btn-secondary" style={{ padding: '4px 8px', fontSize: '12px' }}>Retry</button>
+                </div>
+            )}
+            
+            {toast && (
+                <Toast 
+                    message={toast.message} 
+                    type={toast.type} 
+                    onClose={() => setToast(null)} 
+                />
+            )}
 
             <BoardStats stats={progressStats} />
 
@@ -52,6 +97,8 @@ export default function Board() {
                 setSelectedProject={setSelectedProject}
                 selectedStatus={selectedStatus}
                 setSelectedStatus={setSelectedStatus}
+                searchQuery={searchQuery}
+                setSearchQuery={setSearchQuery}
             />
 
             <div className={styles.kanbanGrid}>
@@ -60,7 +107,21 @@ export default function Board() {
                     const cfg = STATUS_CONFIG[status];
 
                     return (
-                        <div key={status}>
+                        <div 
+                            key={status}
+                            onDragOver={(e) => {
+                                e.preventDefault();
+                                e.currentTarget.style.backgroundColor = 'rgba(0,0,0,0.02)';
+                            }}
+                            onDragLeave={(e) => {
+                                e.currentTarget.style.backgroundColor = 'transparent';
+                            }}
+                            onDrop={(e) => {
+                                e.currentTarget.style.backgroundColor = 'transparent';
+                                handleDrop(e, status);
+                            }}
+                            style={{ transition: 'background-color 0.2s', borderRadius: '8px', paddingBottom: '20px' }}
+                        >
                             <div className={styles.columnHeader} style={{ borderBottom: `2px solid ${cfg.border}` }}>
                                 <span className={styles.columnDot} style={{ backgroundColor: cfg.dot }} />
                                 <h3 className={styles.columnTitle}>{cfg.label}</h3>
@@ -84,6 +145,8 @@ export default function Board() {
                                             task={task}
                                             cfg={cfg}
                                             navigate={navigate}
+                                            user={user!}
+                                            isUpdating={isUpdating}
                                         />
                                     ))
                                 )}

@@ -23,6 +23,17 @@ export async function getTasksByProjectId(projectId: string) {
     return data ?? [];
 }
 
+export async function getTasksByUserId(userId: string) {
+    const { data, error } = await supabase
+        .from('tasks')
+        .select('id, title, description, status, project_id, assigned_to, due_date, created_at, projects(id, name)')
+        .eq('assigned_to', userId)
+        .order('due_date', { ascending: true, nullsFirst: false });
+        
+    if (error) throw error;
+    return data ?? [];
+}
+
 export async function getTaskById(taskId: string) {
     const { data, error } = await supabase
         .from('tasks')

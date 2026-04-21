@@ -382,16 +382,61 @@
   margin-top: 2px;
 }
 
-/* Mini line chart inside project card */
+/* Horizontal progress bars inside project card */
 .miniChartWrap {
-  margin: 4px 0 16px;
+  margin: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.miniChartLabels {
+.barRow {
   display: flex;
-  justify-content: space-between;
-  margin-top: 6px;
-  font-size: 10px;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
   font-weight: 600;
+}
+
+.barLabel {
+  width: 70px;
   color: var(--color-text-secondary);
-}
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.barTrack {
+  flex: 1;
+  height: 6px;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.barValue {
+  width: 50px;
+  text-align: right;
+  color: var(--color-text-primary);
+  font-family: var(--font-display);
+  font-size: 13px;
+}
+
+/* Status Gradients */
+.barTodo {
+  background: linear-gradient(90deg, #94a3b8 0%, #64748b 100%);
+}
+
+.barInProgress {
+  background: linear-gradient(90deg, #fbbf24 0%, #f59e0b 100%);
+}
+
+.barDone {
+  background: linear-gradient(90deg, #34d399 0%, #10b981 100%);
+}
+
