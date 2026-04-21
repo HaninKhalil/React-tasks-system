@@ -30,6 +30,7 @@ export type TeamMemberCard = {
   full_name: string | null;
   email: string;
   team_role: string;
+  avatar: string | null;
 };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -133,6 +134,7 @@ export function useProjectDetailData(id: string | undefined) {
           full_name: m.users?.full_name ?? null,
           email: m.users?.email ?? '',
           team_role: m.team_role,
+          avatar: m.users?.avatar ?? null,
         }));
 
         if (!cancelled) {

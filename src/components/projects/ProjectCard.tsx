@@ -34,9 +34,11 @@ export default function ProjectCard({ project: p, viewMode, isSelected, onSelect
                     <div
                         key={m.id}
                         className={styles.pcAv}
-                        style={{ background: color, marginLeft: mi > 0 ? -6 : 0 }}
+                        style={{ background: m.avatar ? 'transparent' : color, marginLeft: mi > 0 ? -6 : 0 }}
                     >
-                        {getInitials(m.full_name ?? '?')}
+                        {m.avatar
+                            ? <img src={m.avatar} alt={m.full_name ?? ''} style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
+                            : getInitials(m.full_name ?? '?')}
                     </div>
                 ))}
             </div>

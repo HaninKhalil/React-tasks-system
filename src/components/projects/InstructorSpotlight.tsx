@@ -9,6 +9,7 @@ import styles from '../../styles/Projects.module.css';
 interface MemberStat {
     id: string;
     full_name: string | null;
+    avatar: string | null;
     todo: number;
     in_progress: number;
     done: number;
@@ -45,11 +46,12 @@ export default function InstructorSpotlight({ project }: Props) {
 
         const { data: memberRows } = await supabase
             .from('team_members')
-            .select('user_id, users(id, full_name)')
+            .select('user_id, users(id, full_name, avatar)')
             .eq('team_id', p.team_id);
 
         const userIds = (memberRows ?? []).map((m: any) => m.user_id);
         const nameMap = new Map((memberRows ?? []).map((m: any) => [m.user_id, m.users?.full_name ?? null]));
+        const avatarMap = new Map((memberRows ?? []).map((m: any) => [m.user_id, m.users?.avatar ?? null]));
 
         const { data: tasks } = await supabase
             .from('tasks')
@@ -60,7 +62,7 @@ export default function InstructorSpotlight({ project }: Props) {
 
         const statsMap: Record<string, MemberStat> = {};
         userIds.forEach(uid => {
-            statsMap[uid] = { id: uid, full_name: nameMap.get(uid) ?? null, todo: 0, in_progress: 0, done: 0 };
+            statsMap[uid] = { id: uid, full_name: nameMap.get(uid) ?? null, avatar: avatarMap.get(uid) ?? null, todo: 0, in_progress: 0, done: 0 };
         });
 
         allTasks.forEach(t => {
@@ -169,8 +171,10 @@ export default function InstructorSpotlight({ project }: Props) {
                                     const mPct = total > 0 ? Math.round((m.done / total) * 100) : 0;
                                     return (
                                         <div key={m.id} className={styles.memberRow}>
-                                            <div className={styles.memberRowAv} style={{ background: color }}>
-                                                {getInitials(m.full_name ?? '?')}
+                                            <div className={styles.memberRowAv} style={{ background: m.avatar ? 'transparent' : color }}>
+                                                {m.avatar
+                                                    ? <img src={m.avatar} alt={m.full_name ?? ''} style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
+                                                    : getInitials(m.full_name ?? '?')}
                                             </div>
                                             <div className={styles.memberRowInfo}>
                                                 <div className={styles.memberRowName}>

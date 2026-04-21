@@ -7,6 +7,7 @@ interface TeamMember {
   full_name: string | null;
   email: string;
   team_role: string;
+  avatar: string | null;
 }
 
 interface Task {
@@ -62,7 +63,11 @@ export default function TeamSidebar({
                 }}
                 style={{ cursor: userRole === 'instructor' || isLeader ? 'pointer' : 'default' }}
               >
-                <div className={styles.memberAvatar}>{initials}</div>
+                <div className={styles.memberAvatar}>
+                  {member.avatar
+                    ? <img src={member.avatar} alt={name} style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
+                    : initials}
+                </div>
                 <div className={styles.memberInfo}>
                   <div className={styles.memberName}>{name}</div>
                   <div className={styles.memberRole}>

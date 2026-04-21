@@ -13,7 +13,7 @@ import {
 import { getStudents, getUsersByIds } from '../services/userService';
 import type { AppUser } from '../types/auth';
 
-export interface TeamMember extends Pick<AppUser, 'id' | 'full_name' | 'email'> {
+export interface TeamMember extends Pick<AppUser, 'id' | 'full_name' | 'email' | 'avatar'> {
     team_role: string;
 }
 
@@ -29,6 +29,7 @@ export interface AllUsers {
     id: string;
     full_name: string | null;
     email: string;
+    avatar: string | null;
 }
 
 export function useTeamManagementData() {

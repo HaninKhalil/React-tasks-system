@@ -29,7 +29,9 @@ export default function TeamMemberItem({ teamId, member }: Props) {
                 title={`View ${name}'s profile`}
             >
                 <div className={`${styles.memberAvatar} ${isLeader ? styles.memberAvatarLeader : ''}`}>
-                    {isLeader ? '👑' : initials}
+                    {isLeader ? '👑' : member.avatar
+                        ? <img src={member.avatar} alt={name} style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
+                        : initials}
                 </div>
                 <div style={{ minWidth: 0, flex: 1 }}>
                     <div className={styles.memberName}>{name}</div>

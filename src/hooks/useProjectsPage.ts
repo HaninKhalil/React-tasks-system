@@ -6,7 +6,7 @@ import type { Project } from '../types/project';
 export interface ProjectWithTasks extends Project {
     tasks: { id: string; status: string; due_date: string | null }[];
     team_name: string | null;
-    members: { id: string; full_name: string | null }[];
+    members: { id: string; full_name: string | null; avatar: string | null }[];
     colorIdx: number;
 }
 
@@ -100,7 +100,7 @@ export function useProjectsPage() {
                 rawProjects.map(async (p, idx) => {
                     const { data: memberData } = await supabase
                         .from('team_members')
-                        .select('user_id, users(id, full_name)')
+                        .select('user_id, users(id, full_name, avatar)')
                         .eq('team_id', p.team_id);
 
                     return {
@@ -110,6 +110,7 @@ export function useProjectsPage() {
                         members: (memberData ?? []).map((m: any) => ({
                             id: m.user_id,
                             full_name: m.users?.full_name ?? null,
+                            avatar: m.users?.avatar ?? null,
                         })),
                         colorIdx: idx,
                     };

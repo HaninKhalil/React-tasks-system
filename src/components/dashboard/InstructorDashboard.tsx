@@ -199,7 +199,11 @@ export default function InstructorDashboard({ user }: Props) {
                             <tr key={`${m.id}-${i}`}>
                                 <td>
                                     <div className={styles.memberCell}>
-                                        <div className={styles.memberAv}>{getInitials(m.full_name)}</div>
+                                        <div className={styles.memberAv}>
+                                            {m.avatar
+                                                ? <img src={m.avatar} alt="" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
+                                                : getInitials(m.full_name)}
+                                        </div>
                                         <span>
                                             <strong className={styles.teamTag}>{m.team_name}</strong>
                                             {' · '}{m.full_name ?? 'Unknown'}

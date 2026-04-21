@@ -37,7 +37,7 @@ export async function fetchAllStudents() {
 export async function getStudents() {
     const { data, error } = await supabase
         .from('users')
-        .select('id, full_name, email')
+        .select('id, full_name, email, avatar')
         .eq('role', 'student');
 
     if (error) throw error;

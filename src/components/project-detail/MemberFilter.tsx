@@ -6,6 +6,7 @@ interface TeamMember {
   full_name: string | null;
   email: string;
   team_role: string;
+  avatar: string | null;
 }
 
 interface MemberFilterProps {
@@ -42,7 +43,11 @@ export default function MemberFilter({
             onClick={() => onSelectMember(active ? null : m.id)}
             title={name}
           >
-            <span className={styles.memberFilterAv}>{initials}</span>
+            <span className={styles.memberFilterAv}>
+              {m.avatar
+                ? <img src={m.avatar} alt={name} style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
+                : initials}
+            </span>
             <span className={styles.memberFilterName}>{name.split(' ')[0]}</span>
             {m.team_role === 'leader' && <span className={styles.leaderDot} />}
           </button>
