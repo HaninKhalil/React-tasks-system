@@ -1,6 +1,7 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useUserProfileData } from '../hooks/useUserProfileData';
+import { useAuthContext } from '../context/AuthContext';
 import Toast from '../components/task-detail/Toast';
 import { isDueDateOverdue } from '../utils';
 import StatCard from '../components/dashboard/StatCard';
@@ -13,6 +14,9 @@ import BackButton from '../components/common/BackButton';
 export default function UserWorkload() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const { user: currentUser } = useAuthContext();
+    const isSelfView = currentUser?.id === id;
+    const [selectedTeamId, setSelectedTeamId] = useState<string | null>(null);
     const {
         isLoading,
         error,
@@ -23,6 +27,20 @@ export default function UserWorkload() {
         userTasks,
         loadProfile
     } = useUserProfileData(id);
+
+    const taskCountByTeam = useMemo(() => {
+        const map: Record<string, number> = {};
+        userTasks.forEach(task => {
+            const tid = (task.projects as any)?.team_id;
+            if (tid) map[tid] = (map[tid] || 0) + 1;
+        });
+        return map;
+    }, [userTasks]);
+
+    const filteredTasks = useMemo(() => {
+        if (!selectedTeamId) return userTasks;
+        return userTasks.filter(t => (t.projects as any)?.team_id === selectedTeamId);
+    }, [userTasks, selectedTeamId]);
 
     const metrics = useMemo(() => {
         if (!userTasks) return { total: 0, done: 0, overdue: 0 };
@@ -54,7 +72,7 @@ export default function UserWorkload() {
 
     return (
         <div className={`${styles.container} animate-fade-up`}>
-            <BackButton />
+            {!isSelfView && <BackButton />}
 
             {/* Profile Hero Banner */}
             <div className={`${styles.profileHero} animate-fade-up`}>
@@ -68,8 +86,8 @@ export default function UserWorkload() {
                         </div>
                     )}
                     <div className={styles.heroInfo}>
-                        <p className={styles.heroGreeting}>User Overview</p>
-                        <h1 className={styles.heroName}>{userProfile.full_name || 'Anonymous User'}</h1>
+                        <p className={styles.heroGreeting}>{isSelfView ? 'My Overview' : 'User Overview'}</p>
+                        <h1 className={styles.heroName}>{isSelfView ? (userProfile.full_name?.split(' ')[0] ?? 'Hey') + ', here\'s your workload' : (userProfile.full_name || 'Anonymous User')}</h1>
                         <div className={styles.heroMeta}>
                             <span>{userProfile.email}</span>
                             <span className={styles.heroDivider}>·</span>
@@ -97,20 +115,36 @@ export default function UserWorkload() {
                 {/* My Teams */}
                 <div className="delay-3">
                     <h3 className={styles.sectionTitle}>
-                        <Users size={18} /> Teams Presence
+                        <Users size={18} /> {isSelfView ? 'My Teams' : 'Teams Presence'}
                     </h3>
                     {userTeams.length === 0 ? (
-                        <p style={{ color: 'var(--color-text-secondary)', fontSize: '14px' }}>No active team memberships.</p>
+                        <p style={{ color: 'var(--color-text-secondary)', fontSize: '14px' }}>{isSelfView ? "You're not part of any team yet." : 'No active team memberships.'}</p>
                     ) : (
                         <div className={styles.teamList}>
-                            {userTeams.map(ts => (
-                                <div key={ts.team_id} className={styles.teamCard}>
-                                    <span style={{ fontWeight: 600 }}>{ts.teams?.name || 'Unknown Team'}</span>
-                                    <span className={styles.teamRole} style={{ background: ts.team_role === 'leader' ? '#fef3c7' : '#f1f5f9', color: ts.team_role === 'leader' ? '#b45309' : '#475569' }}>
-                                        {ts.team_role}
-                                    </span>
-                                </div>
-                            ))}
+                            {userTeams.map(ts => {
+                                const isActive = selectedTeamId === ts.team_id;
+                                const count = taskCountByTeam[ts.team_id] ?? 0;
+                                return (
+                                    <div
+                                        key={ts.team_id}
+                                        className={`${styles.teamCard} ${styles.teamCardClickable} ${isActive ? styles.teamCardActive : ''}`}
+                                        onClick={() => setSelectedTeamId(isActive ? null : ts.team_id)}
+                                        title={isActive ? 'Click to clear filter' : 'Click to filter tasks'}
+                                    >
+                                        <span style={{ fontWeight: 600 }}>{ts.teams?.name || 'Unknown Team'}</span>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                            {count > 0 && (
+                                                <span className={`${styles.teamTaskCount} ${isActive ? styles.teamTaskCountActive : ''}`}>
+                                                    {count} task{count !== 1 ? 's' : ''}
+                                                </span>
+                                            )}
+                                            <span className={styles.teamRole} style={{ background: ts.team_role === 'leader' ? '#fef3c7' : '#f1f5f9', color: ts.team_role === 'leader' ? '#b45309' : '#475569' }}>
+                                                {ts.team_role}
+                                            </span>
+                                        </div>
+                                    </div>
+                                );
+                            })}
                         </div>
                     )}
                 </div>
@@ -118,15 +152,26 @@ export default function UserWorkload() {
                 {/* Assigned Tasks */}
                 <div className="delay-4">
                     <h3 className={styles.sectionTitle}>
-                        <FolderOpen size={18} /> Current Workload
+                        <FolderOpen size={18} />
+                        {isSelfView ? 'My Tasks' : 'Current Workload'}
+                        {selectedTeamId && (
+                            <span className={styles.filterBadge}>
+                                {userTeams.find(t => t.team_id === selectedTeamId)?.teams?.name}
+                                <button className={styles.filterClear} onClick={() => setSelectedTeamId(null)} title="Clear filter">×</button>
+                            </span>
+                        )}
                     </h3>
-                    {userTasks.length === 0 ? (
+                    {filteredTasks.length === 0 ? (
                         <div className="empty-state" style={{ padding: '2rem', background: 'var(--card-glass)', borderRadius: 'var(--radius-lg)' }}>
-                            <p style={{ color: 'var(--color-text-secondary)' }}>No tasks currently assigned to this user.</p>
+                            <p style={{ color: 'var(--color-text-secondary)' }}>
+                                {selectedTeamId
+                                    ? 'No tasks for this team.'
+                                    : isSelfView ? "You have no tasks assigned yet — enjoy the quiet!" : 'No tasks currently assigned to this user.'}
+                            </p>
                         </div>
                     ) : (
                         <div className={styles.taskList}>
-                            {userTasks.map(task => (
+                            {filteredTasks.map(task => (
                                 <div key={task.id} className={styles.taskItem} onClick={() => navigate(`/tasks/${task.id}`)}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                                         <div>

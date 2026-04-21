@@ -215,6 +215,65 @@
     text-transform: uppercase;
 }
 
+.teamCardClickable {
+    cursor: pointer;
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+
+.teamCardClickable:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.teamCardActive {
+    border-color: var(--color-primary, #6366f1);
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.18), var(--shadow-sm);
+}
+
+.teamTaskCount {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.teamTaskCountActive {
+    background: rgba(99, 102, 241, 0.12);
+    color: var(--color-primary, #6366f1);
+}
+
+.filterBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px 3px 12px;
+    border-radius: var(--radius-full);
+    background: rgba(99, 102, 241, 0.10);
+    color: var(--color-primary, #6366f1);
+    border: 1px solid rgba(99, 102, 241, 0.22);
+    font-family: var(--font-body);
+}
+
+.filterClear {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1;
+    color: var(--color-primary, #6366f1);
+    padding: 0 2px;
+    opacity: 0.7;
+    transition: opacity var(--transition);
+}
+
+.filterClear:hover {
+    opacity: 1;
+}
+
 .taskList {
     display: flex;
     flex-direction: column;

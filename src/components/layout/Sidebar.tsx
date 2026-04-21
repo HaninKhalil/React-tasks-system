@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
     LayoutDashboard, FolderOpen, FolderPlus, LayoutGrid, ClipboardList,
-    Users, GraduationCap, User, LogOut, ChevronDown, Shield, Inbox,
+    Users, GraduationCap, User, LogOut, ChevronDown, Shield, Inbox, Activity,
 } from 'lucide-react';
 import { useAuthContext } from '../../context/AuthContext';
 import { signOut } from '../../services/authService';
@@ -169,6 +169,16 @@ export default function Sidebar() {
                                 {isExpanded && <span className={styles.sectionLabel}>Manage</span>}
 
                                 <NavItem to="/tasks/new" icon={<ClipboardList size={17} />} label="New task" />
+                            </>
+                        )}
+
+                        {/* Overview — student & leader only */}
+                        {user.role === 'student' && (
+                            <>
+                                <div className={styles.divider} />
+                                {isExpanded && <span className={styles.sectionLabel}>My Space</span>}
+
+                                <NavItem to={`/workload/${user.id}`} icon={<Activity size={17} />} label="Overview" />
                             </>
                         )}
                     </>

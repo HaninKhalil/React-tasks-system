@@ -1,5 +1,3 @@
-import React from 'react';
-
 interface PageLoaderProps {
     variant?: 'page' | 'inline';
     message?: string;
