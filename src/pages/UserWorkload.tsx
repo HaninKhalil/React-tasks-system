@@ -28,6 +28,10 @@ export default function UserWorkload() {
         loadProfile
     } = useUserProfileData(id);
 
+    const validTeams = useMemo(() => {
+        return userTeams.filter(ts => ts.teams);
+    }, [userTeams]);
+
     const taskCountByTeam = useMemo(() => {
         const map: Record<string, number> = {};
         userTasks.forEach(task => {
@@ -97,7 +101,7 @@ export default function UserWorkload() {
                 </div>
                 <div className={styles.heroStatsPill}>
                     <div className={styles.heroPillItem}>
-                        <span className={styles.heroPillVal}>{userTeams.length}</span>
+                        <span className={styles.heroPillVal}>{validTeams.length}</span>
                         <span className={styles.heroPillLabel}>Teams</span>
                     </div>
                 </div>
@@ -117,34 +121,34 @@ export default function UserWorkload() {
                     <h3 className={styles.sectionTitle}>
                         <Users size={18} /> {isSelfView ? 'My Teams' : 'Teams Presence'}
                     </h3>
-                    {userTeams.length === 0 ? (
+                    {validTeams.length === 0 ? (
                         <p style={{ color: 'var(--color-text-secondary)', fontSize: '14px' }}>{isSelfView ? "You're not part of any team yet." : 'No active team memberships.'}</p>
                     ) : (
                         <div className={styles.teamList}>
-                            {userTeams.map(ts => {
-                                const isActive = selectedTeamId === ts.team_id;
-                                const count = taskCountByTeam[ts.team_id] ?? 0;
-                                return (
-                                    <div
-                                        key={ts.team_id}
-                                        className={`${styles.teamCard} ${styles.teamCardClickable} ${isActive ? styles.teamCardActive : ''}`}
-                                        onClick={() => setSelectedTeamId(isActive ? null : ts.team_id)}
-                                        title={isActive ? 'Click to clear filter' : 'Click to filter tasks'}
-                                    >
-                                        <span style={{ fontWeight: 600 }}>{ts.teams?.name || 'Unknown Team'}</span>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                            {count > 0 && (
-                                                <span className={`${styles.teamTaskCount} ${isActive ? styles.teamTaskCountActive : ''}`}>
-                                                    {count} task{count !== 1 ? 's' : ''}
+                            {validTeams.map(ts => {
+                                    const isActive = selectedTeamId === ts.team_id;
+                                    const count = taskCountByTeam[ts.team_id] ?? 0;
+                                    return (
+                                        <div
+                                            key={ts.team_id}
+                                            className={`${styles.teamCard} ${styles.teamCardClickable} ${isActive ? styles.teamCardActive : ''}`}
+                                            onClick={() => setSelectedTeamId(isActive ? null : ts.team_id)}
+                                            title={isActive ? 'Click to clear filter' : 'Click to filter tasks'}
+                                        >
+                                            <span style={{ fontWeight: 600 }}>{ts.teams?.name || 'Unknown Team'}</span>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                {count > 0 && (
+                                                    <span className={`${styles.teamTaskCount} ${isActive ? styles.teamTaskCountActive : ''}`}>
+                                                        {count} task{count !== 1 ? 's' : ''}
+                                                    </span>
+                                                )}
+                                                <span className={styles.teamRole} style={{ background: ts.team_role === 'leader' ? '#fef3c7' : '#f1f5f9', color: ts.team_role === 'leader' ? '#b45309' : '#475569' }}>
+                                                    {ts.team_role}
                                                 </span>
-                                            )}
-                                            <span className={styles.teamRole} style={{ background: ts.team_role === 'leader' ? '#fef3c7' : '#f1f5f9', color: ts.team_role === 'leader' ? '#b45309' : '#475569' }}>
-                                                {ts.team_role}
-                                            </span>
+                                            </div>
                                         </div>
-                                    </div>
-                                );
-                            })}
+                                    );
+                                })}
                         </div>
                     )}
                 </div>
@@ -156,7 +160,7 @@ export default function UserWorkload() {
                         {isSelfView ? 'My Tasks' : 'Current Workload'}
                         {selectedTeamId && (
                             <span className={styles.filterBadge}>
-                                {userTeams.find(t => t.team_id === selectedTeamId)?.teams?.name}
+                                {validTeams.find(t => t.team_id === selectedTeamId)?.teams?.name}
                                 <button className={styles.filterClear} onClick={() => setSelectedTeamId(null)} title="Clear filter">×</button>
                             </span>
                         )}

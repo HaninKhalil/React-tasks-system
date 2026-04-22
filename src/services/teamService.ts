@@ -38,7 +38,9 @@ export async function getUserTeamMemberships(userId: string) {
         .eq('user_id', userId);
 
     if (error) throw error;
-    return data ?? [];
+    // Filter out memberships for teams that may have been deleted (ghost memberships)
+    const memberships = data ?? [];
+    return memberships.filter((m: any) => m.teams !== null);
 }
 
 export async function getTeamMembers(teamId: string) {
