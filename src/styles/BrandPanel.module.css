@@ -7,6 +7,7 @@
   align-items: center;
   justify-content: flex-start;
   padding: 48px 48px 0;
+  animation: slideInLeft 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (min-width: 900px) {
@@ -130,4 +131,36 @@
   height: 6px;
   border-radius: 3px;
   background: rgba(255, 255, 255, 0.88);
+}
+
+/* ── Entry animations ── */
+.animateBrand {
+  animation: fadeDown 0.45s ease both 0.25s;
+}
+
+.animateText {
+  animation: fadeUp 0.5s ease both 0.15s;
+}
+
+.animateDots {
+  animation: fadeUp 0.4s ease both 0.55s;
+}
+
+.animateIllu {
+  animation: fadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both 0.35s;
+}
+
+/* ── Typing cursor ── */
+.cursor {
+  display: inline-block;
+  font-style: normal;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.9);
+  margin-left: 1px;
+  opacity: 0;
+  transition: opacity 0.08s;
+}
+
+.cursorVisible {
+  opacity: 1;
 }

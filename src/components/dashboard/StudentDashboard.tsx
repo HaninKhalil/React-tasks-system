@@ -41,7 +41,7 @@ export default function StudentDashboard({ user }: Props) {
     return (
         <div className={styles.page}>
 
-            <div className="animate-fade-in">
+            <div className={`animate-fade-in ${styles.topSection}`}>
                 <div className={styles.topbar}>
                     <div>
                         <p className={styles.topbarDate}>
