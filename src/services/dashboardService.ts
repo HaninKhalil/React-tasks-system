@@ -1,15 +1,17 @@
 import { supabase } from '../lib/supabaseClient';
 import type { Task } from '../types/task';
 import type { Notification } from '../types/notification';
+import { isRunningProject } from '../utils/projectFilters';
 
 export async function fetchStudentTasks(userId: string) {
     const { data, error } = await supabase
         .from('tasks')
-        .select('*')
+        .select('*, projects(status, due_date)')
         .eq('assigned_to', userId)
         .order('due_date', { ascending: true });
 
-    return { data: data as Task[] | null, error };
+    const filtered = (data ?? []).filter((task: any) => isRunningProject(task.projects));
+    return { data: filtered as Task[] | null, error };
 }
 
 export async function fetchStudentProjects(userId: string) {
@@ -27,7 +29,7 @@ export async function fetchStudentProjects(userId: string) {
         .select(`*, tasks (id, status)`)
         .in('team_id', teamIds);
 
-    return { data, error };
+    return { data: (data ?? []).filter(isRunningProject), error };
 }
 
 export async function fetchUserNotifications(userId: string) {

@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabaseClient';
+import { isRunningProject } from '../utils/projectFilters';
 
 export async function fetchAllProjects(instructorId?: string) {
     let query = supabase
@@ -10,7 +11,7 @@ export async function fetchAllProjects(instructorId?: string) {
     }
 
     const { data, error } = await query;
-    return { data, error };
+    return { data: (data ?? []).filter(isRunningProject), error };
 }
 
 export async function fetchAllTeams(instructorId?: string) {
@@ -50,11 +51,21 @@ export async function fetchAllMemberActivity(instructorId?: string) {
     const teamIds = instructorTeams.map(t => t.id);
     const teamNameMap = new Map(instructorTeams.map(t => [t.id, t.name]));
 
+    const { data: projects } = await supabase
+        .from('projects')
+        .select('id, team_id, status, due_date')
+        .in('team_id', teamIds);
+
+    const activeProjects = (projects ?? []).filter(isRunningProject);
+    const activeProjectIds = activeProjects.map((p: any) => p.id);
+    if (activeProjectIds.length === 0) return { data: [], error: null };
+    const activeTeamIds = new Set(activeProjects.map((p: any) => p.team_id));
+
     // Step 2 — get members only from those teams
     const { data: members, error: membersError } = await supabase
         .from('team_members')
         .select('user_id, team_id, users(id, full_name, avatar)')
-        .in('team_id', teamIds);
+        .in('team_id', Array.from(activeTeamIds));
 
     if (membersError || !members) return { data: [], error: membersError };
 
@@ -64,7 +75,8 @@ export async function fetchAllMemberActivity(instructorId?: string) {
     const { data: tasks } = await supabase
         .from('tasks')
         .select('assigned_to, status')
-        .in('assigned_to', userIds);
+        .in('assigned_to', userIds)
+        .in('project_id', activeProjectIds);
 
     const result = members.map((m: any) => ({
         id: m.user_id,

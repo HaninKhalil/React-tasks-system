@@ -191,6 +191,21 @@
   margin-bottom: 16px;
 }
 
+.dueDateChipOverdue {
+  background: rgba(197, 48, 48, 0.08);
+  color: #C53030;
+}
+
+.completedBannerOverdue {
+  background: rgba(197, 48, 48, 0.08);
+  color: #C53030;
+  border-color: rgba(197, 48, 48, 0.35);
+}
+
+.completedBannerOverdue .completedBannerMeta {
+  color: rgba(197, 48, 48, 0.75);
+}
+
 .markCompleteBtn {
   display: inline-flex;
   align-items: center;

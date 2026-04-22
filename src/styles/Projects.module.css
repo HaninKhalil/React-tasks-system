@@ -275,6 +275,20 @@
     white-space: nowrap;
 }
 
+.overdueBadge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    background: rgba(197, 48, 48, 0.1);
+    color: #C53030;
+    border: 1px solid rgba(197, 48, 48, 0.35);
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
 .pcTeam {
     font-size: 11px;
     color: var(--color-text-secondary);

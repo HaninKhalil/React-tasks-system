@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabaseClient';
+import { isRunningProject } from '../utils/projectFilters';
 
 export async function fetchLeaderTeams(userId: string) {
     const { data, error } = await supabase
@@ -14,7 +15,23 @@ export async function fetchLeaderTeams(userId: string) {
         name: m.teams?.name ?? null,
     }));
 
-    return { data: teams, error: null };
+    const teamIds = teams.map(t => t.id);
+    if (!teamIds.length) return { data: [], error: null };
+
+    const { data: projects, error: projectsError } = await supabase
+        .from('projects')
+        .select('team_id, status, due_date')
+        .in('team_id', teamIds);
+
+    if (projectsError) return { data: [], error: projectsError };
+
+    const activeTeamIds = new Set(
+        (projects ?? [])
+            .filter(isRunningProject)
+            .map((project: any) => project.team_id)
+    );
+
+    return { data: teams.filter(team => activeTeamIds.has(team.id)), error: null };
 }
 
 export async function fetchLeaderProjects(userId: string) {
@@ -27,7 +44,7 @@ export async function fetchLeaderProjects(userId: string) {
         .select('*, tasks(id, status, assigned_to, due_date, title)')
         .in('team_id', teamIds);
 
-    return { data, error };
+    return { data: (data ?? []).filter(isRunningProject), error };
 }
 
 export async function fetchTeamMembersWithTasks(teamId: string) {
@@ -40,10 +57,19 @@ export async function fetchTeamMembersWithTasks(teamId: string) {
 
     const userIds = members.map((m: any) => m.user_id);
 
+    const { data: projects } = await supabase
+        .from('projects')
+        .select('id, status, due_date')
+        .eq('team_id', teamId);
+
+    const activeProjectIds = (projects ?? []).filter(isRunningProject).map((p: any) => p.id);
+    if (activeProjectIds.length === 0) return { data: [], error: null };
+
     const { data: tasks } = await supabase
         .from('tasks')
         .select('assigned_to, status')
-        .in('assigned_to', userIds);
+        .in('assigned_to', userIds)
+        .in('project_id', activeProjectIds);
 
     const result = members.map((m: any) => ({
         id: m.user_id,
@@ -65,12 +91,13 @@ export async function fetchRecentActivity(userId: string) {
 
     const { data: projects } = await supabase
         .from('projects')
-        .select('id')
+        .select('id, status, due_date')
         .in('team_id', teamIds);
 
-    if (!projects?.length) return { data: [], error: null };
+    const activeProjects = (projects ?? []).filter(isRunningProject);
+    if (!activeProjects.length) return { data: [], error: null };
 
-    const projectIds = projects.map(p => p.id);
+    const projectIds = activeProjects.map((p: any) => p.id);
 
     const { data, error } = await supabase
         .from('tasks')
@@ -90,14 +117,15 @@ export async function fetchAllLeaderTasksEnriched(userId: string) {
 
     const { data: projects } = await supabase
         .from('projects')
-        .select('id, name')
+        .select('id, name, status, due_date')
         .in('team_id', teamIds);
 
-    if (!projects?.length) return { data: [], error: null };
+    const activeProjects = (projects ?? []).filter(isRunningProject);
+    if (!activeProjects.length) return { data: [], error: null };
 
-    const projectIds = projects.map(p => p.id);
+    const projectIds = activeProjects.map((p: any) => p.id);
     const projectMap: Record<string, string> = {};
-    projects.forEach(p => { projectMap[p.id] = p.name; });
+    activeProjects.forEach((p: any) => { projectMap[p.id] = p.name; });
 
     const { data, error } = await supabase
         .from('tasks')

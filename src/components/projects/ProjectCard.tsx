@@ -11,6 +11,15 @@ interface Props {
     isInstructor: boolean;
 }
 
+function isPastDue(dateStr: string | null) {
+    if (!dateStr) return false;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const due = new Date(dateStr);
+    due.setHours(0, 0, 0, 0);
+    return due < today;
+}
+
 export default function ProjectCard({ project: p, viewMode, isSelected, onSelect, isInstructor }: Props) {
     const navigate = useNavigate();
     const color = PROJECT_COLORS[p.colorIdx % PROJECT_COLORS.length];
@@ -22,6 +31,7 @@ export default function ProjectCard({ project: p, viewMode, isSelected, onSelect
     const pct = total > 0 ? Math.round((done / total) * 100) : 0;
     const initials = getInitials(p.name);
     const isCompleted = p.status === 'completed';
+    const isOverdueCompletion = isCompleted && isPastDue(p.due_date);
 
     function handleClick() {
         if (isInstructor) {
@@ -67,7 +77,11 @@ export default function ProjectCard({ project: p, viewMode, isSelected, onSelect
                 <div className={styles.pcListInfo}>
                     <div className={styles.pcName}>
                         {p.name}
-                        {isCompleted && <span className={styles.completedBadge} style={{ background: `${completedAccent}1A`, color: completedAccent, borderColor: `${completedAccent}66` }}>Completed</span>}
+                        {isCompleted && (
+                        isOverdueCompletion
+                            ? <span className={styles.overdueBadge}>Overdue</span>
+                            : <span className={styles.completedBadge} style={{ background: `${completedAccent}1A`, color: completedAccent, borderColor: `${completedAccent}66` }}>Completed</span>
+                    )}
                     </div>
                     <div className={styles.pcTeam}>{p.team_name}</div>
                 </div>
@@ -90,7 +104,11 @@ export default function ProjectCard({ project: p, viewMode, isSelected, onSelect
                     <div>
                         <div className={styles.pcName}>
                             {p.name}
-                            {isCompleted && <span className={styles.completedBadge} style={{ background: `${completedAccent}1A`, color: completedAccent, borderColor: `${completedAccent}66` }}>Completed</span>}
+                            {isCompleted && (
+                        isOverdueCompletion
+                            ? <span className={styles.overdueBadge}>Overdue</span>
+                            : <span className={styles.completedBadge} style={{ background: `${completedAccent}1A`, color: completedAccent, borderColor: `${completedAccent}66` }}>Completed</span>
+                    )}
                         </div>
                         <div className={styles.pcTeam}>{p.team_name}</div>
                     </div>
@@ -125,7 +143,11 @@ export default function ProjectCard({ project: p, viewMode, isSelected, onSelect
             <div className={styles.pcBody}>
                 <div className={styles.pcName}>
                     {p.name}
-                    {isCompleted && <span className={styles.completedBadge} style={{ background: `${completedAccent}1A`, color: completedAccent, borderColor: `${completedAccent}66` }}>Completed</span>}
+                    {isCompleted && (
+                        isOverdueCompletion
+                            ? <span className={styles.overdueBadge}>Overdue</span>
+                            : <span className={styles.completedBadge} style={{ background: `${completedAccent}1A`, color: completedAccent, borderColor: `${completedAccent}66` }}>Completed</span>
+                    )}
                 </div>
                 <div className={styles.pcTeam}>{p.team_name}</div>
                 <ProgressBar />

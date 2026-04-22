@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, CheckCircle2, Calendar } from 'lucide-react';
+import { Plus, CheckCircle2, Calendar, AlertTriangle } from 'lucide-react';
 import { PROGRESS_RING_GRADIENT } from '../../constants/projectDetail';
 import styles from '../../styles/project-detail/ProjectHero.module.css';
 
@@ -18,6 +18,7 @@ interface ProjectHeroProps {
   completedAt: string | null;
   status: string;
   isInstructor: boolean;
+  isOverdueCompletion: boolean;
 }
 
 export default function ProjectHero({
@@ -32,6 +33,7 @@ export default function ProjectHero({
   dueDate,
   completedAt,
   status,
+  isOverdueCompletion,
 }: ProjectHeroProps) {
   const [displayPct, setDisplayPct] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
@@ -65,11 +67,20 @@ export default function ProjectHero({
   return (
     <div className={styles.hero}>
       {isCompleted && (
-        <div className={styles.completedBanner}>
-          <CheckCircle2 size={15} />
+        <div className={`${styles.completedBanner} ${isOverdueCompletion ? styles.completedBannerOverdue : ''}`}>
+          {isOverdueCompletion ? <AlertTriangle size={15} /> : <CheckCircle2 size={15} />}
           <div className={styles.completedBannerText}>
-            <span>This project has been marked as complete.</span>
-            {completedAt && (
+            <span>
+              {isOverdueCompletion
+                ? 'This project was marked as complete — due date has passed.'
+                : 'This project has been marked as complete.'}
+            </span>
+            {isOverdueCompletion && dueDate && (
+              <span className={styles.completedBannerMeta}>
+                Overdue — due date passed on {new Date(dueDate + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+              </span>
+            )}
+            {!isOverdueCompletion && completedAt && (
               <span className={styles.completedBannerMeta}>
                 Completed on {new Date(completedAt).toLocaleString('en-US', {
                   month: 'short',
@@ -89,7 +100,7 @@ export default function ProjectHero({
           <p className={styles.subtitle}>{description}</p>
         )}
         {dueDate && (
-          <div className={styles.dueDateChip}>
+          <div className={`${styles.dueDateChip} ${isOverdueCompletion ? styles.dueDateChipOverdue : ''}`}>
             <Calendar size={12} />
             Due {new Date(dueDate + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
           </div>

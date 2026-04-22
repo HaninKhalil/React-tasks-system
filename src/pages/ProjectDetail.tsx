@@ -120,6 +120,21 @@ export default function ProjectDetail() {
 
   if (!project) return null;
 
+  function isPastDue(dateStr: string | null) {
+    if (!dateStr) return false;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const due = new Date(dateStr);
+    due.setHours(0, 0, 0, 0);
+    return due < today;
+  }
+
+  const isOverdueCompletion =
+    project.status === 'completed' &&
+    isPastDue(project.due_date) &&
+    completedAtOverride === null &&
+    completedAt === null;
+
   return (
     <div className={styles.page}>
 
@@ -150,6 +165,7 @@ export default function ProjectDetail() {
           completedAt={completedAtOverride ?? completedAt}
           status={project.status}
           isInstructor={user?.role === 'instructor'}
+          isOverdueCompletion={isOverdueCompletion}
         />
       </div>
 
