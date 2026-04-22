@@ -10,7 +10,8 @@ interface CreateTaskProps {
 export default function CreateTask({ editTaskId }: CreateTaskProps) {
     const {
         isEditMode, defaultProjectName, projects, members, isLoading, isCreating,
-        error, permissionDenied, form, setForm, handleSubmit, navigate, isLeaderOfAny
+        error, permissionDenied, form, setForm, handleSubmit, navigate, isLeaderOfAny,
+        projectDueDate,
     } = useCreateTaskData(editTaskId);
 
     if (isLoading) return <PageLoader message="Setting up task form..." />;
@@ -39,6 +40,7 @@ export default function CreateTask({ editTaskId }: CreateTaskProps) {
             members={members}
             isCreating={isCreating}
             error={error}
+            projectDueDate={projectDueDate}
             form={form}
             setForm={setForm}
             handleSubmit={handleSubmit}

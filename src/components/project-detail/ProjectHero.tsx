@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { Plus, CheckCircle2, Calendar } from 'lucide-react';
 import { PROGRESS_RING_GRADIENT } from '../../constants/projectDetail';
 import styles from '../../styles/project-detail/ProjectHero.module.css';
 
@@ -12,7 +12,13 @@ interface ProjectHeroProps {
   overdue: number;
   pct: number;
   isLeader: boolean;
+  canManage: boolean;
   projectId: string;
+  dueDate: string | null;
+  status: string;
+  isMarkingComplete: boolean;
+  onMarkComplete: () => void;
+  isInstructor: boolean;
 }
 
 export default function ProjectHero({
@@ -24,6 +30,11 @@ export default function ProjectHero({
   pct,
   isLeader,
   projectId,
+  dueDate,
+  status,
+  isMarkingComplete,
+  onMarkComplete,
+  isInstructor,
 }: ProjectHeroProps) {
   const [displayPct, setDisplayPct] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
@@ -52,12 +63,26 @@ export default function ProjectHero({
     return () => clearInterval(timer);
   }, [pct]);
 
+  const isCompleted = status === 'completed';
+
   return (
     <div className={styles.hero}>
+      {isCompleted && (
+        <div className={styles.completedBanner}>
+          <CheckCircle2 size={15} />
+          This project has been marked as complete.
+        </div>
+      )}
       <div className={styles.heroLeft}>
         <h1 className={styles.pageTitle}>{projectName}</h1>
         {description && (
           <p className={styles.subtitle}>{description}</p>
+        )}
+        {dueDate && (
+          <div className={styles.dueDateChip}>
+            <Calendar size={12} />
+            Due {new Date(dueDate + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+          </div>
         )}
         <div className={styles.heroStats}>
           <div className={styles.heroStat}>
@@ -129,7 +154,7 @@ export default function ProjectHero({
           </div>
         </div>
 
-        {isLeader && (
+        {isLeader && !isCompleted && (
           <Link
             to={`/tasks/new?project=${projectId}&name=${encodeURIComponent(projectName)}`}
             className={styles.newTaskBtn}
@@ -137,6 +162,16 @@ export default function ProjectHero({
             <Plus size={15} />
             New task
           </Link>
+        )}
+        {isInstructor && !isCompleted && (
+          <button
+            className={styles.markCompleteBtn}
+            onClick={onMarkComplete}
+            disabled={isMarkingComplete}
+          >
+            <CheckCircle2 size={15} />
+            {isMarkingComplete ? 'Saving…' : 'Mark as complete'}
+          </button>
         )}
       </div>
     </div>

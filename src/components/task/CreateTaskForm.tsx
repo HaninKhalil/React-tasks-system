@@ -10,6 +10,7 @@ interface Props {
     members: Member[];
     isCreating: boolean;
     error: string | null;
+    projectDueDate?: string | null;
     form: {
         title: string;
         description: string;
@@ -25,7 +26,7 @@ interface Props {
 
 export default function CreateTaskForm({
     isEditMode = false,
-    defaultProjectName, projects, members, isCreating, error, form, setForm, handleSubmit, navigate
+    defaultProjectName, projects, members, isCreating, error, projectDueDate, form, setForm, handleSubmit, navigate
 }: Props) {
     return (
         <div className={styles.container}>
@@ -134,7 +135,13 @@ export default function CreateTaskForm({
                         value={form.due_date}
                         onChange={e => setForm((p: any) => ({ ...p, due_date: e.target.value }))}
                         min={isEditMode ? undefined : new Date().toISOString().split('T')[0]}
+                        max={projectDueDate || undefined}
                     />
+                    {projectDueDate && (
+                        <span style={{ fontSize: 11, color: 'var(--color-text-secondary)', marginTop: 4, display: 'block' }}>
+                            Must be on or before project due date ({projectDueDate})
+                        </span>
+                    )}
                 </div>
 
                 {isEditMode && (

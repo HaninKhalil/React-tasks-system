@@ -15,6 +15,7 @@ export default function Projects() {
     search, setSearch,
     viewMode, setViewMode,
     sortMode, setSortMode,
+    projectStatusView, setProjectStatusView,
     taskFilter, setTaskFilter,
     selectedProject, setSelectedProjectId,
   } = useProjectsPage();
@@ -41,7 +42,7 @@ export default function Projects() {
       </div>
 
       <div className={`${styles.layout} animate-fade-up delay-1`}>
-        <ProjectsGrid projects={filteredProjects} viewMode={viewMode} sortMode={sortMode} isInstructor={user?.role === 'instructor'} onViewMode={setViewMode} onSortMode={setSortMode} selectedProjectId={selectedProject?.id ?? null} onSelectProject={setSelectedProjectId} />
+        <ProjectsGrid projects={filteredProjects} viewMode={viewMode} sortMode={sortMode} projectStatusView={projectStatusView} isInstructor={user?.role === 'instructor'} onViewMode={setViewMode} onSortMode={setSortMode} onProjectStatusView={setProjectStatusView} selectedProjectId={selectedProject?.id ?? null} onSelectProject={setSelectedProjectId} />
         <div className="animate-slide-right delay-2">
           {user?.role === 'instructor'
             ? <InstructorSpotlight project={selectedProject} />

@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { LayoutGrid, List, Table2, Plus, FolderOpen } from 'lucide-react';
-import type { ProjectWithTasks, ViewMode, SortMode } from '../../hooks/useProjectsPage';
+import type { ProjectWithTasks, ViewMode, SortMode, ProjectStatusView } from '../../hooks/useProjectsPage';
 import ProjectCard from './ProjectCard';
 import styles from '../../styles/Projects.module.css';
 
@@ -8,14 +8,16 @@ interface Props {
     projects: ProjectWithTasks[];
     viewMode: ViewMode;
     sortMode: SortMode;
+    projectStatusView: ProjectStatusView;
     onViewMode: (v: ViewMode) => void;
     onSortMode: (s: SortMode) => void;
+    onProjectStatusView: (v: ProjectStatusView) => void;
     selectedProjectId: string | null;
     onSelectProject: (id: string) => void;
     isInstructor: boolean;
 }
 
-export default function ProjectsGrid({ projects, viewMode, sortMode, onViewMode, onSortMode, selectedProjectId, onSelectProject, isInstructor }: Props) {
+export default function ProjectsGrid({ projects, viewMode, sortMode, projectStatusView, onViewMode, onSortMode, onProjectStatusView, selectedProjectId, onSelectProject, isInstructor }: Props) {
     const navigate = useNavigate();
 
     return (
@@ -23,6 +25,20 @@ export default function ProjectsGrid({ projects, viewMode, sortMode, onViewMode,
             <div className={styles.lh}>
                 <span className={styles.sectionTitle}>My projects</span>
                 <div className={styles.lhRight}>
+                    <div className={styles.statusToggle}>
+                        {([
+                            { mode: 'running', label: 'Running' },
+                            { mode: 'completed', label: 'Completed' },
+                        ] as { mode: ProjectStatusView; label: string }[]).map(({ mode, label }) => (
+                            <button
+                                key={mode}
+                                onClick={() => onProjectStatusView(mode)}
+                                className={`${styles.statusToggleBtn} ${projectStatusView === mode ? styles.statusToggleBtnActive : ''}`}
+                            >
+                                {label}
+                            </button>
+                        ))}
+                    </div>
                     <div className={styles.sortGroup}>
                         <span className={styles.sortLabel}>Sort:</span>
                         {(['name', 'progress', 'deadline'] as SortMode[]).map(mode => (
@@ -81,7 +97,7 @@ export default function ProjectsGrid({ projects, viewMode, sortMode, onViewMode,
                 {projects.length === 0 && (
                     <div className={styles.emptyState}>
                         <FolderOpen size={32} color="var(--color-text-secondary)" />
-                        <p>No projects found.</p>
+                        <p>{projectStatusView === 'completed' ? 'No completed projects found.' : 'No running projects found.'}</p>
                     </div>
                 )}
             </div>

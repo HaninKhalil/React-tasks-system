@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useAuthContext } from '../context/AuthContext';
 import { supabase } from '../lib/supabaseClient';
+import { syncOverdueProjects } from '../services/projectService';
 import type { Project } from '../types/project';
 
 export interface ProjectWithTasks extends Project {
@@ -8,6 +9,8 @@ export interface ProjectWithTasks extends Project {
     team_name: string | null;
     members: { id: string; full_name: string | null; avatar: string | null }[];
     colorIdx: number;
+    status: string;
+    due_date: string | null;
 }
 
 export interface MyTask {
@@ -21,6 +24,7 @@ export interface MyTask {
 export type ViewMode = 'cards' | 'list' | 'detailed';
 export type SortMode = 'name' | 'progress' | 'deadline';
 export type TaskFilter = 'all' | 'overdue' | 'upcoming' | 'next7' | 'next30';
+export type ProjectStatusView = 'running' | 'completed';
 
 export type TaskTag = 'overdue' | 'due-soon' | 'in-progress' | 'todo';
 
@@ -72,6 +76,7 @@ export function useProjectsPage() {
     const [viewMode, setViewMode] = useState<ViewMode>('cards');
     const [sortMode, setSortMode] = useState<SortMode>('name');
     const [taskFilter, setTaskFilter] = useState<TaskFilter>('all');
+    const [projectStatusView, setProjectStatusView] = useState<ProjectStatusView>('running');
 
     useEffect(() => {
         async function loadData() {
@@ -94,7 +99,7 @@ export function useProjectsPage() {
             }
 
             const { data: projectsData } = await projectQuery;
-            const rawProjects = (projectsData ?? []) as any[];
+            const rawProjects = await syncOverdueProjects((projectsData ?? []) as any[]);
 
             const enriched: ProjectWithTasks[] = await Promise.all(
                 rawProjects.map(async (p, idx) => {
@@ -151,6 +156,9 @@ export function useProjectsPage() {
         let list = projects.filter(p =>
             p.name.toLowerCase().includes(search.toLowerCase())
         );
+        list = list.filter(p =>
+            projectStatusView === 'completed' ? p.status === 'completed' : p.status !== 'completed'
+        );
         if (sortMode === 'name') {
             list = [...list].sort((a, b) => a.name.localeCompare(b.name));
         } else if (sortMode === 'progress') {
@@ -167,7 +175,7 @@ export function useProjectsPage() {
             });
         }
         return list;
-    }, [projects, search, sortMode]);
+    }, [projects, search, sortMode, projectStatusView]);
 
     const filteredTasks = useMemo(() => {
         const now = new Date();
@@ -199,8 +207,8 @@ export function useProjectsPage() {
     const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
 
     const selectedProject = useMemo(
-        () => projects.find(p => p.id === selectedProjectId) ?? null,
-        [projects, selectedProjectId]
+        () => filteredProjects.find(p => p.id === selectedProjectId) ?? null,
+        [filteredProjects, selectedProjectId]
     );
     return {
         user, isLoading,
@@ -209,6 +217,7 @@ export function useProjectsPage() {
         search, setSearch,
         viewMode, setViewMode,
         sortMode, setSortMode,
+        projectStatusView, setProjectStatusView,
         taskFilter, setTaskFilter,
         selectedProjectId, setSelectedProjectId,
         selectedProject,

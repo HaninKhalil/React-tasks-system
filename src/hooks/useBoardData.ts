@@ -25,6 +25,7 @@ export function useBoardData() {
     const { user } = useAuthContext();
     const [searchParams] = useSearchParams();
     const [tasks, setTasks] = useState<TaskWithDetails[]>([]);
+    const [projectOptions, setProjectOptions] = useState<{ id: string; name: string }[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [filterType, setFilterType] = useState<FilterKey>('all');
@@ -47,15 +48,22 @@ export function useBoardData() {
                 const projectsData = await getAllProjects();
                 if (!projectsData?.length) {
                     setTasks([]);
+                    setProjectOptions([]);
                     setIsLoading(false);
                     return;
                 }
                 projectIds = projectsData.map((p: any) => p.id);
                 projectMap = new Map(projectsData.map((p: any) => [p.id, p.name]));
+                setProjectOptions(
+                    projectsData
+                        .filter((p: any) => p.status !== 'completed')
+                        .map((p: any) => ({ id: p.id, name: p.name }))
+                );
             } else {
                 const memberRows = await getUserTeamMemberships(user.id);
                 if (!memberRows?.length) {
                     setTasks([]);
+                    setProjectOptions([]);
                     setIsLoading(false);
                     return;
                 }
@@ -65,12 +73,18 @@ export function useBoardData() {
 
                 if (!projectsData?.length) {
                     setTasks([]);
+                    setProjectOptions([]);
                     setIsLoading(false);
                     return;
                 }
 
                 projectIds = projectsData.map((p: any) => p.id);
                 projectMap = new Map(projectsData.map((p: any) => [p.id, p.name]));
+                setProjectOptions(
+                    projectsData
+                        .filter((p: any) => p.status !== 'completed')
+                        .map((p: any) => ({ id: p.id, name: p.name }))
+                );
             }
 
             const tasksData = await getTasksByProjectIds(projectIds);
@@ -163,12 +177,6 @@ export function useBoardData() {
 
         return { total, completed, inProgress, percentage, overdue, usersCount };
     }, [filteredTasks]);
-
-    const projectOptions = useMemo(() => {
-        const map = new Map<string, string>();
-        tasks.forEach(t => map.set(t.project_id, t.project_name));
-        return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
-    }, [tasks]);
 
     return {
         tasks,

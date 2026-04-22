@@ -13,6 +13,8 @@ export type ProjectRow = {
   name: string;
   description: string | null;
   team_id: string;
+  due_date: string | null;
+  status: string;
 };
 
 export type TaskCard = {
@@ -177,6 +179,7 @@ export function useProjectDetailData(id: string | undefined) {
     loading: loading || authLoading,
     errorMsg,
     project,
+    setProject,
     teamMembers,
     selectedMemberId,
     setSelectedMemberId,

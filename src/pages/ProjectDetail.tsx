@@ -2,7 +2,10 @@ import { useState, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { useProjectDetailData, groupByWeek } from '../hooks/useProjectDetailData';
+import { updateProjectDueDate, updateProjectStatus } from '../services/projectService';
+import { TOAST_DURATION } from '../constants/taskDetail';
 import styles from '../styles/project-detail/ProjectDetail.module.css';
+import Toast from '../components/task-detail/Toast';
 import ProjectHero from '../components/project-detail/ProjectHero';
 import MemberFilter from '../components/project-detail/MemberFilter';
 import TaskSearch from '../components/project-detail/TaskSearch';
@@ -11,11 +14,16 @@ import TeamSidebar from '../components/project-detail/TeamSidebar';
 import PageLoader from '../components/common/PageLoader';
 import BackButton from '../components/common/BackButton';
 
+interface ProjectToast {
+  id: string;
+  message: string;
+  previousStatus: string;
+}
 
 export default function ProjectDetail() {
   const { id } = useParams();
   const {
-    loading, errorMsg, project, teamMembers, selectedMemberId,
+    loading, errorMsg, project, setProject, teamMembers, selectedMemberId,
     setSelectedMemberId, canManage, isLeader, tasks, filteredTasks,
     done, total, pct, overdue, user
   } = useProjectDetailData(id);
@@ -23,6 +31,47 @@ export default function ProjectDetail() {
   const timelineRef = useScrollReveal();
   const sidebarRef = useScrollReveal();
   const [searchQuery, setSearchQuery] = useState('');
+  const [isMarkingComplete, setIsMarkingComplete] = useState(false);
+  const [isUpdatingDueDate, setIsUpdatingDueDate] = useState(false);
+  const [toast, setToast] = useState<ProjectToast | null>(null);
+
+  async function handleMarkComplete() {
+    if (!project || user?.role !== 'instructor') return;
+    const previousStatus = project.status;
+    setIsMarkingComplete(true);
+    try {
+      await updateProjectStatus(project.id, 'completed');
+      setProject({ ...project, status: 'completed' });
+      const toastId = Date.now().toString();
+      setToast({ id: toastId, message: 'Project marked as complete', previousStatus });
+      setTimeout(() => setToast(prev => prev?.id === toastId ? null : prev), TOAST_DURATION);
+    } finally {
+      setIsMarkingComplete(false);
+    }
+  }
+
+  async function handleUndoComplete() {
+    if (!toast || !project) return;
+    const previousStatus = toast.previousStatus;
+    setToast(null);
+    setProject({ ...project, status: previousStatus });
+    try {
+      await updateProjectStatus(project.id, previousStatus);
+    } catch {
+      setProject({ ...project, status: 'completed' });
+    }
+  }
+
+  async function handleUpdateDueDate(dueDate: string) {
+    if (!project || user?.role !== 'instructor') return;
+    setIsUpdatingDueDate(true);
+    try {
+      const updatedProject = await updateProjectDueDate(project.id, dueDate);
+      setProject(updatedProject);
+    } finally {
+      setIsUpdatingDueDate(false);
+    }
+  }
 
   const searchedTasks = useMemo(() => {
     if (!searchQuery.trim()) return filteredTasks;
@@ -52,6 +101,14 @@ export default function ProjectDetail() {
   return (
     <div className={styles.page}>
 
+      {toast && (
+        <Toast
+          message={toast.message}
+          onUndo={handleUndoComplete}
+          onClose={() => setToast(null)}
+        />
+      )}
+
       <div className={`${styles.backRow} animate-slide-left`}>
         <BackButton to="/projects" label="Projects" style={{ marginBottom: 0 }} />
       </div>
@@ -65,7 +122,13 @@ export default function ProjectDetail() {
           overdue={overdue}
           pct={pct}
           isLeader={isLeader}
+          canManage={canManage}
           projectId={project.id}
+          dueDate={project.due_date}
+          status={project.status}
+          isMarkingComplete={isMarkingComplete}
+          onMarkComplete={handleMarkComplete}
+          isInstructor={user?.role === 'instructor'}
         />
       </div>
 
@@ -103,7 +166,10 @@ export default function ProjectDetail() {
             isLeader={isLeader}
             projectId={project.id}
             projectName={project.name}
+            projectDueDate={project.due_date}
             userRole={user?.role}
+            onUpdateDueDate={handleUpdateDueDate}
+            isUpdatingDueDate={isUpdatingDueDate}
           />
         </div>
 

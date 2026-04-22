@@ -11,11 +11,13 @@ interface Props {
     setCommentInput: (val: string) => void;
     commentError: string | null;
     commentSubmitting: boolean;
+    canAddComment: boolean;
+    readOnlyReason: string;
     handleAddComment: (e: React.FormEvent) => void;
 }
 
 export default function TaskComments({
-    comments, user, commentInput, setCommentInput, commentError, commentSubmitting, handleAddComment
+    comments, user, commentInput, setCommentInput, commentError, commentSubmitting, canAddComment, readOnlyReason, handleAddComment
 }: Props) {
     return (
         <div className={styles.commentsSection}>
@@ -51,33 +53,37 @@ export default function TaskComments({
                 })}
             </div>
 
-            <form onSubmit={handleAddComment} className={styles.commentForm}>
-                <textarea
-                    value={commentInput}
-                    onChange={e => setCommentInput(e.target.value)}
-                    rows={3}
-                    className={styles.commentTextarea}
-                    placeholder={COMMENT_SHORTCUTS.PLACEHOLDER}
-                    onKeyDown={e => {
-                        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-                            e.preventDefault();
-                            handleAddComment(e as any);
-                        }
-                    }}
-                />
-                {commentError && <p className="form-error">{commentError}</p>}
-                <div className={styles.commentFormFooter}>
-                    <span className={styles.commentHint}>{COMMENT_SHORTCUTS.SUBMIT_HINT}</span>
-                    <button
-                        type="submit"
-                        disabled={commentSubmitting || !commentInput.trim()}
-                        className={styles.commentSubmitBtn}
-                    >
-                        <Send size={13} />
-                        {commentSubmitting ? 'Sending…' : 'Comment'}
-                    </button>
-                </div>
-            </form>
+            {canAddComment ? (
+                <form onSubmit={handleAddComment} className={styles.commentForm}>
+                    <textarea
+                        value={commentInput}
+                        onChange={e => setCommentInput(e.target.value)}
+                        rows={3}
+                        className={styles.commentTextarea}
+                        placeholder={COMMENT_SHORTCUTS.PLACEHOLDER}
+                        onKeyDown={e => {
+                            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                                e.preventDefault();
+                                handleAddComment(e as any);
+                            }
+                        }}
+                    />
+                    {commentError && <p className="form-error">{commentError}</p>}
+                    <div className={styles.commentFormFooter}>
+                        <span className={styles.commentHint}>{COMMENT_SHORTCUTS.SUBMIT_HINT}</span>
+                        <button
+                            type="submit"
+                            disabled={commentSubmitting || !commentInput.trim()}
+                            className={styles.commentSubmitBtn}
+                        >
+                            <Send size={13} />
+                            {commentSubmitting ? 'Sending…' : 'Comment'}
+                        </button>
+                    </div>
+                </form>
+            ) : (
+                <p className="form-error" style={{ margin: '12px 0 0' }}>{readOnlyReason}</p>
+            )}
         </div>
     );
 }

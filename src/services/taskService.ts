@@ -37,7 +37,7 @@ export async function getTasksByUserId(userId: string) {
 export async function getTaskById(taskId: string) {
     const { data, error } = await supabase
         .from('tasks')
-        .select('id, title, description, status, project_id, assigned_to, due_date, created_at, projects(id, name, team_id)')
+        .select('id, title, description, status, project_id, assigned_to, due_date, created_at, projects(id, name, team_id, due_date, status)')
         .eq('id', taskId)
         .single();
         

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useState } from 'react';
 import { getInitials } from '../../utils/taskUtils';
 import styles from '../../styles/project-detail/TeamSidebar.module.css';
 
@@ -25,7 +26,10 @@ interface TeamSidebarProps {
   isLeader: boolean;
   projectId: string;
   projectName: string;
+  projectDueDate: string | null;
   userRole: string | undefined;
+  onUpdateDueDate: (dueDate: string) => Promise<void>;
+  isUpdatingDueDate: boolean;
 }
 
 export default function TeamSidebar({
@@ -37,8 +41,14 @@ export default function TeamSidebar({
   isLeader,
   projectId,
   projectName,
+  projectDueDate,
   userRole,
+  onUpdateDueDate,
+  isUpdatingDueDate,
 }: TeamSidebarProps) {
+  const [isEditingDueDate, setIsEditingDueDate] = useState(false);
+  const [dueDateInput, setDueDateInput] = useState(projectDueDate ?? '');
+
   return (
     <aside className={styles.sidebar}>
       <div className={styles.sideCard}>
@@ -111,15 +121,65 @@ export default function TeamSidebar({
             )}
 
             {userRole === 'instructor' && (
-              <Link to="/teams" className={styles.qaBtn}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                </svg>
-                Manage team
-              </Link>
+              <>
+                <button
+                  type="button"
+                  className={styles.qaBtn}
+                  onClick={() => {
+                    setDueDateInput(projectDueDate ?? '');
+                    setIsEditingDueDate(prev => !prev);
+                  }}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M21 7.5V6a2 2 0 0 0-2-2h-1.5" />
+                    <path d="M7.5 4H6a2 2 0 0 0-2 2v1.5" />
+                    <path d="M4 16.5V18a2 2 0 0 0 2 2h1.5" />
+                    <path d="M16.5 20H18a2 2 0 0 0 2-2v-1.5" />
+                    <path d="M8 11h8" />
+                    <path d="M8 15h5" />
+                    <path d="M8 7h8" />
+                  </svg>
+                  {isEditingDueDate ? 'Cancel due date edit' : 'Extend due date'}
+                </button>
+
+                {isEditingDueDate && (
+                  <form
+                    className={styles.dueDateForm}
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      if (!dueDateInput) return;
+                      await onUpdateDueDate(dueDateInput);
+                      setIsEditingDueDate(false);
+                    }}
+                  >
+                    <label className={styles.dueDateLabel}>Project due date</label>
+                    <input
+                      type="date"
+                      className={styles.dueDateInput}
+                      value={dueDateInput}
+                      onChange={(e) => setDueDateInput(e.target.value)}
+                      required
+                    />
+                    <button
+                      type="submit"
+                      className={styles.qaBtn}
+                      disabled={isUpdatingDueDate || !dueDateInput}
+                    >
+                      {isUpdatingDueDate ? 'Saving…' : 'Save due date'}
+                    </button>
+                  </form>
+                )}
+
+                <Link to="/teams" className={styles.qaBtn}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                  Manage team
+                </Link>
+              </>
             )}
 
           </div>

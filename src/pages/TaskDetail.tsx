@@ -20,7 +20,8 @@ export default function TaskDetail() {
   const { id } = useParams();
   const {
     loading, errorMsg, task, assigneeName, comments, commentInput, setCommentInput,
-    commentError, commentSubmitting, toast, setToast, canManage, canUpdateStatus,
+    commentError, commentSubmitting, toast, setToast, canManage, canAddComment, canUpdateStatus,
+    isProjectLocked, readOnlyReason,
     handleStatusChange, handleUndo, handleAddComment, handleDeleteTask, user
   } = useTaskDetailData(id);
 
@@ -73,6 +74,10 @@ export default function TaskDetail() {
           <TaskDescription description={task.description} />
         )}
 
+        {isProjectLocked && (
+          <p className="form-error" style={{ margin: 0 }}>{readOnlyReason}</p>
+        )}
+
         {canUpdateStatus && (
           <StatusUpdateSection
             currentStatus={task.status}
@@ -91,6 +96,8 @@ export default function TaskDetail() {
           setCommentInput={setCommentInput}
           commentError={commentError}
           commentSubmitting={commentSubmitting}
+          canAddComment={canAddComment}
+          readOnlyReason={readOnlyReason}
           handleAddComment={handleAddComment}
         />
 

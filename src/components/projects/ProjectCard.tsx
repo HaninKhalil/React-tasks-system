@@ -14,10 +14,14 @@ interface Props {
 export default function ProjectCard({ project: p, viewMode, isSelected, onSelect, isInstructor }: Props) {
     const navigate = useNavigate();
     const color = PROJECT_COLORS[p.colorIdx % PROJECT_COLORS.length];
+    const completedAccent = color.includes('#')
+        ? color.split(',')[0].replace('linear-gradient(135deg,', '').trim()
+        : '#B8860B';
     const done = p.tasks.filter(t => t.status === 'done').length;
     const total = p.tasks.length;
     const pct = total > 0 ? Math.round((done / total) * 100) : 0;
     const initials = getInitials(p.name);
+    const isCompleted = p.status === 'completed';
 
     function handleClick() {
         if (isInstructor) {
@@ -61,7 +65,10 @@ export default function ProjectCard({ project: p, viewMode, isSelected, onSelect
             >
                 <div className={styles.pcListIcon} style={{ background: color }}>{initials}</div>
                 <div className={styles.pcListInfo}>
-                    <div className={styles.pcName}>{p.name}</div>
+                    <div className={styles.pcName}>
+                        {p.name}
+                        {isCompleted && <span className={styles.completedBadge} style={{ background: `${completedAccent}1A`, color: completedAccent, borderColor: `${completedAccent}66` }}>Completed</span>}
+                    </div>
                     <div className={styles.pcTeam}>{p.team_name}</div>
                 </div>
                 <div className={styles.pcListBar}><ProgressBar /></div>
@@ -81,7 +88,10 @@ export default function ProjectCard({ project: p, viewMode, isSelected, onSelect
                 <div className={styles.pcDetailedHeader}>
                     <div className={styles.pcDetailedIcon} style={{ background: color }}>{initials}</div>
                     <div>
-                        <div className={styles.pcName}>{p.name}</div>
+                        <div className={styles.pcName}>
+                            {p.name}
+                            {isCompleted && <span className={styles.completedBadge} style={{ background: `${completedAccent}1A`, color: completedAccent, borderColor: `${completedAccent}66` }}>Completed</span>}
+                        </div>
                         <div className={styles.pcTeam}>{p.team_name}</div>
                     </div>
                 </div>
@@ -113,7 +123,10 @@ export default function ProjectCard({ project: p, viewMode, isSelected, onSelect
                 <span className={styles.pcInitials}>{initials}</span>
             </div>
             <div className={styles.pcBody}>
-                <div className={styles.pcName}>{p.name}</div>
+                <div className={styles.pcName}>
+                    {p.name}
+                    {isCompleted && <span className={styles.completedBadge} style={{ background: `${completedAccent}1A`, color: completedAccent, borderColor: `${completedAccent}66` }}>Completed</span>}
+                </div>
                 <div className={styles.pcTeam}>{p.team_name}</div>
                 <ProgressBar />
                 <div className={styles.pcFoot}>

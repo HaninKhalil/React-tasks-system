@@ -1,12 +1,53 @@
 import { supabase } from '../lib/supabaseClient';
 import { logActivity } from './activityLogService';
 
+type ProjectWithStatus = {
+    id: string;
+    due_date?: string | null;
+    status?: string | null;
+};
+
+function isProjectPastDue(dueDate: string | null | undefined) {
+    if (!dueDate) return false;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const due = new Date(dueDate);
+    due.setHours(0, 0, 0, 0);
+    return due < today;
+}
+
+export async function syncOverdueProjects<T extends ProjectWithStatus>(projects: T[]) {
+    if (!projects.length) return projects;
+
+    const overdueProjects = projects.filter(
+        project => project.status !== 'completed' && isProjectPastDue(project.due_date)
+    );
+
+    if (overdueProjects.length === 0) return projects;
+
+    await Promise.all(
+        overdueProjects.map(project =>
+            supabase
+                .from('projects')
+                .update({ status: 'completed' })
+                .eq('id', project.id)
+        )
+    );
+
+    const overdueIds = new Set(overdueProjects.map(project => project.id));
+    return projects.map(project =>
+        overdueIds.has(project.id)
+            ? { ...project, status: 'completed' }
+            : project
+    );
+}
+
 export async function getAllProjects() {
     const { data, error } = await supabase
         .from('projects')
-        .select('id, name, description, team_id, created_at');
+        .select('id, name, description, team_id, created_at, due_date, status');
     if (error) throw error;
-    return data ?? [];
+    return await syncOverdueProjects(data ?? []);
 }
 
 export async function getProjectsByTeamIds(teamIds: string[]) {
@@ -14,22 +55,23 @@ export async function getProjectsByTeamIds(teamIds: string[]) {
 
     const { data, error } = await supabase
         .from('projects')
-        .select('id, name, description, team_id, created_at')
+        .select('id, name, description, team_id, created_at, due_date, status')
         .in('team_id', teamIds);
 
     if (error) throw error;
-    return data ?? [];
+    return await syncOverdueProjects(data ?? []);
 }
 
 export async function getProjectById(projectId: string) {
     const { data, error } = await supabase
         .from('projects')
-        .select('id, name, description, team_id, created_at')
+        .select('id, name, description, team_id, created_at, due_date, status')
         .eq('id', projectId)
         .single();
 
     if (error) throw error;
-    return data;
+    const [project] = await syncOverdueProjects(data ? [data] : []);
+    return project ?? null;
 }
 
 interface CreateProjectInput {
@@ -37,6 +79,7 @@ interface CreateProjectInput {
     description?: string;
     team_id: string;
     created_by: string;
+    due_date: string;
 }
 
 export async function createProject(input: CreateProjectInput) {
@@ -47,8 +90,29 @@ export async function createProject(input: CreateProjectInput) {
             description: input.description ?? null,
             team_id: input.team_id,
             created_by: input.created_by,
+            due_date: input.due_date,
         })
         .select()
+        .single();
+
+    if (error) throw error;
+    return data;
+}
+
+export async function updateProjectStatus(projectId: string, status: string) {
+    const { error } = await supabase
+        .from('projects')
+        .update({ status })
+        .eq('id', projectId);
+    if (error) throw error;
+}
+
+export async function updateProjectDueDate(projectId: string, dueDate: string) {
+    const { data, error } = await supabase
+        .from('projects')
+        .update({ due_date: dueDate, status: 'active' })
+        .eq('id', projectId)
+        .select('id, name, description, team_id, created_at, due_date, status')
         .single();
 
     if (error) throw error;

@@ -25,6 +25,7 @@ export function useCreateProjectData() {
     name: '',
     description: '',
     selectedTeamId: '',
+    due_date: '',
   });
 
   useEffect(() => {
@@ -60,6 +61,10 @@ export function useCreateProjectData() {
       setError('Please select a team');
       return;
     }
+    if (!formData.due_date) {
+      setError('Project due date is required');
+      return;
+    }
 
     setIsCreating(true);
     setError(null);
@@ -70,7 +75,8 @@ export function useCreateProjectData() {
         name: formData.name,
         description: formData.description || undefined,
         team_id: formData.selectedTeamId,
-        created_by:  user.id, 
+        created_by: user.id,
+        due_date: formData.due_date,
       });
 
       if (data) {

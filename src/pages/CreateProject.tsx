@@ -68,6 +68,18 @@ export default function CreateProject() {
           />
         </div>
 
+        <div className="form-field">
+          <label className="form-label">Project due date</label>
+          <input
+            className="form-input"
+            type="date"
+            value={formData.due_date}
+            onChange={e => setFormData(p => ({ ...p, due_date: e.target.value }))}
+            min={new Date().toISOString().split('T')[0]}
+            required
+          />
+        </div>
+
         <div className="form-field" style={{ position: 'relative' }}>
           <label className="form-label">Assign to team</label>
           <input
@@ -136,7 +148,7 @@ export default function CreateProject() {
         <button
           type="submit"
           className="btn btn-primary btn-full btn-lg"
-          disabled={isCreating || !formData.name.trim() || !formData.selectedTeamId}
+          disabled={isCreating || !formData.name.trim() || !formData.selectedTeamId || !formData.due_date}
         >
           {isCreating ? 'Creating…' : 'Create project'}
         </button>

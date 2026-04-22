@@ -153,6 +153,59 @@
   transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+.completedBanner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(62, 207, 171, 0.12);
+  color: #0D7A5F;
+  border: 1px solid rgba(62, 207, 171, 0.35);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+.dueDateChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(79, 106, 245, 0.08);
+  color: var(--color-primary);
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+.markCompleteBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  background: rgba(62, 207, 171, 0.12);
+  color: #0D7A5F;
+  border: 1px solid rgba(62, 207, 171, 0.4);
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: background 0.15s, opacity 0.15s;
+  white-space: nowrap;
+}
+
+.markCompleteBtn:hover:not(:disabled) {
+  background: rgba(62, 207, 171, 0.2);
+}
+
+.markCompleteBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 
 .progressRingComplete {
   animation: pulse 0.6s ease-out;

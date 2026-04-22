@@ -17,7 +17,7 @@ export type TaskDetailRow = {
   project_id: string;
   assigned_to: string | null;
   due_date: string | null;              
-  projects: { id: string; name: string; team_id: string } | null;
+  projects: { id: string; name: string; team_id: string; due_date: string | null; status: string | null } | null;
 };
 
 export type CommentView = {
@@ -106,11 +106,30 @@ export function useTaskDetailData(id: string | undefined) {
   const teamId = task?.projects?.team_id ?? null;
   const isLeader = teamId ? isLeaderOf(teamId) : false;
   const canManage = isLeader;
+  const isProjectLocked = useMemo(() => {
+    if (!task?.projects) return false;
+    if (task.projects.status === 'completed') return true;
+    if (!task.projects.due_date) return false;
+    return new Date(task.projects.due_date) < new Date();
+  }, [task]);
+
+  const readOnlyReason = useMemo(() => {
+    if (!task?.projects || !isProjectLocked) return '';
+    if (task.projects.status === 'completed') return 'This task is read-only because the project is marked complete.';
+    return 'This task is read-only because the project due date has passed.';
+  }, [task, isProjectLocked]);
+
   const canUpdateStatus = useMemo(() => {
     if (!user || !task) return false;
+    if (isProjectLocked) return false;
     if (user.role === 'instructor') return false;
     return task.assigned_to === user.id;
-  }, [user, task]);
+  }, [user, task, isProjectLocked]);
+
+  const canAddComment = useMemo(() => {
+    if (!user || !task) return false;
+    return !isProjectLocked;
+  }, [user, task, isProjectLocked]);
 
   async function handleStatusChange(newStatus: TaskStatus) {
     if (!task || !canUpdateStatus || newStatus === task.status) return;
@@ -169,7 +188,7 @@ export function useTaskDetailData(id: string | undefined) {
 
   async function handleAddComment(e: FormEvent) {
     e.preventDefault();
-    if (!task || !user) return;
+    if (!task || !user || !canAddComment) return;
     const trimmed = commentInput.trim();
     if (!trimmed) { setCommentError('Comment cannot be empty.'); return; }
 
@@ -211,7 +230,10 @@ export function useTaskDetailData(id: string | undefined) {
     toast,
     setToast,
     canManage,
+    canAddComment,
     canUpdateStatus,
+    isProjectLocked,
+    readOnlyReason,
     handleStatusChange,
     handleUndo,
     handleAddComment,

@@ -13,6 +13,7 @@ export interface Project {
     id: string;
     name: string;
     team_id: string;
+    due_date?: string | null;
 }
 
 export interface Member {
@@ -39,6 +40,7 @@ export function useCreateTaskData(editTaskId?: string) {
     const [permissionDenied, setPermissionDenied] = useState(false);
     const [loadedProjectName, setLoadedProjectName] = useState('');
     const [originalAssignee, setOriginalAssignee] = useState<string | null>(null);
+    const [projectDueDate, setProjectDueDate] = useState<string | null>(null);
 
     const [form, setForm] = useState({
         title: '',
@@ -103,6 +105,11 @@ export function useCreateTaskData(editTaskId?: string) {
     }, [isEditMode, editTaskId, user, isLeaderOf]);
 
     useEffect(() => {
+        const project = projects.find(p => p.id === form.project_id);
+        setProjectDueDate(project?.due_date ?? null);
+    }, [form.project_id, projects]);
+
+    useEffect(() => {
         async function loadMembers() {
             if (!form.project_id) { setMembers([]); return; }
 
@@ -142,6 +149,10 @@ export function useCreateTaskData(editTaskId?: string) {
         }
         if (!form.due_date) {
             setError('Please set a due date for this task.');
+            return;
+        }
+        if (projectDueDate && form.due_date > projectDueDate) {
+            setError('Task due date cannot be later than the project due date.');
             return;
         }
 
@@ -231,5 +242,6 @@ export function useCreateTaskData(editTaskId?: string) {
         handleSubmit,
         navigate,
         isLeaderOfAny,
+        projectDueDate,
     };
 }
