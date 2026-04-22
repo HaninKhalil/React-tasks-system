@@ -100,14 +100,38 @@ export async function createProject(input: CreateProjectInput) {
 }
 
 export async function updateProjectStatus(projectId: string, status: string) {
+    const { data: oldProject } = await supabase
+        .from('projects')
+        .select('status')
+        .eq('id', projectId)
+        .single();
+
     const { error } = await supabase
         .from('projects')
         .update({ status })
         .eq('id', projectId);
     if (error) throw error;
+
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user && oldProject?.status !== status) {
+        await logActivity({
+            user_id: user.id,
+            action_type: status === 'completed' ? 'PROJECT_COMPLETED' : 'PROJECT_STATUS_CHANGED',
+            entity_type: 'project',
+            entity_id: projectId,
+            old_value: oldProject?.status ?? undefined,
+            new_value: status
+        });
+    }
 }
 
 export async function updateProjectDueDate(projectId: string, dueDate: string) {
+    const { data: oldProject } = await supabase
+        .from('projects')
+        .select('due_date')
+        .eq('id', projectId)
+        .single();
+
     const { data, error } = await supabase
         .from('projects')
         .update({ due_date: dueDate, status: 'active' })
@@ -116,6 +140,19 @@ export async function updateProjectDueDate(projectId: string, dueDate: string) {
         .single();
 
     if (error) throw error;
+
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user && oldProject?.due_date !== dueDate) {
+        await logActivity({
+            user_id: user.id,
+            action_type: 'PROJECT_DUE_DATE_CHANGED',
+            entity_type: 'project',
+            entity_id: projectId,
+            old_value: oldProject?.due_date ?? undefined,
+            new_value: dueDate
+        });
+    }
+
     return data;
 }
 

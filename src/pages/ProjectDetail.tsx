@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { useProjectDetailData, groupByWeek } from '../hooks/useProjectDetailData';
 import { updateProjectDueDate, updateProjectStatus } from '../services/projectService';
+import { notifyProjectCompleted, notifyProjectDueDateChanged } from '../services/notificationService';
 import { TOAST_DURATION } from '../constants/taskDetail';
 import styles from '../styles/project-detail/ProjectDetail.module.css';
 import Toast from '../components/task-detail/Toast';
@@ -25,7 +26,7 @@ export default function ProjectDetail() {
   const {
     loading, errorMsg, project, setProject, teamMembers, selectedMemberId,
     setSelectedMemberId, canManage, isLeader, tasks, filteredTasks,
-    done, total, pct, overdue, user
+    done, total, pct, overdue, completedAt, user
   } = useProjectDetailData(id);
 
   const timelineRef = useScrollReveal();
@@ -34,14 +35,24 @@ export default function ProjectDetail() {
   const [isMarkingComplete, setIsMarkingComplete] = useState(false);
   const [isUpdatingDueDate, setIsUpdatingDueDate] = useState(false);
   const [toast, setToast] = useState<ProjectToast | null>(null);
+  const [completedAtOverride, setCompletedAtOverride] = useState<string | null>(null);
 
   async function handleMarkComplete() {
-    if (!project || user?.role !== 'instructor') return;
+    if (!project || !isLeader || !user) return;
     const previousStatus = project.status;
     setIsMarkingComplete(true);
     try {
+      const completionTime = new Date().toISOString();
       await updateProjectStatus(project.id, 'completed');
+      await notifyProjectCompleted(
+        project.team_id,
+        user.full_name ?? user.email,
+        project.name,
+        project.id,
+        user.id
+      );
       setProject({ ...project, status: 'completed' });
+      setCompletedAtOverride(completionTime);
       const toastId = Date.now().toString();
       setToast({ id: toastId, message: 'Project marked as complete', previousStatus });
       setTimeout(() => setToast(prev => prev?.id === toastId ? null : prev), TOAST_DURATION);
@@ -55,6 +66,7 @@ export default function ProjectDetail() {
     const previousStatus = toast.previousStatus;
     setToast(null);
     setProject({ ...project, status: previousStatus });
+    setCompletedAtOverride(null);
     try {
       await updateProjectStatus(project.id, previousStatus);
     } catch {
@@ -63,10 +75,20 @@ export default function ProjectDetail() {
   }
 
   async function handleUpdateDueDate(dueDate: string) {
-    if (!project || user?.role !== 'instructor') return;
+    if (!project || user?.role !== 'instructor' || !user) return;
     setIsUpdatingDueDate(true);
     try {
+      const previousDueDate = project.due_date;
       const updatedProject = await updateProjectDueDate(project.id, dueDate);
+      await notifyProjectDueDateChanged(
+        project.team_id,
+        user.full_name ?? user.email,
+        project.name,
+        project.id,
+        previousDueDate,
+        dueDate,
+        user.id
+      );
       setProject(updatedProject);
     } finally {
       setIsUpdatingDueDate(false);
@@ -125,9 +147,8 @@ export default function ProjectDetail() {
           canManage={canManage}
           projectId={project.id}
           dueDate={project.due_date}
+          completedAt={completedAtOverride ?? completedAt}
           status={project.status}
-          isMarkingComplete={isMarkingComplete}
-          onMarkComplete={handleMarkComplete}
           isInstructor={user?.role === 'instructor'}
         />
       </div>
@@ -167,7 +188,10 @@ export default function ProjectDetail() {
             projectId={project.id}
             projectName={project.name}
             projectDueDate={project.due_date}
+            projectStatus={project.status}
             userRole={user?.role}
+            onMarkComplete={handleMarkComplete}
+            isMarkingComplete={isMarkingComplete}
             onUpdateDueDate={handleUpdateDueDate}
             isUpdatingDueDate={isUpdatingDueDate}
           />

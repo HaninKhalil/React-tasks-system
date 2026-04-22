@@ -6,6 +6,19 @@ export interface SidebarProject {
     name: string;
 }
 
+function isVisibleSidebarProject(project: { due_date?: string | null; status?: string | null }) {
+    if (project.status === 'completed') return false;
+    if (!project.due_date) return true;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const due = new Date(project.due_date);
+    due.setHours(0, 0, 0, 0);
+
+    return due >= today;
+}
+
 export function useProjects(userId: string) {
     const [projects, setProjects] = useState<SidebarProject[]>([]);
 
@@ -27,10 +40,10 @@ export function useProjects(userId: string) {
 
             const { data } = await supabase
                 .from('projects')
-                .select('id, name')
+                .select('id, name, due_date, status')
                 .in('team_id', teamIds);
 
-            setProjects(data ?? []);
+            setProjects((data ?? []).filter(isVisibleSidebarProject));
         }
 
         fetchProjects();

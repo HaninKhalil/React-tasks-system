@@ -184,6 +184,17 @@
   border-color: rgba(79, 106, 245, .2);
 }
 
+.qaBtnSuccess {
+  background: rgba(62, 207, 171, .12);
+  color: #0D7A5F;
+  border-color: rgba(62, 207, 171, .35);
+}
+
+.qaBtnSuccess:hover {
+  background: rgba(62, 207, 171, .2);
+  border-color: rgba(62, 207, 171, .45);
+}
+
 @media (max-width: 1000px) {
   .sidebar {
     flex-direction: row;

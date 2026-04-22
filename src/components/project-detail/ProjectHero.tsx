@@ -15,9 +15,8 @@ interface ProjectHeroProps {
   canManage: boolean;
   projectId: string;
   dueDate: string | null;
+  completedAt: string | null;
   status: string;
-  isMarkingComplete: boolean;
-  onMarkComplete: () => void;
   isInstructor: boolean;
 }
 
@@ -31,10 +30,8 @@ export default function ProjectHero({
   isLeader,
   projectId,
   dueDate,
+  completedAt,
   status,
-  isMarkingComplete,
-  onMarkComplete,
-  isInstructor,
 }: ProjectHeroProps) {
   const [displayPct, setDisplayPct] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
@@ -70,7 +67,20 @@ export default function ProjectHero({
       {isCompleted && (
         <div className={styles.completedBanner}>
           <CheckCircle2 size={15} />
-          This project has been marked as complete.
+          <div className={styles.completedBannerText}>
+            <span>This project has been marked as complete.</span>
+            {completedAt && (
+              <span className={styles.completedBannerMeta}>
+                Completed on {new Date(completedAt).toLocaleString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                  hour: 'numeric',
+                  minute: '2-digit',
+                })}
+              </span>
+            )}
+          </div>
         </div>
       )}
       <div className={styles.heroLeft}>
@@ -162,16 +172,6 @@ export default function ProjectHero({
             <Plus size={15} />
             New task
           </Link>
-        )}
-        {isInstructor && !isCompleted && (
-          <button
-            className={styles.markCompleteBtn}
-            onClick={onMarkComplete}
-            disabled={isMarkingComplete}
-          >
-            <CheckCircle2 size={15} />
-            {isMarkingComplete ? 'Saving…' : 'Mark as complete'}
-          </button>
         )}
       </div>
     </div>

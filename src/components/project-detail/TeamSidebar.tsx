@@ -27,7 +27,10 @@ interface TeamSidebarProps {
   projectId: string;
   projectName: string;
   projectDueDate: string | null;
+  projectStatus: string;
   userRole: string | undefined;
+  onMarkComplete: () => Promise<void>;
+  isMarkingComplete: boolean;
   onUpdateDueDate: (dueDate: string) => Promise<void>;
   isUpdatingDueDate: boolean;
 }
@@ -42,7 +45,10 @@ export default function TeamSidebar({
   projectId,
   projectName,
   projectDueDate,
+  projectStatus,
   userRole,
+  onMarkComplete,
+  isMarkingComplete,
   onUpdateDueDate,
   isUpdatingDueDate,
 }: TeamSidebarProps) {
@@ -109,15 +115,31 @@ export default function TeamSidebar({
           <h3 className={styles.sideCardTitle}>Quick actions</h3>
           <div className={styles.quickActions}>
             {isLeader && (
-              <Link
-                to={`/tasks/new?project=${projectId}&name=${encodeURIComponent(projectName)}`}
-                className={styles.qaBtn}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-                Add task
-              </Link>
+              <>
+                <Link
+                  to={`/tasks/new?project=${projectId}&name=${encodeURIComponent(projectName)}`}
+                  className={styles.qaBtn}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  Add task
+                </Link>
+
+                {projectStatus !== 'completed' && (
+                  <button
+                    type="button"
+                    className={`${styles.qaBtn} ${styles.qaBtnSuccess}`}
+                    onClick={() => void onMarkComplete()}
+                    disabled={isMarkingComplete}
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M20 6L9 17l-5-5" />
+                    </svg>
+                    {isMarkingComplete ? 'Saving…' : 'Mark as complete'}
+                  </button>
+                )}
+              </>
             )}
 
             {userRole === 'instructor' && (

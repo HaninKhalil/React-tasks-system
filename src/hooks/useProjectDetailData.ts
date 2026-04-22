@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../context/AuthContext';
+import { getLogsForEntity } from '../services/activityLogService';
 import { getProjectById } from '../services/projectService';
 import { getTasksByProjectId } from '../services/taskService';
 import { getTeamMembers } from '../services/teamService';
@@ -86,6 +87,7 @@ export function useProjectDetailData(id: string | undefined) {
   const [rawTasks, setRawTasks] = useState<TaskCard[]>([]);
   const [teamMembers, setTeamMembers] = useState<TeamMemberCard[]>([]);
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
+  const [completedAt, setCompletedAt] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id || authLoading) return;
@@ -113,6 +115,12 @@ export function useProjectDetailData(id: string | undefined) {
         }
 
         const taskRows = await getTasksByProjectId(id!);
+        let logs: any[] = [];
+        try {
+          logs = await getLogsForEntity('project', id!);
+        } catch {
+          logs = [];
+        }
         const safeTaskRows = (taskRows ?? []) as any[];
         const assigneeIds = [...new Set(safeTaskRows.map((t: any) => t.assigned_to).filter(Boolean))] as string[];
         const assigneeMap = new Map<string, string>();
@@ -139,10 +147,15 @@ export function useProjectDetailData(id: string | undefined) {
           avatar: m.users?.avatar ?? null,
         }));
 
+        const latestCompletionLog = (logs ?? []).find((log: any) =>
+          log.action_type === 'PROJECT_COMPLETED' || (log.action_type === 'PROJECT_STATUS_CHANGED' && log.new_value === 'completed')
+        );
+
         if (!cancelled) {
           setProject(projectData as ProjectRow);
           setRawTasks(taskCards);
           setTeamMembers(memberCards);
+          setCompletedAt(latestCompletionLog?.created_at ?? null);
           setLoading(false);
         }
       } catch (err: any) {
@@ -192,6 +205,7 @@ export function useProjectDetailData(id: string | undefined) {
     total,
     pct,
     overdue,
+    completedAt,
     user,
   };
 }
