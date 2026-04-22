@@ -948,6 +948,58 @@
     background: rgba(82, 121, 111, .14);
 }
 
+/* ── Mobile drawer (instructor spotlight / task panel) ──
+   Rendered as a direct child of .page which has no transform,
+   so position:fixed correctly anchors to the viewport.        */
+
+.drawerBackdrop {
+    display: none;
+}
+
+.drawer {
+    display: none;
+}
+
+.drawerHeader {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px 14px;
+    border-bottom: 1px solid rgba(79, 106, 245, 0.1);
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    flex-shrink: 0;
+}
+
+.drawerBackBtn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(79, 106, 245, 0.15);
+    background: rgba(79, 106, 245, 0.07);
+    color: var(--color-primary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: background 0.15s;
+}
+
+.drawerBackBtn:hover {
+    background: rgba(79, 106, 245, 0.13);
+}
+
+.drawerTitle {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
 @media (max-width: 1200px) {
     .layout {
         grid-template-columns: 1fr;
@@ -955,5 +1007,48 @@
 
     .rightPanel {
         display: none;
+    }
+
+    /* Backdrop */
+    .drawerBackdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(20, 24, 60, 0.45);
+        z-index: 299;
+    }
+
+    /* Slide-in drawer panel */
+    .drawer {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 400px;
+        max-width: 95vw;
+        z-index: 300;
+        background: #f0f3ff;
+        overflow-y: auto;
+        transform: translateX(110%);
+        transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: -6px 0 32px rgba(59, 79, 196, 0.18);
+    }
+
+    .drawerOpen {
+        transform: translateX(0);
+    }
+
+    /* Strip card chrome inside the drawer */
+    .drawer .rightPanel {
+        display: block;
+        position: static;
+        padding: 16px;
+    }
+
+    .drawer .taskPanel,
+    .drawer .spotlightEmpty {
+        border-radius: 12px;
     }
 }

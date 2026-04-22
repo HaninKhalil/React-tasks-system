@@ -72,7 +72,7 @@ export default function Sidebar() {
         >
             <div className={styles.top}>
                 <div className={styles.brand}>
-                    <div className={styles.brandMark}>C</div>
+                    <img src="/logo/logoColored.png" alt="Cohort" className={styles.brandMark} />
                     {isExpanded && (
                         <div className={styles.brandText}>
                             <span className={styles.brandName}>Cohort</span>
