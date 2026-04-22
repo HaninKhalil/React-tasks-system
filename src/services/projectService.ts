@@ -45,8 +45,35 @@ export async function syncOverdueProjects<T extends ProjectWithStatus>(projects:
 export async function getAllProjects() {
     const { data, error } = await supabase
         .from('projects')
-        .select('id, name, description, team_id, created_at, due_date, status');
+        .select('id, name, description, team_id, created_at, due_date, status, created_by');
     if (error) throw error;
+    return await syncOverdueProjects(data ?? []);
+}
+
+export async function getAuthorizedProjects(userId: string) {
+    // 1. Get teams where instructor is a member
+    const { data: memberRows, error: memberError } = await supabase
+        .from('team_members')
+        .select('team_id')
+        .eq('user_id', userId);
+
+    if (memberError) throw memberError;
+    const teamIds = (memberRows ?? []).map(r => r.team_id);
+
+    // 2. Fetch projects matching ownership or team membership
+    let query = supabase
+        .from('projects')
+        .select('id, name, description, team_id, created_at, due_date, status, created_by');
+
+    if (teamIds.length > 0) {
+        query = query.or(`created_by.eq.${userId},team_id.in.(${teamIds.join(',')})`);
+    } else {
+        query = query.eq('created_by', userId);
+    }
+
+    const { data, error } = await query;
+    if (error) throw error;
+    
     return await syncOverdueProjects(data ?? []);
 }
 

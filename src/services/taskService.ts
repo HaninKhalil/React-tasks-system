@@ -23,12 +23,20 @@ export async function getTasksByProjectId(projectId: string) {
     return data ?? [];
 }
 
-export async function getTasksByUserId(userId: string) {
-    const { data, error } = await supabase
+export async function getTasksByUserId(userId: string, authorizedProjectIds?: string[]) {
+    let query = supabase
         .from('tasks')
         .select('id, title, description, status, project_id, assigned_to, due_date, created_at, projects(id, name, team_id)')
-        .eq('assigned_to', userId)
-        .order('due_date', { ascending: true, nullsFirst: false });
+        .eq('assigned_to', userId);
+        
+    if (authorizedProjectIds && authorizedProjectIds.length > 0) {
+        query = query.in('project_id', authorizedProjectIds);
+    } else if (authorizedProjectIds && authorizedProjectIds.length === 0) {
+        // If an empty list of authorized projects is provided, return no tasks
+        return [];
+    }
+
+    const { data, error } = await query.order('due_date', { ascending: true, nullsFirst: false });
         
     if (error) throw error;
     return data ?? [];

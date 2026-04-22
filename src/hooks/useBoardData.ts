@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useAuthContext } from '../context/AuthContext';
-import { getAllProjects, getProjectsByTeamIds } from '../services/projectService';
+import { getAuthorizedProjects, getProjectsByTeamIds } from '../services/projectService';
 import { getUserTeamMemberships } from '../services/teamService';
 import { getTasksByProjectIds } from '../services/taskService';
 import { getUsersByIds } from '../services/userService';
@@ -45,7 +45,7 @@ export function useBoardData() {
             let projectMap = new Map<string, string>();
 
             if (user.role === 'instructor') {
-                const projectsData = await getAllProjects();
+                const projectsData = await getAuthorizedProjects(user.id);
                 if (!projectsData?.length) {
                     setTasks([]);
                     setProjectOptions([]);
