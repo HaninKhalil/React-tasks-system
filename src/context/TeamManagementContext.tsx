@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { AppUser } from '../types/auth';
-import type { AllUsers } from '../hooks/useTeamManagementData';
+import type { AllUsers, TeamWithMembers } from '../hooks/useTeamManagementData';
 
 export interface TeamManagementContextValue {
     user: AppUser | null;
@@ -11,7 +11,9 @@ export interface TeamManagementContextValue {
     searchQueries: Record<string, string>;
     setSearchQueries: (updater: (prev: Record<string, string>) => Record<string, string>) => void;
     toggleExpandTeam: (id: string) => void;
-    handleDeleteTeam: (id: string) => void;
+    requestArchiveTeam: (team: TeamWithMembers) => void;
+    requestPermanentDeleteTeam: (team: TeamWithMembers) => void;
+    handleUnarchiveTeam: (id: string) => void;
     handleAddMembersToTeam: (id: string) => void;
     handleSetLeader: (teamId: string, memberId: string) => void;
     handleRemoveMember: (teamId: string, memberId: string) => void;

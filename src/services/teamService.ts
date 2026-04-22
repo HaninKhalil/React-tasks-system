@@ -1,16 +1,28 @@
 import { supabase } from '../lib/supabaseClient';
 
-export async function getAllTeams() {
-    const { data, error } = await supabase
-        .from('teams')
-        .select('*')
-        .order('created_at', { ascending: false });
+export type TeamArchiveFilter = 'active' | 'archived' | 'all';
+
+function applyArchiveFilter(query: any, archiveFilter: TeamArchiveFilter) {
+    if (archiveFilter === 'active') return query.eq('is_archived', false);
+    if (archiveFilter === 'archived') return query.eq('is_archived', true);
+    return query;
+}
+
+export async function getAllTeams(archiveFilter: TeamArchiveFilter = 'active') {
+    const query = applyArchiveFilter(
+        supabase
+            .from('teams')
+            .select('*'),
+        archiveFilter
+    );
+
+    const { data, error } = await query.order('created_at', { ascending: false });
 
     if (error) throw error;
     return data ?? [];
 }
 
-export async function getTeamsByLeader(userId: string) {
+export async function getTeamsByLeader(userId: string, archiveFilter: TeamArchiveFilter = 'active') {
     const { data: memberRows, error: memberError } = await supabase
         .from('team_members')
         .select('team_id')
@@ -22,10 +34,15 @@ export async function getTeamsByLeader(userId: string) {
 
     if (teamIds.length === 0) return [];
 
-    const { data, error } = await supabase
-        .from('teams')
-        .select('*')
-        .in('id', teamIds);
+    const query = applyArchiveFilter(
+        supabase
+            .from('teams')
+            .select('*')
+            .in('id', teamIds),
+        archiveFilter
+    );
+
+    const { data, error } = await query;
 
     if (error) throw error;
     return data ?? [];
@@ -68,6 +85,24 @@ export async function deleteTeam(teamId: string) {
     const { error } = await supabase
         .from('teams')
         .delete()
+        .eq('id', teamId);
+
+    if (error) throw error;
+}
+
+export async function archiveTeam(teamId: string) {
+    const { error } = await supabase
+        .from('teams')
+        .update({ is_archived: true })
+        .eq('id', teamId);
+
+    if (error) throw error;
+}
+
+export async function unarchiveTeam(teamId: string) {
+    const { error } = await supabase
+        .from('teams')
+        .update({ is_archived: false })
         .eq('id', teamId);
 
     if (error) throw error;

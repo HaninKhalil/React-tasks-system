@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { Users, AlertCircle, Plus, User, TrendingUp } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Users, AlertCircle, Plus, User, TrendingUp, Archive, Trash2 } from 'lucide-react';
 import styles from '../styles/TeamManagement.module.css';
 import { useTeamManagementData } from '../hooks/useTeamManagementData';
 import type { TeamWithMembers } from '../hooks/useTeamManagementData';
@@ -20,6 +20,8 @@ export default function TeamManagement() {
         setSearchQueries,
         teamSearchQuery,
         setTeamSearchQuery,
+        teamViewMode,
+        setTeamViewMode,
         isLoading,
         error,
         newTeamName,
@@ -30,6 +32,8 @@ export default function TeamManagement() {
         toggleExpandTeam,
         handleCreateTeam,
         handleDeleteTeam,
+        handleUnarchiveTeam,
+        handlePermanentDeleteTeam,
         handleAddMembersToTeam,
         handleSetLeader,
         handleRemoveMember,
@@ -38,6 +42,8 @@ export default function TeamManagement() {
         setToast,
         loadTeams
     } = useTeamManagementData();
+    const [archiveTarget, setArchiveTarget] = useState<TeamWithMembers | null>(null);
+    const [deleteTarget, setDeleteTarget] = useState<TeamWithMembers | null>(null);
 
     const totalMembers = useMemo(() => teams.reduce((sum: number, t: TeamWithMembers) => sum + t.teamMembers.length, 0), [teams]);
     const avgTeamSize = useMemo(() => teams.length > 0 ? Math.round((totalMembers / teams.length) * 10) / 10 : 0, [teams, totalMembers]);
@@ -77,7 +83,9 @@ export default function TeamManagement() {
         searchQueries,
         setSearchQueries,
         toggleExpandTeam,
-        handleDeleteTeam,
+        requestArchiveTeam: setArchiveTarget,
+        requestPermanentDeleteTeam: setDeleteTarget,
+        handleUnarchiveTeam,
         handleAddMembersToTeam,
         handleSetLeader,
         handleRemoveMember,
@@ -117,6 +125,23 @@ export default function TeamManagement() {
                     />
                 )}
 
+                <div className={styles.viewToolbar}>
+                    <div className={styles.viewToggle}>
+                        <button
+                            className={`${styles.viewToggleBtn} ${teamViewMode === 'active' ? styles.viewToggleBtnActive : ''}`}
+                            onClick={() => setTeamViewMode('active')}
+                        >
+                            Active teams
+                        </button>
+                        <button
+                            className={`${styles.viewToggleBtn} ${teamViewMode === 'archived' ? styles.viewToggleBtnActive : ''}`}
+                            onClick={() => setTeamViewMode('archived')}
+                        >
+                            Archived teams
+                        </button>
+                    </div>
+                </div>
+
 
 
                 {user?.role === 'instructor' && (
@@ -150,10 +175,16 @@ export default function TeamManagement() {
 
                 {teams.length === 0 ? (
                     <div className={styles.emptyState}>
-                        <Users size={32} color="var(--color-gray-soft)" />
-                        <p className={styles.emptyTitle}>No teams found</p>
+                        {teamViewMode === 'archived'
+                            ? <Archive size={32} color="var(--color-gray-soft)" />
+                            : <Users size={32} color="var(--color-gray-soft)" />
+                        }
+                        <p className={styles.emptyTitle}>{teamViewMode === 'archived' ? 'No archived teams' : 'No teams found'}</p>
                         <p className={styles.emptySubtitle}>
-                            Teams need to be created by an instructor first.
+                            {teamViewMode === 'archived'
+                                ? 'Archived teams will appear here so you can review or unarchive them.'
+                                : 'Teams need to be created by an instructor first.'
+                            }
                         </p>
                     </div>
                 ) : filteredTeams.length === 0 ? (
@@ -169,6 +200,64 @@ export default function TeamManagement() {
                         {filteredTeams.map((team: TeamWithMembers) => (
                             <TeamCard key={team.id} team={team} />
                         ))}
+                    </div>
+                )}
+
+                {archiveTarget && (
+                    <div className={styles.modalOverlay} onClick={() => setArchiveTarget(null)}>
+                        <div className={styles.modalCard} onClick={(e) => e.stopPropagation()}>
+                            <div className={styles.modalIcon}>
+                                <Archive size={18} />
+                            </div>
+                            <h2 className={styles.modalTitle}>Archive team</h2>
+                            <p className={styles.modalText}>
+                                Archive <strong>{archiveTarget.name}</strong>? Projects, tasks, and memberships will be preserved and you can unarchive this team later.
+                            </p>
+                            <div className={styles.modalActions}>
+                                <button className={styles.modalBtnSecondary} onClick={() => setArchiveTarget(null)}>
+                                    Cancel
+                                </button>
+                                <button
+                                    className={styles.modalBtnDanger}
+                                    onClick={async () => {
+                                        const targetId = archiveTarget.id;
+                                        setArchiveTarget(null);
+                                        await handleDeleteTeam(targetId);
+                                    }}
+                                >
+                                    Archive team
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {deleteTarget && (
+                    <div className={styles.modalOverlay} onClick={() => setDeleteTarget(null)}>
+                        <div className={styles.modalCard} onClick={(e) => e.stopPropagation()}>
+                            <div className={`${styles.modalIcon} ${styles.modalIconDanger}`}>
+                                <Trash2 size={18} />
+                            </div>
+                            <h2 className={styles.modalTitle}>Delete team permanently</h2>
+                            <p className={styles.modalText}>
+                                Delete <strong>{deleteTarget.name}</strong> permanently? This team and corresponding projects tied to it will be permanently deleted.
+                            </p>
+                            <div className={styles.modalActions}>
+                                <button className={styles.modalBtnSecondary} onClick={() => setDeleteTarget(null)}>
+                                    Cancel
+                                </button>
+                                <button
+                                    className={styles.modalBtnDanger}
+                                    onClick={async () => {
+                                        const targetId = deleteTarget.id;
+                                        setDeleteTarget(null);
+                                        await handlePermanentDeleteTeam(targetId);
+                                    }}
+                                >
+                                    Delete permanently
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 )}
             </div>

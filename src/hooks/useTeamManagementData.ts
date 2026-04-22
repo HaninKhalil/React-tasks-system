@@ -5,6 +5,8 @@ import {
     getTeamsByLeader,
     getTeamMembers,
     createTeam as createTeamApi,
+    archiveTeam as archiveTeamApi,
+    unarchiveTeam as unarchiveTeamApi,
     deleteTeam as deleteTeamApi,
     addTeamMember,
     setTeamLeader,
@@ -12,6 +14,7 @@ import {
 } from '../services/teamService';
 import { getStudents, getUsersByIds } from '../services/userService';
 import type { AppUser } from '../types/auth';
+import { TOAST_DURATION } from '../constants/taskDetail';
 
 export interface TeamMember extends Pick<AppUser, 'id' | 'full_name' | 'email' | 'avatar'> {
     team_role: string;
@@ -23,6 +26,7 @@ export interface TeamWithMembers {
     teamMembers: TeamMember[];
     isExpanded: boolean;
     created_at?: string;
+    is_archived?: boolean;
 }
 
 export interface AllUsers {
@@ -31,6 +35,8 @@ export interface AllUsers {
     email: string;
     avatar: string | null;
 }
+
+export type TeamViewMode = 'active' | 'archived';
 
 export function useTeamManagementData() {
     const { user, isLeaderOfAny } = useAuthContext();
@@ -44,6 +50,7 @@ export function useTeamManagementData() {
     const [error, setError] = useState<string | null>(null);
     const [updatingTeamId, setUpdatingTeamId] = useState<string | null>(null);
     const [toast, setToast] = useState<{message: string, type: 'success' | 'error'} | null>(null);
+    const [teamViewMode, setTeamViewMode] = useState<TeamViewMode>('active');
 
     const [newTeamName, setNewTeamName] = useState('');
     const [isCreatingTeam, setIsCreatingTeam] = useState(false);
@@ -56,11 +63,12 @@ export function useTeamManagementData() {
         try {
             let teamsList: any[] = [];
             const isInstructor = user.role === 'instructor';
+            const archiveFilter = teamViewMode === 'archived' ? 'archived' : 'active';
 
             if (isInstructor) {
-                teamsList = await getAllTeams();
+                teamsList = await getAllTeams(archiveFilter);
             } else if (isLeaderOfAny) {
-                teamsList = await getTeamsByLeader(user.id);
+                teamsList = await getTeamsByLeader(user.id, archiveFilter);
             } else {
                 setError('You do not have permission to access this page.');
                 setIsLoading(false);
@@ -84,7 +92,8 @@ export function useTeamManagementData() {
                         team_role: roleMap.get(u.id) ?? 'member',
                     })),
                     isExpanded: false,
-                    created_at: team.created_at
+                    created_at: team.created_at,
+                    is_archived: team.is_archived
                 });
             }
 
@@ -97,11 +106,17 @@ export function useTeamManagementData() {
         } finally {
             setIsLoading(false);
         }
-    }, [user, isLeaderOfAny]);
+    }, [user, isLeaderOfAny, teamViewMode]);
 
     useEffect(() => {
         loadTeams();
     }, [loadTeams]);
+
+    useEffect(() => {
+        if (!toast) return;
+        const timer = setTimeout(() => setToast(null), TOAST_DURATION);
+        return () => clearTimeout(timer);
+    }, [toast]);
 
     function toggleExpandTeam(teamId: string) {
         setTeams(prev =>
@@ -139,8 +154,44 @@ export function useTeamManagementData() {
         setTeams(prev => prev.filter(t => t.id !== teamId));
 
         try {
+            await archiveTeamApi(teamId);
+            setToast({ message: 'Team successfully archived.', type: 'success' });
+        } catch (deleteError: any) {
+            setTeams(previousTeams);
+            setToast({ message: `Failed to archive team: ${deleteError.message}`, type: 'error' });
+        } finally {
+            setUpdatingTeamId(null);
+        }
+    }
+
+    async function handleUnarchiveTeam(teamId: string) {
+        if (user?.role !== 'instructor') return;
+
+        setUpdatingTeamId(teamId);
+        const previousTeams = [...teams];
+        setTeams(prev => prev.filter(t => t.id !== teamId));
+
+        try {
+            await unarchiveTeamApi(teamId);
+            setToast({ message: 'Team successfully unarchived.', type: 'success' });
+        } catch (unarchiveError: any) {
+            setTeams(previousTeams);
+            setToast({ message: `Failed to unarchive team: ${unarchiveError.message}`, type: 'error' });
+        } finally {
+            setUpdatingTeamId(null);
+        }
+    }
+
+    async function handlePermanentDeleteTeam(teamId: string) {
+        if (user?.role !== 'instructor') return;
+
+        setUpdatingTeamId(teamId);
+        const previousTeams = [...teams];
+        setTeams(prev => prev.filter(t => t.id !== teamId));
+
+        try {
             await deleteTeamApi(teamId);
-            setToast({ message: 'Team successfully deleted.', type: 'success' });
+            setToast({ message: 'Team permanently deleted.', type: 'success' });
         } catch (deleteError: any) {
             setTeams(previousTeams);
             setToast({ message: `Failed to delete team: ${deleteError.message}`, type: 'error' });
@@ -255,6 +306,8 @@ export function useTeamManagementData() {
         setSearchQueries,
         teamSearchQuery,
         setTeamSearchQuery,
+        teamViewMode,
+        setTeamViewMode,
         isLoading,
         error,
         newTeamName,
@@ -265,6 +318,8 @@ export function useTeamManagementData() {
         toggleExpandTeam,
         handleCreateTeam,
         handleDeleteTeam,
+        handleUnarchiveTeam,
+        handlePermanentDeleteTeam,
         handleAddMembersToTeam,
         handleSetLeader,
         handleRemoveMember,
