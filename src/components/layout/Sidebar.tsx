@@ -3,8 +3,10 @@ import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
     LayoutDashboard, FolderOpen, FolderPlus, LayoutGrid, ClipboardList,
     Users, GraduationCap, User, LogOut, ChevronDown, Shield, Inbox, Activity,
+    Moon, Sun,
 } from 'lucide-react';
 import { useAuthContext } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { signOut } from '../../services/authService';
 import { getInitials } from '../../utils/taskUtils';
 import { useProjects } from '../../hooks/useProjects';
@@ -12,6 +14,7 @@ import styles from '../../styles/Sidebar.module.css';
 
 export default function Sidebar() {
     const { user, isLeaderOfAny } = useAuthContext();
+    const { theme, toggleTheme } = useTheme();
     const navigate  = useNavigate();
     const location  = useLocation();
     const projects  = useProjects(user?.id ?? '');
@@ -211,6 +214,17 @@ export default function Sidebar() {
                         </div>
                     )}
                 </div>
+
+                <button className={styles.themeBtn} onClick={toggleTheme}>
+                    <div className={styles.themeIcon}>
+                        {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+                    </div>
+                    {isExpanded && (
+                        <span className={styles.themeText}>
+                            {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+                        </span>
+                    )}
+                </button>
 
                 <button className={styles.signOutBtn} onClick={handleSignOut}>
                     <div className={styles.signOutIcon}><LogOut size={15} /></div>

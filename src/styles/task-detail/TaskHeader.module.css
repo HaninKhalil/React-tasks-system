@@ -8,16 +8,17 @@
 .titleArea {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   flex: 1;
   min-width: 0;
 }
 
 .statusDot {
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(255,255,255,0.8), 0 0 0 4px currentColor;
 }
 
 .pageTitle {
@@ -26,61 +27,71 @@
   font-weight: 700;
   color: var(--color-text-primary);
   margin: 0;
-  line-height: 1.3;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 
 .actionBtns {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
+  align-items: center;
 }
 
 .iconBtn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
+  gap: 5px;
+  padding: 7px 13px;
   border-radius: 10px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  border: 1px solid rgba(79, 106, 245, .15);
-  background: rgba(79, 106, 245, .06);
+  border: 1px solid rgba(79, 106, 245, 0.18);
+  background: var(--glass-subtle);
   color: var(--color-primary);
   text-decoration: none;
   font-family: var(--font-body);
-  transition: all .15s;
+  transition: all var(--transition);
+  letter-spacing: 0.01em;
 }
 
 .iconBtn:hover {
-  background: rgba(79, 106, 245, .12);
-  border-color: rgba(79, 106, 245, .25);
+  background: rgba(79, 106, 245, 0.10);
+  border-color: rgba(79, 106, 245, 0.28);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(79, 106, 245, 0.12);
 }
 
 .iconBtnDanger {
-  background: rgba(229, 62, 62, .06);
-  color: #C53030;
-  border-color: rgba(229, 62, 62, .15);
+  background: var(--glass-subtle);
+  color: #E05555;
+  border-color: rgba(229, 62, 62, 0.22);
 }
 
 .iconBtnDanger:hover {
-  background: rgba(229, 62, 62, .1);
-  border-color: rgba(229, 62, 62, .25);
+  background: rgba(229, 62, 62, 0.10);
+  border-color: rgba(229, 62, 62, 0.28);
+  box-shadow: 0 3px 10px rgba(229, 62, 62, 0.12);
+}
+
+.iconBtnSuccess {
+  color: #0D7A5F !important;
+  background: rgba(62, 207, 171, 0.08) !important;
+  border-color: rgba(62, 207, 171, 0.28) !important;
 }
 
 @media (max-width: 760px) {
   .cardTop {
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
   }
 
   .pageTitle {
     font-size: 20px;
   }
-}
 
-.iconBtnSuccess {
-  color: #1a7a52 !important;
-  background: rgba(62, 213, 152, 0.1) !important;
-  border-color: rgba(62, 213, 152, 0.3) !important;
+  .actionBtns {
+    flex-wrap: wrap;
+  }
 }

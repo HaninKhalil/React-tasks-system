@@ -1,14 +1,16 @@
 import { Link } from 'react-router-dom';
 import { Circle, Clock, AlertTriangle } from 'lucide-react';
-import type { TaskStatus } from '../../types/task';
+import type { TaskStatus, TaskPriority } from '../../types/task';
 import { PROJECT_DETAIL_STATUS_CONFIG } from '../../constants/projectDetail';
 import { getDueDateCountdown } from '../../constants/taskDetail';
+import { PRIORITY_CONFIG } from '../../constants/priorityConfig';
 import styles from '../../styles/project-detail/TaskTimeline.module.css';
 
 interface Task {
   id: string;
   title: string;
   status: TaskStatus;
+  priority: TaskPriority;
   due_date: string | null;
   assigneeName: string;
 }
@@ -50,6 +52,7 @@ export default function TaskTimeline({
           <div className={styles.taskList}>
             {group.tasks.map((task, idx) => {
               const cfg = PROJECT_DETAIL_STATUS_CONFIG[task.status];
+              const priorityCfg = PRIORITY_CONFIG[task.priority ?? 'medium'];
               const countdown = getDueDateCountdown(task.due_date);
               const isLast = idx === group.tasks.length - 1;
 
@@ -81,6 +84,12 @@ export default function TaskTimeline({
                     </div>
                     <div className={styles.taskMeta}>
                       <span className={styles.taskAssignee}>{task.assigneeName}</span>
+                      <span
+                        className={styles.taskBadge}
+                        style={{ background: priorityCfg.bg, color: priorityCfg.color, borderColor: priorityCfg.border }}
+                      >
+                        {priorityCfg.label}
+                      </span>
                       <span
                         className={styles.taskBadge}
                         style={{ background: cfg.bg, color: cfg.color, borderColor: cfg.border }}

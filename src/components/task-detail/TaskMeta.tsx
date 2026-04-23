@@ -1,4 +1,6 @@
 import styles from '../../styles/task-detail/TaskMeta.module.css';
+import { PRIORITY_CONFIG } from '../../constants/priorityConfig';
+import type { TaskPriority } from '../../types/task';
 
 interface StatusConfig {
   bg: string;
@@ -11,9 +13,12 @@ interface StatusConfig {
 interface TaskMetaProps {
   assigneeName: string;
   statusConfig: StatusConfig;
+  priority: TaskPriority;
 }
 
-export default function TaskMeta({ assigneeName, statusConfig }: TaskMetaProps) {
+export default function TaskMeta({ assigneeName, statusConfig, priority }: TaskMetaProps) {
+  const priorityCfg = PRIORITY_CONFIG[priority];
+
   return (
     <div className={styles.metaRow}>
       <div className={styles.metaChip}>
@@ -32,6 +37,19 @@ export default function TaskMeta({ assigneeName, statusConfig }: TaskMetaProps) 
         >
           {statusConfig.icon}
           {statusConfig.label}
+        </span>
+      </div>
+      <div className={styles.metaChip}>
+        <span className={styles.metaLabel}>Priority</span>
+        <span
+          className={styles.statusPill}
+          style={{
+            background: priorityCfg.bg,
+            color: priorityCfg.color,
+            borderColor: priorityCfg.border,
+          }}
+        >
+          {priorityCfg.label}
         </span>
       </div>
     </div>

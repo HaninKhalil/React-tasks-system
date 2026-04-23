@@ -1,21 +1,22 @@
 .commentsSection {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .sectionTitle {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--color-text-primary);
   margin: 0;
+  letter-spacing: -0.01em;
 }
 
 .commentsWrap {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .emptyComments {
@@ -23,23 +24,26 @@
   color: var(--color-text-secondary);
   font-style: italic;
   margin: 0;
+  padding: 16px 0;
+  text-align: center;
 }
 
 .commentCard {
-  background: rgba(255, 255, 255, .7);
-  border: 1px solid rgba(79, 106, 245, .08);
+  background: var(--glass-card);
+  border: 1px solid rgba(79, 106, 245, 0.08);
   border-radius: 14px;
   padding: 14px 16px;
-  transition: border-color .15s;
+  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .commentCard:hover {
-  border-color: rgba(79, 106, 245, .15);
+  border-color: rgba(79, 106, 245, 0.14);
+  box-shadow: 0 2px 10px rgba(79, 106, 245, 0.06);
 }
 
 .commentCardOwn {
-  background: rgba(79, 106, 245, .04);
-  border-color: rgba(79, 106, 245, .1);
+  background: rgba(79, 106, 245, 0.03);
+  border-color: rgba(79, 106, 245, 0.10);
 }
 
 .commentHeader {
@@ -56,9 +60,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(79, 106, 245, 0.15);
 }
 
 .commentMeta {
@@ -79,9 +84,9 @@
 }
 
 .commentText {
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--color-text-primary);
-  line-height: 1.6;
+  line-height: 1.65;
   margin: 0;
   padding-left: 40px;
 }
@@ -89,50 +94,57 @@
 .commentForm {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .commentTextarea {
   width: 100%;
   padding: 12px 14px;
   border-radius: 12px;
-  border: 1px solid rgba(79, 106, 245, .15);
-  background: rgba(255, 255, 255, .8);
-  font-size: 13px;
+  border: 1.5px solid rgba(79, 106, 245, 0.12);
+  background: var(--input-bg);
+  font-size: 13.5px;
   font-family: var(--font-body);
   color: var(--color-text-primary);
   resize: vertical;
   outline: none;
-  transition: border-color .15s, box-shadow .15s;
-  min-height: 80px;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  min-height: 82px;
+}
+
+.commentTextarea:hover {
+  border-color: rgba(79, 106, 245, 0.22);
 }
 
 .commentTextarea:focus {
-  border-color: rgba(79, 106, 245, .35);
-  box-shadow: 0 0 0 3px rgba(79, 106, 245, .08);
+  border-color: var(--color-primary-light);
+  background: var(--input-bg);
+  box-shadow: 0 0 0 3px rgba(79, 106, 245, 0.09);
 }
 
 .commentTextarea::placeholder {
-  color: var(--color-text-secondary);
+  color: var(--color-gray-soft);
 }
 
 .commentFormFooter {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
+  gap: 12px;
 }
 
 .commentHint {
   font-size: 11px;
   color: var(--color-text-secondary);
+  flex: 1;
 }
 
 .commentSubmitBtn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 9px 20px;
-  background: linear-gradient(135deg, #6C54E8, #4F6AF5);
+  background: var(--gradient-brand);
   color: #fff;
   border: none;
   border-radius: 10px;
@@ -140,16 +152,21 @@
   font-weight: 600;
   cursor: pointer;
   font-family: var(--font-body);
-  transition: opacity .15s, transform .1s;
-  box-shadow: 0 3px 10px rgba(79, 106, 245, .25);
+  transition: all var(--transition);
+  box-shadow: var(--shadow-btn);
+  letter-spacing: 0.01em;
 }
 
 .commentSubmitBtn:hover:not(:disabled) {
-  opacity: .9;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(79, 106, 245, 0.35);
+}
+
+.commentSubmitBtn:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 .commentSubmitBtn:disabled {
-  opacity: .5;
+  opacity: 0.5;
   cursor: not-allowed;
 }

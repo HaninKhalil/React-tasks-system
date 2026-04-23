@@ -1,10 +1,12 @@
 export type TaskStatus = 'todo' | 'in_progress' | 'done';
+export type TaskPriority = 'low' | 'medium' | 'high' | 'urgent';
 
 export interface Task {
     id: string;
     title: string;
     description: string | null;
     status: TaskStatus;
+    priority: TaskPriority;
     project_id: string;
     assigned_to: string | null;
     due_date: string | null;
@@ -15,6 +17,7 @@ export interface NewTask {
     title: string;
     description: string | null;
     status: TaskStatus;
+    priority: TaskPriority;
     project_id: string;
     assigned_to: string | null;
     created_by: string;
@@ -25,6 +28,7 @@ export interface TaskFormValues {
     title: string;
     description: string | null;
     status: TaskStatus;
+    priority: TaskPriority;
     assigned_to: string | null;
     due_date: string | null;
 }

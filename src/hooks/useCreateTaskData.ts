@@ -7,7 +7,7 @@ import { getUsersByIds } from '../services/userService';
 import { createTask, updateTask, getTaskById } from '../services/taskService';
 import { supabase } from '../lib/supabaseClient';
 import { notifyTaskAssigned, notifyTeamNewTask } from '../services/notificationService';
-import type { TaskStatus } from '../types/task';
+import type { TaskStatus, TaskPriority } from '../types/task';
 
 export interface Project {
     id: string;
@@ -49,6 +49,7 @@ export function useCreateTaskData(editTaskId?: string) {
         assigned_to: '',
         due_date: '',
         status: 'todo' as TaskStatus,
+        priority: 'medium' as TaskPriority,
     });
 
     useEffect(() => {
@@ -92,6 +93,7 @@ export function useCreateTaskData(editTaskId?: string) {
                     assigned_to: task.assigned_to ?? '',
                     due_date: task.due_date ?? '',
                     status: (task.status ?? 'todo') as TaskStatus,
+                    priority: (task.priority ?? 'medium') as TaskPriority,
                 });
                 setOriginalAssignee(task.assigned_to ?? null);
                 setLoadedProjectName(task.projects?.name ?? '');
@@ -168,6 +170,7 @@ export function useCreateTaskData(editTaskId?: string) {
                     assigned_to: form.assigned_to || null,
                     due_date: form.due_date || null,
                     status: form.status,
+                    priority: form.priority,
                 });
 
                 const newAssignee = form.assigned_to || null;
@@ -189,6 +192,7 @@ export function useCreateTaskData(editTaskId?: string) {
                     assigned_to: form.assigned_to || null,
                     due_date: form.due_date || null,
                     status: 'todo',
+                    priority: form.priority,
                 });
 
                 if (form.assigned_to && data) {

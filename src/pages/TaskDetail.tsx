@@ -68,6 +68,7 @@ export default function TaskDetail() {
         <TaskMeta
           assigneeName={assigneeName}
           statusConfig={currentCfg}
+          priority={task.priority ?? 'medium'}
         />
 
         {task.description && (

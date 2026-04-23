@@ -2,13 +2,14 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 24px;
-  background: rgba(255, 255, 255, .75);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, .8);
-  border-radius: 20px;
-  padding: 28px 32px;
-  box-shadow: 0 2px 12px rgba(79, 106, 245, .08);
+  gap: 28px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: var(--border-card);
+  border-radius: 24px;
+  padding: 30px 36px;
+  box-shadow: var(--shadow-glass);
   margin-bottom: 20px;
 }
 
@@ -23,14 +24,15 @@
   font-weight: 700;
   color: var(--color-text-primary);
   margin: 0 0 6px;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
 }
 
 .subtitle {
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--color-text-secondary);
   margin: 0 0 20px;
-  font-style: italic;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .heroStats {
@@ -42,7 +44,7 @@
 .heroStat {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   padding: 0 20px;
 }
 
@@ -52,24 +54,24 @@
 
 .heroStatVal {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
   color: var(--color-text-primary);
   line-height: 1;
 }
 
 .heroStatLabel {
-  font-size: 11px;
+  font-size: 10px;
   color: var(--color-text-secondary);
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: .05em;
+  letter-spacing: 0.07em;
 }
 
 .heroStatDivider {
   width: 1px;
   height: 36px;
-  background: rgba(79, 106, 245, .1);
+  background: rgba(79, 106, 245, 0.10);
 }
 
 .heroRight {
@@ -82,8 +84,8 @@
 
 .progressRing {
   position: relative;
-  width: 80px;
-  height: 80px;
+  width: 84px;
+  height: 84px;
 }
 
 .progressRingLabel {
@@ -96,7 +98,7 @@
 
 .progressRingPct {
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--color-primary);
 }
@@ -112,20 +114,119 @@
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
-  box-shadow: 0 3px 10px rgba(79, 106, 245, .28);
-  transition: opacity .15s, transform .1s;
+  box-shadow: var(--shadow-btn);
+  transition: all var(--transition);
   white-space: nowrap;
+  letter-spacing: 0.01em;
 }
 
 .newTaskBtn:hover {
-  opacity: .9;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(79, 106, 245, 0.38);
+}
+
+.progressCircle {
+  transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.completedBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: rgba(62, 207, 171, 0.09);
+  color: #0D7A5F;
+  border: 1px solid rgba(62, 207, 171, 0.28);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+.completedBannerText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.completedBannerMeta {
+  font-size: 12px;
+  color: rgba(13, 122, 95, 0.75);
+}
+
+.dueDateChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(79, 106, 245, 0.07);
+  color: var(--color-primary);
+  border: 1px solid rgba(79, 106, 245, 0.12);
+  border-radius: 99px;
+  padding: 4px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.dueDateChipOverdue {
+  background: rgba(197, 48, 48, 0.07);
+  color: #C53030;
+  border-color: rgba(197, 48, 48, 0.15);
+}
+
+.completedBannerOverdue {
+  background: rgba(197, 48, 48, 0.07);
+  color: #C53030;
+  border-color: rgba(197, 48, 48, 0.22);
+}
+
+.completedBannerOverdue .completedBannerMeta {
+  color: rgba(197, 48, 48, 0.70);
+}
+
+.markCompleteBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  background: rgba(62, 207, 171, 0.10);
+  color: #0D7A5F;
+  border: 1px solid rgba(62, 207, 171, 0.35);
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+
+.markCompleteBtn:hover:not(:disabled) {
+  background: rgba(62, 207, 171, 0.18);
   transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(62, 207, 171, 0.22);
+}
+
+.markCompleteBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.progressRingComplete {
+  animation: pulse 0.6s ease-out;
+}
+
+@keyframes pulse {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
 }
 
 @media (max-width: 680px) {
   .hero {
     flex-direction: column;
     gap: 16px;
+    padding: 22px 20px;
   }
 
   .heroRight {
@@ -140,111 +241,10 @@
   }
 
   .heroStats {
-    gap: 0;
     flex-wrap: wrap;
   }
 
   .heroStat {
-    padding: 8px 14px;
-  }
-}
-
-.progressCircle {
-  transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.completedBanner {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  background: rgba(62, 207, 171, 0.12);
-  color: #0D7A5F;
-  border: 1px solid rgba(62, 207, 171, 0.35);
-  border-radius: 10px;
-  padding: 10px 16px;
-  font-size: 13px;
-  font-weight: 500;
-  margin-bottom: 16px;
-}
-
-.completedBannerText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.completedBannerMeta {
-  font-size: 12px;
-  color: rgba(13, 122, 95, 0.8);
-}
-
-.dueDateChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: rgba(79, 106, 245, 0.08);
-  color: var(--color-primary);
-  border-radius: 6px;
-  padding: 3px 9px;
-  font-size: 12px;
-  font-weight: 500;
-  margin-bottom: 16px;
-}
-
-.dueDateChipOverdue {
-  background: rgba(197, 48, 48, 0.08);
-  color: #C53030;
-}
-
-.completedBannerOverdue {
-  background: rgba(197, 48, 48, 0.08);
-  color: #C53030;
-  border-color: rgba(197, 48, 48, 0.35);
-}
-
-.completedBannerOverdue .completedBannerMeta {
-  color: rgba(197, 48, 48, 0.75);
-}
-
-.markCompleteBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 18px;
-  background: rgba(62, 207, 171, 0.12);
-  color: #0D7A5F;
-  border: 1px solid rgba(62, 207, 171, 0.4);
-  border-radius: 12px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: var(--font-body);
-  transition: background 0.15s, opacity 0.15s;
-  white-space: nowrap;
-}
-
-.markCompleteBtn:hover:not(:disabled) {
-  background: rgba(62, 207, 171, 0.2);
-}
-
-.markCompleteBtn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-
-.progressRingComplete {
-  animation: pulse 0.6s ease-out;
-}
-
-@keyframes pulse {
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.1);
-  }
-  100% {
-    transform: scale(1);
+    padding: 6px 14px;
   }
 }

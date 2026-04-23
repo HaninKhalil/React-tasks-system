@@ -6,7 +6,7 @@ export async function getTasksByProjectIds(projectIds: string[]) {
     
     const { data, error } = await supabase
         .from('tasks')
-        .select('id, title, description, status, project_id, assigned_to, due_date, created_at')
+        .select('id, title, description, status, priority, project_id, assigned_to, due_date, created_at')
         .in('project_id', projectIds);
         
     if (error) throw error;
@@ -16,7 +16,7 @@ export async function getTasksByProjectIds(projectIds: string[]) {
 export async function getTasksByProjectId(projectId: string) {
     const { data, error } = await supabase
         .from('tasks')
-        .select('id, title, description, status, project_id, assigned_to, due_date, created_at')
+        .select('id, title, description, status, priority, project_id, assigned_to, due_date, created_at')
         .eq('project_id', projectId);
         
     if (error) throw error;
@@ -26,7 +26,7 @@ export async function getTasksByProjectId(projectId: string) {
 export async function getTasksByUserId(userId: string, authorizedProjectIds?: string[]) {
     let query = supabase
         .from('tasks')
-        .select('id, title, description, status, project_id, assigned_to, due_date, created_at, projects(id, name, team_id)')
+        .select('id, title, description, status, priority, project_id, assigned_to, due_date, created_at, projects(id, name, team_id)')
         .eq('assigned_to', userId);
         
     if (authorizedProjectIds && authorizedProjectIds.length > 0) {
@@ -45,7 +45,7 @@ export async function getTasksByUserId(userId: string, authorizedProjectIds?: st
 export async function getTaskById(taskId: string) {
     const { data, error } = await supabase
         .from('tasks')
-        .select('id, title, description, status, project_id, assigned_to, due_date, created_at, projects(id, name, team_id, due_date, status)')
+        .select('id, title, description, status, priority, project_id, assigned_to, due_date, created_at, projects(id, name, team_id, due_date, status)')
         .eq('id', taskId)
         .single();
         

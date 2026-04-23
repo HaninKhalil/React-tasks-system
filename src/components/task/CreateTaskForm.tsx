@@ -1,7 +1,8 @@
 import { ClipboardList, Pencil } from 'lucide-react';
 import styles from '../../styles/task-form/CreateTask.module.css';
 import type { Project, Member } from '../../hooks/useCreateTaskData';
-import type { TaskStatus } from '../../types/task';
+import type { TaskStatus, TaskPriority } from '../../types/task';
+import { PRIORITY_CONFIG } from '../../constants/priorityConfig';
 
 interface Props {
     isEditMode?: boolean;
@@ -18,6 +19,7 @@ interface Props {
         assigned_to: string;
         due_date: string;
         status: TaskStatus;
+        priority: TaskPriority;
     };
     setForm: React.Dispatch<React.SetStateAction<any>>;
     handleSubmit: (e: React.FormEvent) => void;
@@ -142,6 +144,19 @@ export default function CreateTaskForm({
                             Must be on or before project due date ({projectDueDate})
                         </span>
                     )}
+                </div>
+
+                <div className="form-field">
+                    <label className="form-label">Priority</label>
+                    <select
+                        className="form-input"
+                        value={form.priority}
+                        onChange={e => setForm((p: any) => ({ ...p, priority: e.target.value as TaskPriority }))}
+                    >
+                        {(Object.entries(PRIORITY_CONFIG) as [TaskPriority, typeof PRIORITY_CONFIG[TaskPriority]][]).map(([value, cfg]) => (
+                            <option key={value} value={value}>{cfg.label}</option>
+                        ))}
+                    </select>
                 </div>
 
                 {isEditMode && (

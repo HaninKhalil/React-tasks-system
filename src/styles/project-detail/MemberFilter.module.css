@@ -15,7 +15,7 @@
   font-weight: 600;
   cursor: pointer;
   border: 1px solid rgba(79, 106, 245, .12);
-  background: rgba(255, 255, 255, .6);
+  background: var(--glass-subtle);
   color: var(--color-text-secondary);
   font-family: var(--font-body);
   transition: all .15s;

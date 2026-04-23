@@ -43,13 +43,73 @@
     --radius-lg: 16px;
     --radius-xl: 24px;
 
-    --shadow-sm: 0 2px 10px rgba(79, 106, 245, 0.08);
-    --shadow-md: 0 4px 20px rgba(79, 106, 245, 0.13);
-    --shadow-lg: 0 8px 32px rgba(79, 106, 245, 0.18);
-    --shadow-glass: 0 4px 24px rgba(79, 106, 245, 0.10);
+    --shadow-sm: 0 1px 3px rgba(79, 106, 245, 0.06), 0 2px 10px rgba(79, 106, 245, 0.08);
+    --shadow-md: 0 2px 8px rgba(79, 106, 245, 0.08), 0 6px 24px rgba(79, 106, 245, 0.13);
+    --shadow-lg: 0 4px 16px rgba(79, 106, 245, 0.12), 0 12px 40px rgba(79, 106, 245, 0.18);
+    --shadow-glass: 0 2px 12px rgba(79, 106, 245, 0.07), 0 8px 32px rgba(79, 106, 245, 0.10);
+    --shadow-btn: 0 2px 8px rgba(79, 106, 245, 0.25), 0 1px 2px rgba(79, 106, 245, 0.15);
 
-    --blur: blur(12px);
-    --transition: 0.18s ease;
+    --border-soft: 1px solid rgba(79, 106, 245, 0.10);
+    --border-card: 1px solid rgba(255, 255, 255, 0.85);
+
+    --blur: blur(16px);
+    --transition: 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Glass / surface tokens — used throughout CSS modules */
+    --glass-bg:     rgba(255, 255, 255, 0.82);
+    --glass-subtle: rgba(255, 255, 255, 0.70);
+    --glass-card:   rgba(255, 255, 255, 0.75);
+    --input-bg:     rgba(255, 255, 255, 0.95);
+    --sidebar-bg:   rgba(240, 243, 255, 0.92);
+    --member-bg:    rgba(255, 255, 255, 0.50);
+    --timeline-card-bg: rgba(255, 255, 255, 0.85);
+}
+
+/* ── Dark mode ── */
+[data-theme="dark"] {
+    --color-primary:       #7B93F8;
+    --color-primary-deep:  #5A78F5;
+    --color-primary-light: #9DB0FB;
+
+    --color-accent:       #8B72F0;
+    --color-accent-light: #6B7FD4;
+
+    --color-success: #34B99A;
+
+    --color-white:    #1C2040;
+    --color-bg:       rgba(16, 20, 44, 0.70);
+    --color-bg-solid: #0D1021;
+    --color-gray-soft: #3A4275;
+
+    --color-text-primary:   #E4E8FF;
+    --color-text-secondary: #7F8BB8;
+
+    --gradient-brand: linear-gradient(135deg, #7B5FE8, #5A78F5);
+    --gradient-soft:  linear-gradient(135deg, #171c36, #121730);
+    --gradient-page:  linear-gradient(145deg, #0D1021 0%, #111428 40%, #0F0D22 100%);
+
+    --card-glass:      rgba(18, 22, 48, 0.88);
+    --card-tint-blue:  rgba(79, 106, 245, 0.08);
+    --card-tint-purple:rgba(108, 84, 232, 0.08);
+    --card-tint-soft:  rgba(123, 147, 248, 0.06);
+
+    --shadow-sm:   0 1px 3px rgba(0,0,0,0.4), 0 2px 10px rgba(0,0,0,0.25);
+    --shadow-md:   0 2px 8px rgba(0,0,0,0.4), 0 6px 24px rgba(0,0,0,0.30);
+    --shadow-lg:   0 4px 16px rgba(0,0,0,0.5), 0 12px 40px rgba(0,0,0,0.35);
+    --shadow-glass:0 2px 12px rgba(0,0,0,0.35), 0 8px 32px rgba(0,0,0,0.28);
+    --shadow-btn:  0 2px 8px rgba(123,147,248,0.30), 0 1px 2px rgba(123,147,248,0.18);
+
+    --border-soft: 1px solid rgba(255,255,255,0.06);
+    --border-card: 1px solid rgba(255,255,255,0.07);
+
+    /* Surface tokens */
+    --glass-bg:     rgba(18, 22, 48, 0.92);
+    --glass-subtle: rgba(18, 22, 48, 0.80);
+    --glass-card:   rgba(22, 27, 56, 0.88);
+    --input-bg:     rgba(14, 18, 40, 0.95);
+    --sidebar-bg:   rgba(10, 13, 30, 0.97);
+    --member-bg:    rgba(18, 22, 48, 0.60);
+    --timeline-card-bg: rgba(18, 22, 48, 0.88);
 }
 
 body {
@@ -60,6 +120,7 @@ body {
     background-attachment: fixed;
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
+    transition: background 0.3s ease, color 0.3s ease;
 }
 
 h1,
@@ -259,4 +320,50 @@ h4 {
     to {
         transform: rotate(360deg);
     }
+}
+
+/* ── Dark mode global overrides ──
+   Catches any remaining hardcoded #fff / white browser defaults
+   on native form elements and cards not yet using CSS vars.        */
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+    background: var(--input-bg) !important;
+    color: var(--color-text-primary) !important;
+    border-color: rgba(255, 255, 255, 0.10) !important;
+    color-scheme: dark;
+}
+
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+    color: var(--color-gray-soft) !important;
+}
+
+[data-theme="dark"] input:focus,
+[data-theme="dark"] select:focus,
+[data-theme="dark"] textarea:focus {
+    border-color: var(--color-primary-light) !important;
+    box-shadow: 0 0 0 3px rgba(123, 147, 248, 0.12) !important;
+}
+
+/* Cards / surfaces that still use inline rgba whites */
+[data-theme="dark"] .card {
+    background: var(--glass-bg) !important;
+    border-color: rgba(255, 255, 255, 0.07) !important;
+    color: var(--color-text-primary);
+}
+
+/* Scrollbar for dark mode */
+[data-theme="dark"] * {
+    scrollbar-color: rgba(123, 147, 248, 0.3) transparent;
+}
+
+[data-theme="dark"] *::-webkit-scrollbar-thumb {
+    background: rgba(123, 147, 248, 0.25);
+    border-radius: 4px;
+}
+
+[data-theme="dark"] *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
 }

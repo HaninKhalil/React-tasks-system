@@ -7,7 +7,7 @@ import { getTasksByProjectId } from '../services/taskService';
 import { getTeamMembers } from '../services/teamService';
 import { getUsersByIds } from '../services/userService';
 import { getInitials } from '../utils/taskUtils';
-import type { TaskStatus } from '../types/task';
+import type { TaskStatus, TaskPriority } from '../types/task';
 
 export type ProjectRow = {
   id: string;
@@ -22,6 +22,7 @@ export type TaskCard = {
   id: string;
   title: string;
   status: TaskStatus;
+  priority: TaskPriority;
   assigneeName: string;
   assignee_id: string | null;
   due_date: string | null;
@@ -134,6 +135,7 @@ export function useProjectDetailData(id: string | undefined) {
           id: t.id,
           title: t.title,
           status: t.status as TaskStatus,
+          priority: (t.priority ?? 'medium') as TaskPriority,
           assigneeName: t.assigned_to ? assigneeMap.get(t.assigned_to) ?? 'Unknown' : 'Unassigned',
           assignee_id: t.assigned_to ?? null,
           due_date: t.due_date ?? null,
