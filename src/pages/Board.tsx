@@ -60,9 +60,14 @@ export default function Board() {
 
     const filterOptions: { key: any; label: string; count: number }[] = [
         { key: 'all' as const, label: 'All tasks', count: tasks.length },
-        { key: 'assigned_to_me' as const, label: 'Assigned to me', count: tasks.filter(t => t.assigned_to === user?.id).length },
-        { key: 'assigned_to_others' as const, label: 'Assigned to others', count: tasks.filter(t => t.assigned_to && t.assigned_to !== user?.id).length },
+        ...(user?.role === 'instructor' ? [] : [
+            { key: 'assigned_to_me' as const, label: 'Assigned to me', count: tasks.filter(t => t.assigned_to === user?.id).length },
+            { key: 'assigned_to_others' as const, label: 'Assigned to others', count: tasks.filter(t => t.assigned_to && t.assigned_to !== user?.id).length },
+        ]),
     ];
+    const visibleStatuses = selectedStatus === 'all' || selectedStatus === 'overdue'
+        ? ['todo', 'in_progress', 'done']
+        : [selectedStatus];
 
     return (
         <div className={styles.container}>
@@ -106,7 +111,7 @@ export default function Board() {
             </div>
 
             <div className={`${styles.kanbanGrid} animate-fade-up delay-3`}>
-                {((selectedStatus === 'all' ? ['todo', 'in_progress', 'done'] : [selectedStatus]) as TaskStatus[]).map((status, colIdx) => {
+                {(visibleStatuses as TaskStatus[]).map((status, colIdx) => {
                     const statusTasks = tasksByStatus[status];
                     const cfg = STATUS_CONFIG[status];
                     const colDelay = ['delay-3', 'delay-4', 'delay-5'][colIdx] ?? 'delay-3';

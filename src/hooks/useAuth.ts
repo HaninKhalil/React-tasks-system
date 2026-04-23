@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { fetchUserProfile } from '../services/userService';
 import { isRunningProject } from '../utils/projectFilters';
@@ -18,11 +18,13 @@ export function useAuth(): AuthState {
   const [memberships, setMemberships] = useState<TeamMembership[]>([]);
   const [hasActiveLeaderProject, setHasActiveLeaderProject] = useState(false);
   const [loading, setLoading] = useState(true);
+  const initialLoad = useRef(true);
 
   useEffect(() => {
     let mounted = true;
 
     async function loadProfile(userId: string) {
+      if (initialLoad.current) setLoading(true);
       const [profileRes, membershipsRes] = await Promise.all([
         fetchUserProfile(userId),
         supabase
@@ -42,6 +44,7 @@ export function useAuth(): AuthState {
         setUser(null);
         setMemberships([]);
         setHasActiveLeaderProject(false);
+        initialLoad.current = false;
         setLoading(false);
         return;
       }
@@ -52,6 +55,7 @@ export function useAuth(): AuthState {
 
       if (leaderTeamIds.length === 0) {
         setHasActiveLeaderProject(false);
+        initialLoad.current = false;
         setLoading(false);
         return;
       }
@@ -64,6 +68,7 @@ export function useAuth(): AuthState {
       if (!mounted) return;
 
       setHasActiveLeaderProject((projects ?? []).some(isRunningProject));
+      initialLoad.current = false;
       setLoading(false);
     }
 
@@ -72,6 +77,7 @@ export function useAuth(): AuthState {
       setUser(null);
       setMemberships([]);
       setHasActiveLeaderProject(false);
+      initialLoad.current = false;
       setLoading(false);
     }
 

@@ -4,6 +4,7 @@ import { getAuthorizedProjects, getProjectsByTeamIds } from '../services/project
 import { getUserTeamMemberships } from '../services/teamService';
 import { getTasksByProjectIds } from '../services/taskService';
 import { getUsersByIds } from '../services/userService';
+import { isRunningProject } from '../utils/projectFilters';
 import type { TaskStatus } from '../types/task';
 import { useSearchParams } from 'react-router-dom';
 export interface TaskWithDetails {
@@ -52,12 +53,11 @@ export function useBoardData() {
                     setIsLoading(false);
                     return;
                 }
-                projectIds = projectsData.map((p: any) => p.id);
-                projectMap = new Map(projectsData.map((p: any) => [p.id, p.name]));
+                const runningProjects = projectsData.filter((p: any) => isRunningProject(p));
+                projectIds = runningProjects.map((p: any) => p.id);
+                projectMap = new Map(runningProjects.map((p: any) => [p.id, p.name]));
                 setProjectOptions(
-                    projectsData
-                        .filter((p: any) => p.status !== 'completed')
-                        .map((p: any) => ({ id: p.id, name: p.name }))
+                    runningProjects.map((p: any) => ({ id: p.id, name: p.name }))
                 );
             } else {
                 const memberRows = await getUserTeamMemberships(user.id);
@@ -78,12 +78,11 @@ export function useBoardData() {
                     return;
                 }
 
-                projectIds = projectsData.map((p: any) => p.id);
-                projectMap = new Map(projectsData.map((p: any) => [p.id, p.name]));
+                const runningProjects = projectsData.filter((p: any) => isRunningProject(p));
+                projectIds = runningProjects.map((p: any) => p.id);
+                projectMap = new Map(runningProjects.map((p: any) => [p.id, p.name]));
                 setProjectOptions(
-                    projectsData
-                        .filter((p: any) => p.status !== 'completed')
-                        .map((p: any) => ({ id: p.id, name: p.name }))
+                    runningProjects.map((p: any) => ({ id: p.id, name: p.name }))
                 );
             }
 
@@ -120,31 +119,33 @@ export function useBoardData() {
         loadTasks();
     }, [loadTasks]);
 
-    
+
     useEffect(() => {
-        if (searchParams.get('filter') === 'me') {
+        if (user?.role !== 'instructor' && searchParams.get('filter') === 'me') {
             setFilterType('assigned_to_me');
         }
-    }, [searchParams]);
+    }, [searchParams, user?.role]);
 
     const filteredTasks = useMemo(() => {
         let result = tasks;
 
         if (filterType === 'assigned_to_me') result = result.filter(t => t.assigned_to === user?.id);
         if (filterType === 'assigned_to_others') result = result.filter(t => t.assigned_to && t.assigned_to !== user?.id);
-        
+
         if (selectedProject !== 'all') {
             result = result.filter(t => t.project_id === selectedProject);
         }
 
-        if (selectedStatus !== 'all') {
+        if (selectedStatus === 'overdue') {
+            result = result.filter(t => t.due_date && new Date(t.due_date) < new Date() && t.status !== 'done');
+        } else if (selectedStatus !== 'all') {
             result = result.filter(t => t.status === selectedStatus);
         }
 
         if (searchQuery) {
             const query = searchQuery.toLowerCase();
-            result = result.filter(t => 
-                t.title.toLowerCase().includes(query) || 
+            result = result.filter(t =>
+                t.title.toLowerCase().includes(query) ||
                 (t.description && t.description.toLowerCase().includes(query))
             );
         }
@@ -163,7 +164,7 @@ export function useBoardData() {
         const completed = filteredTasks.filter(t => t.status === 'done').length;
         const inProgress = filteredTasks.filter(t => t.status === 'in_progress').length;
         const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
-        
+
         let overdue = 0;
         const usersCount: Record<string, number> = {};
         filteredTasks.forEach(t => {

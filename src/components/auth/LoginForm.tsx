@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react'
-import { useNavigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { signIn } from '../../services/authService';
 import type { LoginFormValues } from '../../types/auth';
 import styles from '../../styles/LoginForm.module.css';
 
 export default function LoginForm() {
-    const navigate = useNavigate();
 
     const [values, setValues] = useState<LoginFormValues>({ email: '', password: '' });
     const [error, setError] = useState<string | null>(null);
@@ -28,8 +27,6 @@ export default function LoginForm() {
             setLoading(false);
             return;
         }
-
-        navigate('/dashboard');
     }
 
     return (

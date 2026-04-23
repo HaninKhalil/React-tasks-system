@@ -1,4 +1,5 @@
 export function isRunningProject(project: { status?: string | null; due_date?: string | null }) {
+    if (!project) return false;
     if (project.status === 'completed') return false;
     if (!project.due_date) return true;
 

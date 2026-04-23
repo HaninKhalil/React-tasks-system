@@ -84,7 +84,7 @@ export async function getProjectsByTeamIds(teamIds: string[]) {
         .from('projects')
         .select('id, name, description, team_id, created_at, due_date, status')
         .in('team_id', teamIds)
-        .neq('status', 'done');
+        .neq('status', 'completed') 
 
     if (error) throw error;
     return await syncOverdueProjects(data ?? []);

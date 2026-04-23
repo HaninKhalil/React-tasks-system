@@ -46,11 +46,6 @@ export default function BoardStats({ stats }: { stats: Stats }) {
                 </div>
             </div>
 
-            {stats.usersCount && Object.keys(stats.usersCount).length > 0 && (
-                <div style={{ marginTop: '16px', fontSize: '13px', color: 'var(--color-text-secondary)' }}>
-                    <strong>Tasks per user:</strong> {Object.entries(stats.usersCount).sort((a,b) => b[1]-a[1]).map(([name, count]) => `${name} (${count})`).join(', ')}
-                </div>
-            )}
         </>
     );
 }

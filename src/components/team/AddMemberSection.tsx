@@ -58,9 +58,10 @@ export default function AddMemberSection({ team }: Props) {
                                 onClick={() => {
                                     setSelectedUsersForTeam(prev => {
                                         const teamSelected = prev[team.id] ?? [];
+                                        const currentlySelected = teamSelected.includes(student.id);
                                         return {
                                             ...prev,
-                                            [team.id]: isSelected
+                                            [team.id]: currentlySelected
                                                 ? teamSelected.filter(id => id !== student.id)
                                                 : [...teamSelected, student.id],
                                         };

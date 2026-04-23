@@ -56,6 +56,7 @@ export default function BoardFilter({
                 <option value="todo">To Do</option>
                 <option value="in_progress">In Progress</option>
                 <option value="done">Done</option>
+                <option value="overdue">Overdue</option>
             </select>
 
             {setSearchQuery && typeof searchQuery !== 'undefined' && (

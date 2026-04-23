@@ -49,7 +49,7 @@ export function useTeamManagementData() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [updatingTeamId, setUpdatingTeamId] = useState<string | null>(null);
-    const [toast, setToast] = useState<{message: string, type: 'success' | 'error'} | null>(null);
+    const [toast, setToast] = useState<{ message: string, type: 'success' | 'error' } | null>(null);
     const [teamViewMode, setTeamViewMode] = useState<TeamViewMode>('active');
 
     const [newTeamName, setNewTeamName] = useState('');
@@ -129,7 +129,7 @@ export function useTeamManagementData() {
     async function handleCreateTeam(e: React.FormEvent) {
         e.preventDefault();
         if (!newTeamName.trim() || user?.role !== 'instructor') return;
-        
+
         // Require at least one student
         if (newTeamSelectedStudents.length === 0) {
             setToast({ message: 'Please select at least one student for the team.', type: 'error' });
@@ -140,15 +140,22 @@ export function useTeamManagementData() {
 
         try {
             const data = await createTeamApi(newTeamName.trim(), user.id, newTeamSelectedStudents);
-            setNewTeamName('');
-            setNewTeamSelectedStudents([]);
+
             if (data) {
+                const selectedUsers = allUsers.filter(u => newTeamSelectedStudents.includes(u.id));
                 setTeams(prev => [
-                    { id: data.id, name: data.name, teamMembers: [], isExpanded: true, created_at: data.created_at },
-                    ...prev
+                    {
+                        id: data.id,
+                        name: data.name,
+                        teamMembers: selectedUsers.map(u => ({ ...u, team_role: 'member' })),
+                        isExpanded: true,
+                        created_at: data.created_at
+                    }, ...prev
                 ]);
                 setToast({ message: 'Team successfully created.', type: 'success' });
             }
+            setNewTeamName('');
+            setNewTeamSelectedStudents([]);
         } catch (insertError: any) {
             setToast({ message: `Failed to create team: ${insertError.message}`, type: 'error' });
         } finally {
@@ -158,7 +165,7 @@ export function useTeamManagementData() {
 
     async function handleDeleteTeam(teamId: string) {
         if (user?.role !== 'instructor') return;
-        
+
         setUpdatingTeamId(teamId);
         const previousTeams = [...teams];
         setTeams(prev => prev.filter(t => t.id !== teamId));
@@ -211,7 +218,8 @@ export function useTeamManagementData() {
     }
 
     async function handleAddMembersToTeam(teamId: string) {
-        const userIds = selectedUsersForTeam[teamId] ?? [];
+        const rawUserIds = selectedUsersForTeam[teamId] ?? [];
+        const userIds = Array.from(new Set(rawUserIds));
         if (!userIds.length) return;
 
         const team = teams.find(t => t.id === teamId);
@@ -219,10 +227,10 @@ export function useTeamManagementData() {
 
         setUpdatingTeamId(teamId);
         const previousTeams = [...teams];
-        
+
         const selectedUsers = allUsers.filter(u => userIds.includes(u.id));
         setTeams(prev => prev.map(t => t.id === teamId ? {
-            ...t, 
+            ...t,
             teamMembers: [...t.teamMembers, ...selectedUsers.map(u => ({ ...u, team_role: 'member' }))]
         } : t));
 
