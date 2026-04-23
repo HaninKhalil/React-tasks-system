@@ -54,6 +54,8 @@ export function useTeamManagementData() {
 
     const [newTeamName, setNewTeamName] = useState('');
     const [isCreatingTeam, setIsCreatingTeam] = useState(false);
+    const [newTeamSelectedStudents, setNewTeamSelectedStudents] = useState<string[]>([]);
+    const [showStudentSelection, setShowStudentSelection] = useState(false);
 
     const loadTeams = useCallback(async () => {
         if (!user) return;
@@ -127,11 +129,19 @@ export function useTeamManagementData() {
     async function handleCreateTeam(e: React.FormEvent) {
         e.preventDefault();
         if (!newTeamName.trim() || user?.role !== 'instructor') return;
+        
+        // Require at least one student
+        if (newTeamSelectedStudents.length === 0) {
+            setToast({ message: 'Please select at least one student for the team.', type: 'error' });
+            return;
+        }
 
         setIsCreatingTeam(true);
 
         try {
-            const data = await createTeamApi(newTeamName.trim(), user.id); setNewTeamName('');
+            const data = await createTeamApi(newTeamName.trim(), user.id, newTeamSelectedStudents);
+            setNewTeamName('');
+            setNewTeamSelectedStudents([]);
             if (data) {
                 setTeams(prev => [
                     { id: data.id, name: data.name, teamMembers: [], isExpanded: true, created_at: data.created_at },
@@ -312,6 +322,10 @@ export function useTeamManagementData() {
         error,
         newTeamName,
         setNewTeamName,
+        newTeamSelectedStudents,
+        setNewTeamSelectedStudents,
+        showStudentSelection,
+        setShowStudentSelection,
         isCreatingTeam,
         user,
         isLeaderOfAny,

@@ -83,7 +83,8 @@ export async function getProjectsByTeamIds(teamIds: string[]) {
     const { data, error } = await supabase
         .from('projects')
         .select('id, name, description, team_id, created_at, due_date, status')
-        .in('team_id', teamIds);
+        .in('team_id', teamIds)
+        .neq('status', 'done');
 
     if (error) throw error;
     return await syncOverdueProjects(data ?? []);

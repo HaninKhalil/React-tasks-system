@@ -469,3 +469,30 @@
     background: rgba(53, 79, 82, 0.1);
     color: var(--color-primary-deep);
 }
+
+@media (max-width: 768px) {
+    .page {
+        padding: 16px 16px;
+    }
+
+    .statsRow {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .mainGrid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .table th:nth-child(2),
+    .table td:nth-child(2) {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .statsRow {
+        grid-template-columns: 1fr;
+    }
+}

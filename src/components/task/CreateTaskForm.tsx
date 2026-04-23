@@ -103,7 +103,6 @@ export default function CreateTaskForm({
                 <div className="form-field">
                     <label className="form-label">
                         Assign to{' '}
-                        <span className={styles.optionalLabel}>(optional)</span>
                     </label>
                     <select
                         className="form-input"
@@ -129,7 +128,6 @@ export default function CreateTaskForm({
                 <div className="form-field">
                     <label className="form-label">
                         Due date{' '}
-                        <span className={styles.optionalLabel}>(optional)</span>
                     </label>
                     <input
                         className="form-input"

@@ -50,6 +50,9 @@ export async function getLogsForEntity(entityType: 'task' | 'project', entityId:
         .eq('entity_id', entityId)
         .order('created_at', { ascending: false });
 
-    if (error) throw error;
+     if (error) {
+        console.warn('Activity logs unavailable:', error.message);
+        return [];
+     }
     return data as unknown as ActivityLog[];
 }

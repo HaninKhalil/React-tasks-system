@@ -161,7 +161,7 @@ export default function TeamSidebar({
                     <path d="M8 15h5" />
                     <path d="M8 7h8" />
                   </svg>
-                  {isEditingDueDate ? 'Cancel due date edit' : 'Extend due date'}
+                  {isEditingDueDate ? 'Cancel due date edit' : 'Change due date'}
                 </button>
 
                 {isEditingDueDate && (

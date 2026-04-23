@@ -224,3 +224,19 @@
 .qaArrow {
     color: var(--color-gray-soft);
 }
+
+@media (max-width: 768px) {
+    .page {
+        padding: 16px 16px;
+    }
+
+    .statsRow {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .mainGrid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+}

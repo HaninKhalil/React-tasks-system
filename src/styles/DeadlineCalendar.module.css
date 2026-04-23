@@ -275,3 +275,46 @@
     display: inline-block;
     flex-shrink: 0;
 }
+
+@media (max-width: 640px) {
+    .wrap {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        border-radius: 12px 12px 0 0;
+        padding: 12px 12px 8px;
+    }
+
+    .monthList {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    .monthItem {
+        width: auto;
+        padding: 4px 10px;
+        flex-direction: row;
+        gap: 4px;
+    }
+
+    .main {
+        padding: 12px 10px 10px;
+    }
+
+    .cell {
+        height: 38px;
+    }
+
+    .emptyCell {
+        height: 38px;
+    }
+
+    .dayNum {
+        width: 20px;
+        height: 20px;
+        font-size: 11px;
+    }
+}

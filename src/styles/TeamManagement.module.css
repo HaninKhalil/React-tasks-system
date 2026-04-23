@@ -135,13 +135,75 @@
 
 .createTeamForm {
     display: flex;
-    gap: 10px;
+    flex-direction: column;
+    gap: 0;
     margin-bottom: 24px;
-    align-items: center;
-    background: white;
-    padding: 16px;
-    border-radius: var(--radius-md);
+    background: var(--color-white);
+    padding: 16px 20px;
+    border-radius: var(--radius-lg);
     border: 1px solid var(--color-gray-soft);
+    box-shadow: var(--shadow-sm);
+    max-width: 600px;
+}
+
+.createTeamRow {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.createTeamRow .form-input {
+    flex: 1;
+    margin: 0;
+}
+
+.createTeamRow .btn {
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+.studentSelection {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-gray-soft);
+}
+
+.studentSelectionHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.studentCount {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.hideBtn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: background var(--transition);
+}
+
+.hideBtn:hover {
+    background: rgba(79, 106, 245, 0.08);
+    color: var(--color-primary);
+}
+
+.studentInfo {
+    flex: 1;
+    min-width: 0;
 }
 
 .projectCard {
@@ -193,6 +255,11 @@
     font-size: 16px;
     font-weight: 700;
     color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .projectName,
+:root[data-theme="dark"] .projectName {
+    color: #e4e4e7;
 }
 
 .projectMeta {
@@ -387,10 +454,12 @@
 
 .viewToolbar {
     display: flex;
-    justify-content: flex-end;
+    align-items: center;  
+    justify-content: space-between; 
+    gap: 16px;                  
     margin-bottom: 18px;
+    flex-wrap: wrap;            
 }
-
 .viewToggle {
     display: inline-flex;
     gap: 4px;
@@ -528,6 +597,7 @@
     background: var(--color-white);
     scrollbar-width: thin;
     scrollbar-color: var(--color-gray-soft) transparent;
+    padding: 8px;
 }
 
 .addMemberRow {
@@ -548,4 +618,339 @@
     padding: 10px 16px;
     border-radius: var(--radius-sm);
     font-weight: 600;
+}
+
+/* Mobile responsiveness improvements */
+@media (max-width: 768px) {
+    .container {
+        padding: 16px;
+    }
+
+    .statsRow {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .headerRow {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .headerTitle {
+        font-size: 24px;
+    }
+
+    .createTeamForm {
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px;
+    }
+
+    .createTeamForm > div:first-child {
+        width: 100%;
+    }
+
+    .studentList {
+        max-height: 180px;
+    }
+
+    .projectList {
+        gap: 12px;
+    }
+
+    .projectCard {
+        border-radius: 12px;
+    }
+
+    .projectHeaderBtn {
+        padding: 14px 16px;
+        font-size: 14px;
+    }
+
+    .projectHeaderLeft {
+        gap: 8px;
+    }
+
+    .projectName {
+        font-size: 14px;
+    }
+
+    .projectBody {
+        padding: 16px;
+    }
+
+    .projectDescription {
+        font-size: 12px;
+        padding: 10px 12px;
+    }
+
+    .membersGrid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .memberCard {
+        padding: 12px 14px;
+        font-size: 12px;
+    }
+
+    .memberAvatar {
+        width: 32px;
+        height: 32px;
+        font-size: 11px;
+    }
+
+    .memberInfo {
+        gap: 8px;
+    }
+
+    .memberName {
+        font-size: 13px;
+    }
+
+    .memberEmail {
+        font-size: 11px;
+    }
+
+    .removeBtn,
+    .archiveBtn,
+    .archiveBtnNeutral {
+        width: 24px;
+        height: 24px;
+        font-size: 10px;
+    }
+
+    .viewToggle {
+        padding: 6px;
+        border-radius: 10px;
+    }
+
+    .viewToggleBtn {
+        padding: 6px 10px;
+        font-size: 11px;
+    }
+
+    .modalCard {
+        padding: 20px;
+        border-radius: 16px;
+    }
+
+    .modalTitle {
+        font-size: 18px;
+    }
+
+    .modalText {
+        font-size: 13px;
+    }
+
+    .modalActions {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .modalBtnSecondary,
+    .modalBtnDanger {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* Tablet responsiveness */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .membersGrid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Dark mode improvements for TeamManagement */
+[data-theme="dark"] .statsCard {
+    background: var(--card-glass);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: var(--shadow-glass);
+}
+
+[data-theme="dark"] .statsValue {
+    color: var(--color-primary);
+}
+
+[data-theme="dark"] .statsLabel {
+    color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .projectCard {
+    background: var(--card-glass);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: var(--shadow-glass);
+}
+
+[data-theme="dark"] .projectHeaderBtn {
+    background: rgba(18, 22, 48, 0.8);
+    color: var(--color-primary);
+}
+
+[data-theme="dark"] .projectHeaderBtn:hover {
+    background: rgba(18, 22, 48, 0.9);
+}
+
+[data-theme="dark"] .projectName {
+    color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .projectMeta {
+    color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .projectBody {
+    background: rgba(18, 22, 48, 0.6);
+    border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .projectDescription {
+    background: rgba(123, 147, 248, 0.1);
+    border-left-color: rgba(123, 147, 248, 0.3);
+    color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .memberCard {
+    background: var(--card-glass);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: var(--shadow-glass);
+}
+
+[data-theme="dark"] .memberCard:hover {
+    background: var(--color-white);
+}
+
+[data-theme="dark"] .memberCardLeader {
+    background: rgba(245, 158, 11, 0.1);
+    border-color: rgba(245, 158, 11, 0.2);
+}
+
+[data-theme="dark"] .memberCardLeader:hover {
+    background: rgba(245, 158, 11, 0.15);
+}
+
+[data-theme="dark"] .memberName {
+    color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .memberEmail {
+    color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .leaderBadge {
+    background: rgba(245, 158, 11, 0.15);
+    border-color: rgba(245, 158, 11, 0.3);
+    color: #f59e0b;
+}
+
+[data-theme="dark"] .removeBtn {
+    background: rgba(229, 62, 62, 0.15);
+    color: #f87171;
+}
+
+[data-theme="dark"] .removeBtn:hover {
+    background: rgba(229, 62, 62, 0.25);
+}
+
+[data-theme="dark"] .archiveBtn {
+    background: rgba(123, 147, 248, 0.15);
+    color: #7B93F8;
+}
+
+[data-theme="dark"] .archiveBtn:hover {
+    background: rgba(123, 147, 248, 0.25);
+}
+
+[data-theme="dark"] .archiveBtnNeutral {
+    background: rgba(82, 121, 111, 0.15);
+    color: #6b7fd4;
+}
+
+[data-theme="dark"] .archiveBtnNeutral:hover {
+    background: rgba(82, 121, 111, 0.25);
+}
+
+[data-theme="dark"] .viewToggle {
+    background: var(--card-glass);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+[data-theme="dark"] .viewToggleBtn {
+    background: transparent;
+    color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .viewToggleBtn:hover {
+    color: var(--color-primary);
+}
+
+[data-theme="dark"] .viewToggleBtnActive {
+    background: var(--gradient-brand) !important;
+    color: #fff !important;
+    box-shadow: 0 2px 8px rgba(123, 147, 248, 0.3);
+}
+
+[data-theme="dark"] .modalCard {
+    background: var(--card-glass);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: var(--shadow-glass);
+}
+
+[data-theme="dark"] .modalTitle {
+    color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .modalText {
+    color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .modalBtnSecondary {
+    background: rgba(123, 147, 248, 0.15);
+    color: var(--color-primary);
+}
+
+[data-theme="dark"] .modalBtnDanger {
+    background: #c53030;
+    color: #fff;
+}
+
+[data-theme="dark"] .noMembers {
+    background: var(--card-glass);
+    border-color: rgba(255, 255, 255, 0.15);
+    color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .addMemberSection {
+    background: var(--card-glass);
+    border-top-color: rgba(255, 255, 255, 0.15);
+}
+
+[data-theme="dark"] .studentList {
+    background: var(--card-glass);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+[data-theme="dark"] .addMemberSelect {
+    background: var(--input-bg);
+    border-color: rgba(255, 255, 255, 0.15);
+    color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .addMemberBtn {
+    background: rgba(123, 147, 248, 0.15);
+    color: var(--color-primary);
+    border-color: rgba(123, 147, 248, 0.3);
+}
+
+.leftSection {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.rightSection {
+    display: flex;
+    align-items: center;
 }

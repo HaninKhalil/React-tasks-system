@@ -46,7 +46,7 @@ export default function BrandPanel({ illustration }: Props) {
         <div className={styles.panel}>
             <div className={`${styles.text} ${styles.animateText}`}>
                 <div className={`${styles.brand} ${styles.animateBrand}`}>
-                    <span className={styles.brandMark}>C</span>
+                        <img src="/logo/logotransperant.png" alt="Cohort" className={styles.brandMark} />
                     <span className={styles.brandName}>Cohort</span>
                 </div>
                 <p className={styles.tagline}>

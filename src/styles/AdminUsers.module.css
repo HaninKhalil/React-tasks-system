@@ -355,41 +355,46 @@
     font-size: 12px;
 }
 
-/* Role select */
-.roleSelectWrap {
-    position: relative;
+/* Role badge (read-only) */
+.roleBadge {
     display: inline-flex;
     align-items: center;
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: capitalize;
+    letter-spacing: 0.02em;
 }
 
-.roleSelect {
-    appearance: none;
-    padding: 6px 28px 6px 10px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 600;
-    border: 1px solid rgba(79, 106, 245, .15);
-    background: rgba(79, 106, 245, .06);
+.roleBadge_admin {
+    background: rgba(249, 115, 22, 0.1);
+    color: #C2410C;
+}
+
+.roleBadge_instructor {
+    background: rgba(108, 84, 232, 0.1);
     color: var(--color-primary);
-    cursor: pointer;
-    font-family: var(--font-body);
-    transition: all var(--transition);
-    outline: none;
 }
 
-.roleSelect:hover {
-    background: rgba(79, 106, 245, .1);
+.roleBadge_student {
+    background: rgba(62, 207, 171, 0.1);
+    color: #0D7A5F;
 }
 
-.roleSelect:focus {
-    box-shadow: 0 0 0 3px rgba(79, 106, 245, .1);
+[data-theme="dark"] .roleBadge_admin {
+    background: rgba(249, 115, 22, 0.15);
+    color: #F97316;
 }
 
-.selectChevron {
-    position: absolute;
-    right: 8px;
-    color: var(--color-primary);
-    pointer-events: none;
+[data-theme="dark"] .roleBadge_instructor {
+    background: rgba(123, 147, 248, 0.15);
+    color: #7B93F8;
+}
+
+[data-theme="dark"] .roleBadge_student {
+    background: rgba(52, 207, 171, 0.15);
+    color: #34B99A;
 }
 
 /* Action buttons */
@@ -693,6 +698,82 @@
 .phSub {
     font-size: 13px;
     color: var(--color-text-secondary);
+}
+
+/* Dark mode improvements for AdminUsers */
+[data-theme="dark"] .tableWrap {
+    background: var(--card-glass);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: var(--shadow-glass);
+}
+
+[data-theme="dark"] .table th {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--color-text-secondary);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .table td {
+    color: var(--color-text-primary);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .table tr:hover td {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+[data-theme="dark"] .userCell {
+    color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .userName {
+    color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .emailCell {
+    color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .dateCell {
+    color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .toolbar {
+    background: var(--card-glass);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 8px;
+}
+
+[data-theme="dark"] .search {
+    background: var(--input-bg);
+    border-color: rgba(255, 255, 255, 0.15);
+    color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .search:focus {
+    border-color: var(--color-primary-light);
+    box-shadow: 0 0 0 3px rgba(123, 147, 248, 0.15);
+}
+
+[data-theme="dark"] .roleFilter {
+    background: var(--card-glass);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+[data-theme="dark"] .roleFilterBtn {
+    background: transparent;
+    color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .roleFilterBtn:hover {
+    color: var(--color-primary);
+}
+
+[data-theme="dark"] .roleFilterActive {
+    background: var(--gradient-brand) !important;
+    color: #fff !important;
+    box-shadow: 0 2px 8px rgba(123, 147, 248, 0.3);
 }
 
 /* Toolbar */

@@ -1,4 +1,5 @@
 import { Bell, MessageSquare, RefreshCw, ClipboardList } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import type { Notification, NotificationType } from '../../types/notification';
 import styles from '../../styles/NotificationList.module.css';
 
@@ -35,6 +36,7 @@ function timeAgo(dateStr: string): string {
 }
 
 export default function NotificationList({ notifications, onRead, onReadAll }: Props) {
+    const navigate = useNavigate();
     if (notifications.length === 0) {
         return (
             <div className={styles.empty}>
@@ -55,7 +57,10 @@ export default function NotificationList({ notifications, onRead, onReadAll }: P
                     <div
                         key={n.id}
                         className={`${styles.item} ${!n.is_read ? styles.unread : ''}`}
-                        onClick={() => !n.is_read && onRead(n.id)}
+                        onClick={() => {
+                            if (!n.is_read) onRead(n.id);
+                            if (n.link) navigate(n.link);
+                        }}
                     >
                         <div
                             className={styles.icon}

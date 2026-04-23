@@ -70,7 +70,7 @@ export async function getTeamMembers(teamId: string) {
     return data ?? [];
 }
 
-export async function createTeam(name: string, createdBy: string) {
+export async function createTeam(name: string, createdBy: string, memberIds: string[] = []) {
     const { data, error } = await supabase
         .from('teams')
         .insert({ name, created_by: createdBy })
@@ -78,6 +78,25 @@ export async function createTeam(name: string, createdBy: string) {
         .single();
 
     if (error) throw error;
+
+    if (memberIds.length > 0 && data) {
+        const memberRecords = memberIds.map(userId => ({
+            team_id: data.id,
+            user_id: userId,
+            team_role: 'member'
+        }));
+        
+        const { error: memberError } = await supabase
+            .from('team_members')
+            .insert(memberRecords);
+        
+        if (memberError) {
+            // Rollback team creation if member insertion fails
+            await supabase.from('teams').delete().eq('id', data.id);
+            throw memberError;
+        }
+    }
+
     return data;
 }
 

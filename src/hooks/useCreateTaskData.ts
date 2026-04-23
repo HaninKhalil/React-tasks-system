@@ -14,6 +14,7 @@ export interface Project {
     name: string;
     team_id: string;
     due_date?: string | null;
+    status?: string | null;
 }
 
 export interface Member {
@@ -63,7 +64,14 @@ export function useCreateTaskData(editTaskId?: string) {
 
             try {
                 const projectsData = await getProjectsByTeamIds(leaderTeamIds);
-                setProjects((projectsData as Project[]) ?? []);
+                // Filter out done projects and overdue projects (due date has passed)
+                const today = new Date().toISOString().split('T')[0];
+                const activeProjects = (projectsData as Project[]).filter(p => {
+                    const isDone = p.status === 'done';
+                    const isOverdue = p.due_date && p.due_date < today;
+                    return !isDone && !isOverdue;
+                });
+                setProjects(activeProjects);
             } catch (err) {
                 console.error(err);
             } finally {

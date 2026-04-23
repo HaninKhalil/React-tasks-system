@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { fetchUserProfile } from '../services/userService';
+import { isRunningProject } from '../utils/projectFilters';
 import type { AppUser, TeamMembership } from '../types/auth';
 
 interface AuthState {
@@ -15,6 +16,7 @@ interface AuthState {
 export function useAuth(): AuthState {
   const [user, setUser] = useState<AppUser | null>(null);
   const [memberships, setMemberships] = useState<TeamMembership[]>([]);
+  const [hasActiveLeaderProject, setHasActiveLeaderProject] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -31,13 +33,37 @@ export function useAuth(): AuthState {
 
       if (!mounted) return;
 
+      const fetchedMemberships = (membershipsRes.data as TeamMembership[]) ?? [];
+
       if (profileRes.data) {
         setUser(profileRes.data);
-        setMemberships((membershipsRes.data as TeamMembership[]) ?? []);
+        setMemberships(fetchedMemberships);
       } else {
         setUser(null);
         setMemberships([]);
+        setHasActiveLeaderProject(false);
+        setLoading(false);
+        return;
       }
+
+      const leaderTeamIds = fetchedMemberships
+        .filter(m => m.team_role === 'leader')
+        .map(m => m.team_id);
+
+      if (leaderTeamIds.length === 0) {
+        setHasActiveLeaderProject(false);
+        setLoading(false);
+        return;
+      }
+
+      const { data: projects } = await supabase
+        .from('projects')
+        .select('status, due_date')
+        .in('team_id', leaderTeamIds);
+
+      if (!mounted) return;
+
+      setHasActiveLeaderProject((projects ?? []).some(isRunningProject));
       setLoading(false);
     }
 
@@ -45,6 +71,7 @@ export function useAuth(): AuthState {
       if (!mounted) return;
       setUser(null);
       setMemberships([]);
+      setHasActiveLeaderProject(false);
       setLoading(false);
     }
 
@@ -69,7 +96,7 @@ export function useAuth(): AuthState {
     };
   }, []);
 
-  const isLeaderOfAny = memberships.some(m => m.team_role === 'leader');
+  const isLeaderOfAny = hasActiveLeaderProject;
   const isLeaderOf = (teamId: string) =>
     memberships.some(m => m.team_id === teamId && m.team_role === 'leader');
 
@@ -83,4 +110,4 @@ export function useAuth(): AuthState {
   };
 
   return { user, memberships, isLeaderOfAny, isLeaderOf, loading, refreshUser };
-}
+}

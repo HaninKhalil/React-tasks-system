@@ -6,7 +6,19 @@
     gap: 16px;
     position: relative;
     overflow: hidden;
+    cursor: default;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
 }
+
+.card:hover {
+    transform: translateY(-3px) scale(1.01);
+    filter: brightness(1.12);
+}
+
+.purple:hover  { box-shadow: 0 8px 24px rgba(108, 84, 232, 0.45); }
+.blue:hover    { box-shadow: 0 8px 24px rgba(62, 207, 171, 0.45); }
+.coral:hover   { box-shadow: 0 8px 24px rgba(249, 115, 22, 0.45); }
+.green:hover   { box-shadow: 0 8px 24px rgba(79, 106, 245, 0.45); }
 
 .card::after {
     content: '';
@@ -115,4 +127,14 @@
 
 .glass .label {
     color: var(--color-text-secondary);
+}
+
+@media (max-width: 768px) {
+    .card {
+        padding: 16px 14px;
+    }
+
+    .value {
+        font-size: 22px;
+    }
 }

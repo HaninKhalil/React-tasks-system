@@ -1,9 +1,8 @@
-import { Shield, ChevronDown } from 'lucide-react';
+import { Shield } from 'lucide-react';
 import styles from '../../styles/AdminUsers.module.css';
 import { type AdminUser } from '../../services/adminService';
 import ActionMenu from './ActionMenu';
 
-const ROLES = ['student', 'instructor', 'admin'];
 
 function getInitials(name: string | null) {
     if (!name) return '?';
@@ -18,7 +17,7 @@ interface Props {
     onDelete: (user: AdminUser) => void;
 }
 
-export default function UsersTable({ filtered, onRoleChange, onEdit, onReset, onDelete }: Props) {
+export default function UsersTable({ filtered, onEdit, onReset, onDelete }: Props) {
     return (
         <div className={`${styles.tableWrap} animate-fade-up delay-2`}>
             <table className={styles.table}>
@@ -53,20 +52,9 @@ export default function UsersTable({ filtered, onRoleChange, onEdit, onReset, on
                             </td>
                             <td className={styles.emailCell}>{u.email}</td>
                             <td>
-                                <div className={styles.roleSelectWrap}>
-                                    <select
-                                        className={styles.roleSelect}
-                                        value={u.role}
-                                        onChange={e => onRoleChange(u.id, e.target.value)}
-                                    >
-                                        {ROLES.map(r => (
-                                            <option key={r} value={r}>
-                                                {r.charAt(0).toUpperCase() + r.slice(1)}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    <ChevronDown size={12} className={styles.selectChevron} />
-                                </div>
+                                <span className={`${styles.roleBadge} ${styles[`roleBadge_${u.role}`]}`}>
+                                    {u.role.charAt(0).toUpperCase() + u.role.slice(1)}
+                                </span>
                             </td>
                             <td className={styles.dateCell}>
                                 {new Date(u.created_at).toLocaleDateString('en-US', {

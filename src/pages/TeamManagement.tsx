@@ -26,6 +26,8 @@ export default function TeamManagement() {
         error,
         newTeamName,
         setNewTeamName,
+        newTeamSelectedStudents,
+        setNewTeamSelectedStudents,
         isCreatingTeam,
         user,
         isLeaderOfAny,
@@ -48,6 +50,8 @@ export default function TeamManagement() {
     const totalMembers = useMemo(() => teams.reduce((sum: number, t: TeamWithMembers) => sum + t.teamMembers.length, 0), [teams]);
     const avgTeamSize = useMemo(() => teams.length > 0 ? Math.round((totalMembers / teams.length) * 10) / 10 : 0, [teams, totalMembers]);
     const largestTeam = useMemo(() => teams.length > 0 ? Math.max(...teams.map((t: TeamWithMembers) => t.teamMembers.length)) : 0, [teams]);
+
+    const [showCreateModal, setShowCreateModal] = useState(false);
 
     if (isLoading) return <PageLoader message="Loading team data..." />;
 
@@ -118,48 +122,43 @@ export default function TeamManagement() {
                 </div>
 
                 {toast && (
-                    <Toast 
-                        message={toast.message} 
-                        type={toast.type} 
-                        onClose={() => setToast(null)} 
+                    <Toast
+                        message={toast.message}
+                        type={toast.type}
+                        onClose={() => setToast(null)}
                     />
                 )}
 
                 <div className={styles.viewToolbar}>
-                    <div className={styles.viewToggle}>
+                    <div className={styles.leftSection}>
                         <button
-                            className={`${styles.viewToggleBtn} ${teamViewMode === 'active' ? styles.viewToggleBtnActive : ''}`}
-                            onClick={() => setTeamViewMode('active')}
+                            className="btn btn-primary"
+                            onClick={() => setShowCreateModal(true)}
                         >
-                            Active teams
+                            <Plus size={16} />
+                            Create Team
                         </button>
-                        <button
-                            className={`${styles.viewToggleBtn} ${teamViewMode === 'archived' ? styles.viewToggleBtnActive : ''}`}
-                            onClick={() => setTeamViewMode('archived')}
-                        >
-                            Archived teams
-                        </button>
+                    </div>
+
+                    <div className={styles.rightSection}>
+                        <div className={styles.viewToggle}>
+
+                            <button
+                                className={`${styles.viewToggleBtn} ${teamViewMode === 'active' ? styles.viewToggleBtnActive : ''}`}
+                                onClick={() => setTeamViewMode('active')}
+                            >
+                                Active teams
+                            </button>
+                            <button
+                                className={`${styles.viewToggleBtn} ${teamViewMode === 'archived' ? styles.viewToggleBtnActive : ''}`}
+                                onClick={() => setTeamViewMode('archived')}
+                            >
+                                Archived teams
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-
-
-                {user?.role === 'instructor' && (
-                    <form onSubmit={handleCreateTeam} className={`${styles.createTeamForm} animate-fade-up delay-2`}>
-                        <input
-                            type="text"
-                            value={newTeamName}
-                            onChange={(e) => setNewTeamName(e.target.value)}
-                            placeholder="New team name..."
-                            className="form-input"
-                            style={{ flex: 1, margin: 0 }}
-                            required
-                        />
-                        <button type="submit" disabled={isCreatingTeam || !newTeamName.trim()} className="btn btn-primary" style={{ display: 'flex', gap: '6px', alignItems: 'center', margin: 0 }}>
-                            <Plus size={16} /> {isCreatingTeam ? 'Creating...' : 'Create Team'}
-                        </button>
-                    </form>
-                )}
 
                 {teams.length > 0 && (
                     <div style={{ marginBottom: 24 }}>
@@ -226,6 +225,82 @@ export default function TeamManagement() {
                                     }}
                                 >
                                     Archive team
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {showCreateModal && (
+                    <div className={styles.modalOverlay} onClick={() => setShowCreateModal(false)}>
+                        <div className={styles.modalCard} onClick={(e) => e.stopPropagation()}>
+                            <h2 className={styles.modalTitle}>Create Team</h2>
+
+                            <form
+                                onSubmit={async (e) => {
+                                    await handleCreateTeam(e);
+                                    setShowCreateModal(false);
+                                }}
+                                className={styles.createTeamForm}
+                            >
+                                <div className={styles.createTeamRow}>
+                                    <input
+                                        type="text"
+                                        value={newTeamName}
+                                        onChange={(e) => setNewTeamName(e.target.value)}
+                                        placeholder="Team name..."
+                                        className="form-input"
+                                        required
+                                    />
+                                    <button
+                                        type="submit"
+                                        disabled={isCreatingTeam || !newTeamName.trim() || newTeamSelectedStudents.length === 0}
+                                        className="btn btn-primary"
+                                    >
+                                        {isCreatingTeam ? 'Creating...' : 'Create'}
+                                    </button>
+                                </div>
+
+                                <div className={styles.studentSelection}>
+                                    <div className={styles.studentSelectionHeader}>
+                                        <span className={styles.studentCount}>
+                                            {newTeamSelectedStudents.length} selected
+                                        </span>
+                                    </div>
+
+                                    <div className={styles.studentList}>
+                                        {allUsers.map(student => {
+                                            const isSelected = newTeamSelectedStudents.includes(student.id);
+                                            return (
+                                                <div
+                                                    key={student.id}
+                                                    className={`${styles.studentItem} ${isSelected ? styles.studentItemSelected : ''}`}
+                                                    onClick={() => {
+                                                        setNewTeamSelectedStudents(prev =>
+                                                            isSelected
+                                                                ? prev.filter(id => id !== student.id)
+                                                                : [...prev, student.id]
+                                                        );
+                                                    }}
+                                                >
+                                                    <input type="checkbox" checked={isSelected} readOnly />
+                                                    <div className={styles.studentInfo}>
+                                                        <div className={styles.memberName}>{student.full_name ?? 'Unknown'}</div>
+                                                        <div className={styles.memberEmail}>{student.email}</div>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            </form>
+
+                            <div className={styles.modalActions}>
+                                <button
+                                    className={styles.modalBtnSecondary}
+                                    onClick={() => setShowCreateModal(false)}
+                                >
+                                    Cancel
                                 </button>
                             </div>
                         </div>

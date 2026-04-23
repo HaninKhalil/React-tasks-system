@@ -296,3 +296,34 @@
     overflow: hidden;
     cursor: pointer;
 }
+
+@media (max-width: 768px) {
+    .page {
+        padding: 16px 16px;
+    }
+
+    .statsRow {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .actionsRow {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .midGrid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .statsRow {
+        grid-template-columns: 1fr;
+    }
+
+    .actionsRow {
+        grid-template-columns: 1fr;
+    }
+}
