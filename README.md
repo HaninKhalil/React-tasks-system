@@ -23,6 +23,7 @@ Deployed on Netlify.
 ## Course
 
 COSC498 VI · Spring 2026 · Rafik Hariri University\
-Supervised by Dr. Roaa Soloh
+Supervised by Dr. Roaa Soloh.
+
 © 2026 Hanin Khalil, Yasmine El Hariri, Sana Kasim and Bader Kablawi. All rights reserved.
 Please contact us before using this code.
